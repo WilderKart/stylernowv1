@@ -183,6 +183,9 @@ export async function unirseListaEspera(args: {
   });
 
   // 23505 = ya estás en la lista para esa fecha/servicios (índice único, migración 190): es un éxito idempotente.
+  if (error && error.message.includes("LISTA_ESPERA_LIMITE")) {
+    return { ok: false, mensaje: "Ya tienes 5 listas de espera activas. Cancela o espera a que venza alguna para anotarte en otra." };
+  }
   if (error && error.code !== "23505") return { ok: false, mensaje: "No pudimos anotarte en la lista de espera. Intenta de nuevo." };
-  return { ok: true, mensaje: "Listo. Te avisamos apenas se libere un cupo ese día." };
+  return { ok: true, mensaje: "Listo. Si se libera un cupo ese día te avisamos por notificación; tendrás 15 minutos para reservarlo." };
 }

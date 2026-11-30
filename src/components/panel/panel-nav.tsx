@@ -80,6 +80,7 @@ function PanelNavClasica({ rol, prestaServicios = false }: { rol: RolPanel; pres
             items: [
               { href: "/panel", etiqueta: "Resumen" },
               { href: "/panel/agenda", etiqueta: "Agenda" },
+              { href: "/panel/lista-espera", etiqueta: "Lista de espera" },
               { href: "/panel/crm", etiqueta: "Clientes" },
               { href: "/panel/pos", etiqueta: "Caja" },
               { href: "/panel/inventario", etiqueta: "Inventario" },
@@ -227,7 +228,7 @@ function PanelNavClasica({ rol, prestaServicios = false }: { rol: RolPanel; pres
 
       {/* Móvil: barra superior con botón de menú. */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-2 bg-[var(--nav-bg)] px-4 py-2.5 text-[var(--nav-text)] lg:hidden">
-        <Link href="/panel" className="font-display text-[20px] font-bold uppercase leading-none tracking-tight">
+        <Link href="/panel" className="inline-flex min-h-11 items-center font-display text-[20px] font-bold uppercase leading-none tracking-tight">
           STYLER<span className="text-[var(--nav-accent)]">NOW</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">

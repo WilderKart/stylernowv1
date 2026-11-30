@@ -1,0 +1,18 @@
+-- Reversión de 216 (solo si hiciera falta; deja los dos puntos como estaban, con el hueco).
+drop trigger if exists trg_negocio_id_inmutable on public.negocio_medio_pago_directo;
+
+create or replace function public.soporte_ganancias_revocar(p_acceso uuid, p_motivo text default null)
+returns void language plpgsql security definer set search_path to 'public' as $function$
+declare s public.soporte_acceso_ganancias;
+begin
+  if auth.uid() is null then raise exception 'NO_AUTENTICADO'; end if;
+  select * into s from public.soporte_acceso_ganancias where id = p_acceso for update;
+  if not found then raise exception 'NO_ENCONTRADA'; end if;
+  if not (public.is_barberia_de(s.negocio_id) or s.agente_id = auth.uid()) then raise exception 'NO_AUTORIZADO'; end if;
+  if s.estado in ('REVOCADO', 'EXPIRADO', 'RECHAZADO') then return; end if;
+  update public.soporte_acceso_ganancias set estado = case when s.estado = 'SOLICITADO' then 'RECHAZADO' else 'REVOCADO' end, revocado_por = auth.uid(), revocado_at = now() where id = p_acceso;
+  perform public._auditar('soporte_acceso_ganancias', p_acceso, 'SOPORTE_GANANCIAS_CERRADO', s.negocio_id, null, null, p_motivo);
+end $function$;
+
+-- Las tres funciones de la parte 3 se restauran con su definición anterior (sin coalesce): ver la definición en producción antes de 216
+-- (pg_get_functiondef) o en las migraciones 201 (soporte_ganancias_tomar) y 210 (solicitar_ausencia, solicitar_cambio_horario).

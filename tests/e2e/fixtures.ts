@@ -47,7 +47,10 @@ export async function iniciarSesion(page: Page, correo: string, destino: string)
   await expect(page).not.toHaveURL(/\/login/, { timeout: 45_000 });
   const patron = new RegExp(`${destino.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(/|$|\\?)`);
   for (let intento = 0; intento < 2; intento++) {
-    await page.goto(destino);
+    await page.goto(destino).catch((e: Error) => {
+      // Una redirección del cliente puede interrumpir la navegación (ERR_ABORTED): la URL final se valida justo debajo.
+      if (!String(e).includes("ERR_ABORTED")) throw e;
+    });
     try {
       await expect(page).toHaveURL(patron, { timeout: 15_000 });
       return;

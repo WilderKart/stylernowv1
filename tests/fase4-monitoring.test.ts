@@ -7,6 +7,11 @@ vi.mock("@/lib/rate-limit", () => ({
   limitar: vi.fn(async () => ({ ok: estado.ok, retryAfter: estado.retryAfter })),
 }));
 
+const base = vi.hoisted(() => ({ ok: true as boolean }));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({ from: () => ({ select: () => ({ limit: async () => ({ error: base.ok ? null : { message: "caída" } }) }) }) }),
+}));
+
 vi.mock("@sentry/nextjs/tunnel", () => ({
   POST: vi.fn(async () => new Response("aceptado")),
 }));
@@ -51,5 +56,18 @@ describe("Fase 4 · healthcheck de /api/monitoring", () => {
 
     expect(respuesta.status).toBe(429);
     expect(respuesta.headers.get("retry-after")).toBe("17");
+  });
+
+  it("?profundo=1: 200 si la base responde y 503 si no (sin detalles internos)", async () => {
+    base.ok = true;
+    const bien = await GET(new Request("http://localhost/api/monitoring?profundo=1"));
+    expect(bien.status).toBe(200);
+    expect(await bien.json()).toEqual({ status: "ok", base_de_datos: "ok" });
+
+    base.ok = false;
+    const mal = await GET(new Request("http://localhost/api/monitoring?profundo=1"));
+    expect(mal.status).toBe(503);
+    expect(await mal.json()).toEqual({ status: "degradado", base_de_datos: "sin_respuesta" });
+    base.ok = true;
   });
 });

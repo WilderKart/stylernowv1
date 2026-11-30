@@ -13573,6 +13573,16 @@ export type Database = {
       }
       limites_politica_cancelacion: { Args: never; Returns: Json }
       limpiar_limite_tasa: { Args: never; Returns: number }
+      lista_espera_resumen: {
+        Args: { p_negocio_id: string }
+        Returns: {
+          en_espera: number
+          fecha: string
+          notificadas: number
+          sede_id: string
+        }[]
+      }
+      lista_espera_vencer: { Args: never; Returns: Json }
       listar_eventos_fraude: {
         Args: { p_revisado?: boolean }
         Returns: {

@@ -415,6 +415,9 @@ set local role service_role;
 do $$
 declare n1 int; n2 int;
 begin
+  -- Migración 212: no se recuerda una cita creada hace menos de 60 minutos (el cliente acaba de reservarla). Se envejecen las
+  -- reservas de la prueba para que esta suite siga verificando la idempotencia de los recordatorios.
+  update public.reserva set created_at = now() - interval '2 hours' where created_at > now() - interval '60 minutes';
   perform public.notif_generar_programadas(24);
   select count(*) into n1 from public.notificacion_outbox where evento = 'RESERVA_RECORDATORIO' and idempotency_key like 'reserva:%';
   perform public.notif_generar_programadas(24);

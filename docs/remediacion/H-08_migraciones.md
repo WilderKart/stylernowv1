@@ -1,0 +1,6 @@
+# H-08 · Reconciliación de migraciones (2026-11-29) — CERRADO
+
+- Efectos verificados en producción el 2026-11-29: 207 (columna `reserva.monto_anticipo_base`, trigger y función), 208 (TERMINOS v5 con «resto del servicio»), `210_horario_heredado_de_la_sede` (columna `disponibilidad.heredado` y 2 triggers).
+- Registradas en `supabase_migrations.schema_migrations` (autorizado por el propietario): `20261127022000` (207), `20261127025000` (208), `20261127041000` (210 horario). Las 4 filas 207/208/210/210 existen.
+- Dos archivos con prefijo 210: no se renombran (ambos aplicados). Siguiente número libre: **212**. Antes de crear una migración, listar `supabase/migrations` y `schema_migrations`.
+- Script usado: `supabase/scripts/registrar_migraciones_207_208_210h.sql` (idempotente).

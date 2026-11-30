@@ -40,7 +40,9 @@ export default defineConfig({
     { name: "1440", use: { browserName: "chromium", viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: "npm run dev -- --port 3100",
+    // E2E_PROD=1 sirve el build de producción local (npm run build con el entorno de .env.e2e.local): el servidor de desarrollo
+    // se rompe por el junction del worktree y la CSP. Sin la variable se mantiene el comportamiento anterior.
+    command: process.env.E2E_PROD === "1" ? "npm run start -- --port 3100" : "npm run dev -- --port 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
     timeout: 180_000,

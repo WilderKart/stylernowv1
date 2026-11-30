@@ -1,0 +1,5 @@
+-- Reversión de 212: quita el job y restaura el generador anterior (sin el filtro de citas recién creadas).
+do $$ begin
+  if exists (select 1 from cron.job where jobname = 'notif_recordatorios') then perform cron.unschedule('notif_recordatorios'); end if;
+end $$;
+-- Para restaurar la función anterior, volver a ejecutar la definición de notif_generar_programadas de 124_notificaciones_outbox.sql.

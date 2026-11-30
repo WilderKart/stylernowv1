@@ -1,0 +1,11 @@
+-- Reversión de 214 (solo si hiciera falta): quita los índices y restaura las políticas originales.
+drop index if exists public.comision_regla_reemplaza_id_idx, public.comision_regla_sede_id_idx, public.comision_regla_servicio_id_idx,
+  public.ganancia_ajuste_ganancia_id_idx, public.ganancia_ajuste_liquidacion_id_idx, public.ganancia_ajuste_sede_id_idx,
+  public.ganancia_liquidacion_sede_id_idx, public.ganancia_liquidacion_item_liquidacion_idx, public.ganancia_pago_negocio_id_idx,
+  public.ganancia_permiso_sede_id_idx, public.solicitud_ausencia_bloqueo_id_idx, public.solicitud_ausencia_decidido_por_idx,
+  public.solicitud_horario_decidido_por_idx, public.solicitud_horario_sede_id_idx, public.soporte_mensaje_negocio_id_idx,
+  public.soporte_mensaje_remitente_id_idx;
+
+alter policy sel on public.ganancia_permiso using ((usuario_id = auth.uid()) or is_barberia_de(negocio_id));
+alter policy sel on public.ganancia_revision using ((staff_id = auth.uid()) or _gan_permiso(negocio_id, sede_id, 'novedades'::text) or _gan_soporte_activo(negocio_id));
+alter policy sel on public.soporte_acceso_ganancias using (is_barberia_de(negocio_id) or (agente_id = auth.uid()));

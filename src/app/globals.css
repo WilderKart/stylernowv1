@@ -190,14 +190,34 @@ body {
   margin: 0;
   overflow-x: clip;
   max-width: 100%;
-  /* Sin pellizco ni doble toque para hacer zoom; sí se permite desplazar. */
-  touch-action: pan-x pan-y;
+  /* Se permite desplazar y hacer zoom con pellizco (accesibilidad); `manipulation` solo quita el retardo del doble toque. */
+  touch-action: manipulation;
   overscroll-behavior-x: none;
   background: var(--app-bg);
   color: var(--text);
   font: 400 15px/22px var(--sn-font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Objetivos táctiles (WCAG 2.5.8, H-021): ningún control visible mide menos de 24 px de alto. Va en `@layer base` para que cualquier
+   utilidad de Tailwind (`min-h-*`) la sustituya cuando haga falta. `min-height` no afecta a enlaces en línea dentro de un párrafo. */
+@layer base {
+  button,
+  [role="button"],
+  a[href],
+  select,
+  summary,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not(.sr-only) {
+    min-height: 24px;
+  }
+  /* El área táctil de una casilla o un radio es su etiqueta: se alinea al centro y mide al menos 24 px. */
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
 }
 
 /* Texto naranja legible: en claro usa el naranja oscuro del prototipo (--accent-text). */

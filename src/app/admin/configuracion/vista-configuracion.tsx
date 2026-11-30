@@ -145,7 +145,8 @@ function SeccionComision({ comisionInicial }: { comisionInicial: number }) {
           step={0.5}
           value={valor}
           onChange={(e) => setValor(Number(e.target.value))}
-          className="h-2 w-56 accent-accent"
+          aria-label="Comisión de plataforma (porcentaje)"
+          className="h-6 w-56 accent-accent"
         />
         <span className="w-14 text-[15px] font-bold text-text">{valor.toFixed(1)}%</span>
         <Button size="sm" loading={guardando} onClick={guardar}>

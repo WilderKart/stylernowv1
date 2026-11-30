@@ -3,7 +3,6 @@ import { AnaliticaConsentida } from "@/components/privacidad/analitica";
 import { BannerCookies } from "@/components/privacidad/banner-cookies";
 import { IdiomaProvider } from "@/lib/i18n/proveedor";
 import { obtenerIdioma } from "@/lib/i18n/servidor";
-import { BloquearZoom } from "@/components/pwa/bloquear-zoom";
 import { PwaManager } from "@/components/pwa/pwa-manager";
 import { SistemaCliente } from "@/components/sistema";
 import { Toaster } from "@/components/ui/sonner";
@@ -92,9 +91,8 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-  // Comportamiento de app: sin zoom de página (el contenido nunca debe poder "abrirse" fuera de los bordes).
-  maximumScale: 1,
-  userScalable: false,
+  // Accesibilidad (WCAG 1.4.4, H-020): el zoom de página está permitido. Nada se sale por los lados porque `html`/`body`
+  // usan `overflow-x: clip`; por eso ya no hace falta bloquear el pellizco.
   viewportFit: "cover",
 };
 
@@ -116,7 +114,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <IdiomaProvider idioma={idioma}>{children}</IdiomaProvider>
         <ConfirmHost />
         <SincronizarTema modoInicial={modoTema} />
-        <BloquearZoom />
         <PwaManager />
         <SistemaCliente />
         <Toaster />

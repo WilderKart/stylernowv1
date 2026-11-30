@@ -1,0 +1,14 @@
+-- Reversión de 213 (no borra datos de lista_espera).
+do $$ begin
+  if exists (select 1 from cron.job where jobname = 'lista_espera_vencer') then perform cron.unschedule('lista_espera_vencer'); end if;
+end $$;
+drop trigger if exists trg_lista_espera_limite on public.lista_espera;
+drop trigger if exists trg_reserva_libera_cupo on public.reserva;
+drop trigger if exists trg_reserva_convierte_lista_espera on public.reserva;
+drop function if exists public._trg_lista_espera_limite();
+drop function if exists public._trg_reserva_libera_cupo();
+drop function if exists public._trg_reserva_convierte_lista_espera();
+drop function if exists public.lista_espera_vencer();
+drop function if exists public.lista_espera_resumen(uuid);
+delete from public.notificacion_plantilla where codigo = 'LISTA_ESPERA_CUPO' and negocio_id is null;
+-- El evento LISTA_ESPERA_CUPO puede quedar en notificacion_evento (sin plantillas no se envía).

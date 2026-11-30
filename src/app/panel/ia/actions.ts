@@ -1,5 +1,6 @@
 "use server";
 
+import { iaDisponible } from "@/lib/ia/ai-provider";
 import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
 import { sincronizarPago } from "@/lib/pagos/sincronizar";
 import { createClient } from "@/lib/supabase/server";
@@ -74,6 +75,8 @@ export interface PaqueteDisponibleIa {
 }
 
 export async function listarPaquetesDisponiblesIa(): Promise<Resultado<PaqueteDisponibleIa[]>> {
+  // Sin proveedor de IA configurado no se ofrece nada para comprar (H-03).
+  if (!iaDisponible()) return { ok: true, data: [] };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("ai_paquete_creditos")
@@ -96,6 +99,8 @@ export async function comprarPaqueteIa(negocioId: string, paqueteId: string): Pr
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, mensaje: "Inicia sesión de nuevo." };
+  // Zero Trust: aunque el botón no se muestre, el servidor se niega a cobrar créditos de una IA que hoy no puede responder.
+  if (!iaDisponible()) return { ok: false, mensaje: "La IA aún no está disponible. No se hizo ningún cobro." };
 
   const { data: pago, error } = await supabase.rpc("comprar_paquete_creditos_ia", {
     p_negocio_id: negocioId,

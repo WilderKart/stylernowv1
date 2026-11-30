@@ -3,6 +3,7 @@ import { procesarOutbox } from "@/lib/notificaciones/worker";
 import { procesarReembolsosPendientes } from "@/lib/pagos/reembolsos";
 import { reconciliarPagosPendientes } from "@/lib/pagos/sincronizar";
 import { ejecutarCicloSuscripciones } from "@/lib/planes/ciclo-suscripciones";
+import { portadorCoincide } from "@/lib/seguridad/secreto-portador";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { NextRequest } from "next/server";
 
@@ -38,10 +39,7 @@ function conteoBacklog(valor: unknown): Record<string, number> | undefined {
 }
 
 export async function GET(request: NextRequest) {
-  const secreto = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization");
-
-  if (!secreto || auth !== `Bearer ${secreto}`) {
+  if (!portadorCoincide(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return new Response("no autorizado", { status: 401 });
   }
 

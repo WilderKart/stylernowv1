@@ -20,7 +20,18 @@ import e from "./inicio.module.css";
 
 export async function generateMetadata() {
   const t = await obtenerT();
-  return { title: t("home.meta_titulo"), description: t("home.meta_desc") };
+  return {
+    title: t("home.meta_titulo"),
+    description: t("home.meta_desc"),
+    alternates: { canonical: "/" },
+    openGraph: {
+      title: t("home.meta_titulo"),
+      description: t("home.meta_desc"),
+      type: "website",
+      url: "/",
+      images: [{ url: "/og-stylernow.png", width: 1200, height: 630, alt: "StylerNow" }],
+    },
+  };
 }
 
 function primerValor(v: string | string[] | undefined) {

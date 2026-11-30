@@ -259,7 +259,7 @@ function TarjetaDe({ i }: { i: number }) {
 /* Controles: puntos, flecha y «Registrar mi negocio» */
 function Puntos({ paso, ir }: { paso: number; ir: (n: number) => void }) {
   return (
-    <div className="flex items-center gap-2" role="tablist" aria-label="Pasos">
+    <div className="flex items-center" role="tablist" aria-label="Pasos">
       {Array.from({ length: TOTAL }, (_, i) => (
         <button
           key={i}
@@ -268,8 +268,9 @@ function Puntos({ paso, ir }: { paso: number; ir: (n: number) => void }) {
           aria-selected={i === paso}
           aria-label={`Ir al paso ${i + 1}`}
           onClick={() => ir(i)}
-          className="h-2 rounded-full transition-all duration-300"
-          style={{ width: i === paso ? 28 : 14, background: i === paso ? NARANJA : "#c9ccd1" }}
+          className="h-6 rounded-full transition-all duration-300"
+          // Área táctil de 24 px (WCAG 2.5.8): el relleno es transparente y el color se recorta al contenido (el punto sigue midiendo 8 px).
+          style={{ width: i === paso ? 38 : 24, padding: "8px 5px", background: i === paso ? NARANJA : "#c9ccd1", backgroundClip: "content-box" }}
         />
       ))}
     </div>

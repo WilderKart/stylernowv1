@@ -24,6 +24,26 @@ export async function GET(request: Request) {
   if (!cupo.ok) {
     return new Response("demasiadas peticiones", { status: 429, headers: { "Retry-After": String(cupo.retryAfter) } });
   }
+  // `?profundo=1` (público, ya limitado por IP): además comprueba que la base de datos responde, para que un monitor
+  // externo de disponibilidad detecte una caída real y no solo que la web está arriba. Devuelve 503 si la base no responde.
+  if (new URL(request.url).searchParams.get("profundo") === "1") {
+    let baseOk = false;
+    try {
+      const { createAdminClient } = await import("@/lib/supabase/admin");
+      const consulta = createAdminClient().from("plan").select("codigo").limit(1);
+      const resultado = await Promise.race([
+        consulta.then((r) => !r.error),
+        new Promise<boolean>((resolver) => setTimeout(() => resolver(false), 4000)),
+      ]);
+      baseOk = resultado;
+    } catch {
+      baseOk = false;
+    }
+    return Response.json(
+      { status: baseOk ? "ok" : "degradado", base_de_datos: baseOk ? "ok" : "sin_respuesta" },
+      { status: baseOk ? 200 : 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   // Público: solo "ok". El detalle de configuración exige el token interno (CRON_SECRET) para no dar huella.
   if (!tokenInternoValido(request)) {
     return Response.json({ status: "ok" }, { headers: { "Cache-Control": "no-store" } });

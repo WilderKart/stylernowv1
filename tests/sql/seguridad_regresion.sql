@@ -156,7 +156,10 @@ begin
      and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))
      -- Helpers de políticas RLS (094/114): deben ser ejecutables por quien consulta y solo responden
      -- sobre el acceso del propio auth.uid(). Revisados 2026-11-12.
-     and p.proname not in ('_chat_rol', '_familia_miembro', '_familia_titular');
+     -- Ganancias (201) y aprobaciones de staff (210): también son helpers de políticas RLS (2 a 5 políticas cada uno), responden solo sobre
+     -- el acceso del propio auth.uid() y revocarlos rompería esas políticas. Revisados 2026-11-29.
+     and p.proname not in ('_chat_rol', '_familia_miembro', '_familia_titular',
+                           '_gan_permiso', '_gan_puede_ver', '_gan_soporte_activo', '_puede_decidir_vinculo', '_vinculo_exige_aprobacion');
   if v is not null then raise exception 'FALLA: funciones internas expuestas a anon/authenticated: %', v; end if;
 
   raise notice 'OK seguridad: sin patrones de autorización NULL ni funciones internas expuestas';

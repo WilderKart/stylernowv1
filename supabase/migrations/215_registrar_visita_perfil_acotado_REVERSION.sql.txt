@@ -1,0 +1,8 @@
+-- Reversión de 215: restaura la definición anterior (sin validaciones ni límite).
+create or replace function public.registrar_visita_perfil(p_negocio_id uuid, p_campana_id uuid default null)
+returns void language plpgsql security definer set search_path to 'public' as $$
+begin
+  insert into public.negocio_visita_perfil (negocio_id, cliente_id, campana_id)
+  values (p_negocio_id, auth.uid(), p_campana_id);
+end;
+$$;

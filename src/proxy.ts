@@ -6,8 +6,11 @@ import { esRutaPublica } from "@/lib/routing/route-registry";
  * ADR-015 — middleware liviano y consciente del Route Registry: decide
  * público/protegido con un import estático (`route-registry.ts`, cero DB) y
  * redirige a `/login` si falta sesión en una ruta protegida. Nunca resuelve
- * rol, onboarding ni permisos aquí — eso vive 100% en `requireRole()`
- * server-side (Edge Middleware no debe cargar con una consulta a DB).
+ * rol, onboarding ni permisos aquí — eso vive server-side: en el panel, con
+ * `verificarAccesoPanel()` (`lib/auth/verificar-acceso-panel.ts`, el guardia realmente
+ * usado); `requireRole()` existe pero hoy no tiene llamadores (H-13). La autorización real
+ * de cada dato la imponen además las funciones SQL y RLS (Edge Middleware no debe cargar
+ * con una consulta a DB).
  */
 /**
  * CSP con nonce por petición (6.5). Por defecto en modo SOLO REPORTE (no bloquea nada, el navegador anota las
@@ -123,6 +126,6 @@ function rutaPermitidaConRegistroPendiente(pathname: string) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|robots.txt|sitemap.xml|\\.well-known|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
   ],
 };
