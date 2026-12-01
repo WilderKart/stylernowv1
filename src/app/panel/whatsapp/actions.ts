@@ -1,6 +1,7 @@
 "use server";
 
 import { traducirErrorWhatsApp } from "@/lib/whatsapp/errores";
+import { bloqueoApiInactiva, whatsappApiActiva } from "@/lib/whatsapp/modo";
 import { normalizarSegmento } from "@/lib/whatsapp/reglas";
 import { llamarRpcWhatsApp, sesionDuenoWhatsApp } from "@/lib/whatsapp/servidor";
 import { CATEGORIAS, VARIABLES_PLANTILLA, type EstadoCampana, type ResumenPanelWhatsApp, type Resultado } from "@/lib/whatsapp/tipos";
@@ -44,6 +45,8 @@ const esquemaPlantilla = z.object({
 });
 
 export async function guardarPlantilla(entrada: z.input<typeof esquemaPlantilla>): Promise<Resultado<{ id: string }>> {
+  // Fase WhatsApp manual: la API está desactivada, nada se cobra ni se programa (ver lib/whatsapp/modo.ts).
+  if (!whatsappApiActiva()) return bloqueoApiInactiva();
   const p = esquemaPlantilla.safeParse(entrada);
   if (!p.success) return { ok: false, error: "Revisa los datos de la plantilla." };
   try {
@@ -103,6 +106,8 @@ const esquemaCampana = z.object({
 });
 
 export async function crearCampana(entrada: z.input<typeof esquemaCampana>): Promise<Resultado<{ id: string }>> {
+  // Fase WhatsApp manual: la API está desactivada, nada se cobra ni se programa (ver lib/whatsapp/modo.ts).
+  if (!whatsappApiActiva()) return bloqueoApiInactiva();
   const c = esquemaCampana.safeParse(entrada);
   if (!c.success) return { ok: false, error: "Revisa los datos de la campaña." };
   try {
@@ -123,6 +128,8 @@ export async function crearCampana(entrada: z.input<typeof esquemaCampana>): Pro
 }
 
 export async function programarCampana(campanaId: string): Promise<Resultado<{ estado: EstadoCampana }>> {
+  // Fase WhatsApp manual: la API está desactivada, nada se cobra ni se programa (ver lib/whatsapp/modo.ts).
+  if (!whatsappApiActiva()) return bloqueoApiInactiva();
   const id = z.uuid().safeParse(campanaId);
   if (!id.success) return { ok: false, error: "Campaña inválida." };
   try {
@@ -152,6 +159,8 @@ export async function cancelarCampana(campanaId: string): Promise<Resultado> {
 
 /** Crea la solicitud PENDIENTE_PAGO. El cobro todavía no está habilitado: lo conecta la fase de pagos. */
 export async function solicitarRecarga(paqueteId: string): Promise<Resultado<{ compraId: string }>> {
+  // Fase WhatsApp manual: la API está desactivada, nada se cobra ni se programa (ver lib/whatsapp/modo.ts).
+  if (!whatsappApiActiva()) return bloqueoApiInactiva();
   const id = z.uuid().safeParse(paqueteId);
   if (!id.success) return { ok: false, error: "Paquete inválido." };
   try {
@@ -173,6 +182,8 @@ export async function solicitarRecarga(paqueteId: string): Promise<Resultado<{ c
  * precio de la solicitud (migración 199); el estado lo confirma el webhook o la conciliación, nunca el navegador.
  */
 export async function iniciarPagoRecarga(compraId: string): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string }>> {
+  // Fase WhatsApp manual: la API está desactivada, nada se cobra ni se programa (ver lib/whatsapp/modo.ts).
+  if (!whatsappApiActiva()) return bloqueoApiInactiva();
   const id = z.uuid().safeParse(compraId);
   if (!id.success) return { ok: false, error: "Solicitud inválida." };
   try {

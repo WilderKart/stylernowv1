@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { hora, sumarDias } from "@/lib/formato";
 import { useEffect, useState } from "react";
+import { DialogoWhatsApp } from "@/components/whatsapp-manual/dialogo-whatsapp";
+import { tipoSugerido } from "@/lib/whatsapp-manual/reglas";
 import { completarCitaSinPos, hacerCheckIn, hacerCheckOut, listarHorariosParaReprogramar, listarMisCitas, reprogramarCitaPorSolicitudDelCliente, type CitaStaff, type HorarioLibre } from "./actions";
 
 const ESTADO_TONO: Record<string, "success" | "danger" | "accent" | "neutral"> = {
@@ -84,6 +86,8 @@ export function VistaAgendaStaff({
   const [horarios, setHorarios] = useState<HorarioLibre[] | null>(null);
   const [horaElegida, setHoraElegida] = useState<string | null>(null);
   const [clientePidio, setClientePidio] = useState(false);
+  // WhatsApp manual (wa.me): el profesional solo ve y registra contactos de SUS citas (la base de datos lo exige).
+  const [whatsappCitaId, setWhatsappCitaId] = useState<string | null>(null);
 
   function abrirReprogramar(id: string) {
     setReprogramando(id);
@@ -169,7 +173,7 @@ export function VistaAgendaStaff({
                   </p>
                 ) : null}
 
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
                   {c.estado === "CONFIRMADA" ? (
                     esHoy(c.horaInicio) ? (
                       <Button size="sm" loading={accionando === c.id} onClick={() => onCheckIn(c.id)}>
@@ -195,7 +199,13 @@ export function VistaAgendaStaff({
                     </Button>
                   ) : null}
                   {c.checkoutAt && c.estado !== "COMPLETADA" ? <p className="self-center text-[11px] text-text-faint">Atención finalizada — falta cobrar en Caja</p> : null}
+                  <Button size="sm" variant="secondary" onClick={() => setWhatsappCitaId(c.id)}>
+                    WhatsApp
+                  </Button>
                 </div>
+                {whatsappCitaId === c.id ? (
+                  <DialogoWhatsApp contexto={{ reservaId: c.id }} tipoInicial={tipoSugerido(c.estado)} clienteNombre={c.clienteNombre} onCerrar={() => setWhatsappCitaId(null)} />
+                ) : null}
 
                 {reprogramando === c.id ? (
                   <div className="mt-3 flex flex-col gap-3 border-t-2 border-border pt-3">

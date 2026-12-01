@@ -2052,6 +2052,102 @@ export type Database = {
           },
         ]
       }
+      contacto_cliente_manual: {
+        Row: {
+          canal: string
+          cliente_id: string
+          created_at: string
+          dia: string
+          estado: string
+          id: string
+          motivo: string
+          negocio_id: string
+          registrado_por: string
+          reserva_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          canal?: string
+          cliente_id: string
+          created_at?: string
+          dia?: string
+          estado: string
+          id?: string
+          motivo: string
+          negocio_id: string
+          registrado_por: string
+          reserva_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          canal?: string
+          cliente_id?: string
+          created_at?: string
+          dia?: string
+          estado?: string
+          id?: string
+          motivo?: string
+          negocio_id?: string
+          registrado_por?: string
+          reserva_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacto_cliente_manual_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "perfil"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contacto_cliente_manual_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocio"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contacto_cliente_manual_reserva_id_fkey"
+            columns: ["reserva_id"]
+            isOneToOne: false
+            referencedRelation: "reserva"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plantilla_whatsapp_manual: {
+        Row: {
+          actualizado_por: string | null
+          cuerpo: string
+          negocio_id: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          actualizado_por?: string | null
+          cuerpo: string
+          negocio_id: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          actualizado_por?: string | null
+          cuerpo?: string
+          negocio_id?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plantilla_whatsapp_manual_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocio"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cliente_preferencia: {
         Row: {
           onboarding_completo: boolean
@@ -13573,6 +13669,14 @@ export type Database = {
       }
       limites_politica_cancelacion: { Args: never; Returns: Json }
       limpiar_limite_tasa: { Args: never; Returns: number }
+      whatsapp_manual_guardar_plantilla: {
+        Args: { p_cuerpo: string | null; p_negocio_id: string; p_tipo: string }
+        Returns: undefined
+      }
+      whatsapp_manual_registrar_contacto: {
+        Args: { p_cliente_id: string | null; p_estado: string; p_motivo: string; p_negocio_id: string | null; p_reserva_id: string | null }
+        Returns: string
+      }
       lista_espera_resumen: {
         Args: { p_negocio_id: string }
         Returns: {

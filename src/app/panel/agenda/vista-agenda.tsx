@@ -11,6 +11,10 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { ActualizarEnVivo } from "@/components/panel/actualizar-en-vivo";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ChatCita } from "./chat-cita";
+import { PorContactar } from "./por-contactar";
+import { ContenidoWhatsApp } from "@/components/whatsapp-manual/contenido-whatsapp";
+import { tipoSugerido } from "@/lib/whatsapp-manual/reglas";
+import type { TipoMensaje } from "@/lib/whatsapp-manual/plantillas";
 import { useEnLinea } from "@/lib/hooks/use-en-linea";
 import {
   marcarNoShow,
@@ -56,7 +60,7 @@ function lunesDeLaSemana(fecha: string) {
   return sumarDias(fecha, offset);
 }
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-type Vista = "dia" | "semana" | "mes";
+type Vista = "dia" | "semana" | "mes" | "contactos";
 
 function inicioMes(fecha: string) {
   return `${fecha.slice(0, 7)}-01`;
@@ -132,14 +136,14 @@ export function VistaAgenda({
   const [mostrarBloqueo, setMostrarBloqueo] = useState(false);
 
   const rango =
-    vista === "dia"
+    vista === "dia" || vista === "contactos"
       ? { desde: fecha, hasta: sumarDias(fecha, 1) }
       : vista === "semana"
         ? { desde: lunesDeLaSemana(fecha), hasta: sumarDias(lunesDeLaSemana(fecha), 7) }
         : cuadriculaMes(fecha);
 
   function mover(sentido: 1 | -1) {
-    setFecha((f) => (vista === "dia" ? sumarDias(f, sentido) : vista === "semana" ? sumarDias(f, 7 * sentido) : sumarMeses(f, sentido)));
+    setFecha((f) => (vista === "dia" || vista === "contactos" ? sumarDias(f, sentido) : vista === "semana" ? sumarDias(f, 7 * sentido) : sumarMeses(f, sentido)));
   }
 
   const cargar = useCallback(async () => {
@@ -237,7 +241,7 @@ export function VistaAgenda({
             →
           </Button>
           <p className="ml-2 text-[13px] font-semibold capitalize text-text">
-            {vista === "dia"
+            {vista === "dia" || vista === "contactos"
               ? new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" })
               : vista === "semana"
                 ? etiquetaSemana(lunesDeLaSemana(fecha))
@@ -245,7 +249,7 @@ export function VistaAgenda({
           </p>
         </div>
         <div role="group" aria-label="Vista de la agenda" className="flex gap-1 rounded-none border border-border p-1">
-          {(["dia", "semana", "mes"] as const).map((v) => (
+          {(["dia", "semana", "mes", "contactos"] as const).map((v) => (
             <button
               key={v}
               type="button"
@@ -253,7 +257,7 @@ export function VistaAgenda({
               onClick={() => setVista(v)}
               className={`rounded-none px-3 py-1 text-[11.5px] font-bold ${vista === v ? "bg-accent text-ink" : "text-text-muted"}`}
             >
-              {v === "dia" ? "Día" : v === "semana" ? "Semana" : "Mes"}
+              {v === "dia" ? "Día" : v === "semana" ? "Semana" : v === "mes" ? "Mes" : "Por contactar"}
             </button>
           ))}
         </div>
@@ -265,7 +269,13 @@ export function VistaAgenda({
         </p>
       ) : null}
 
-      {staff.length === 0 ? (
+      {vista === "contactos" ? (
+        cargando ? (
+          <div className="h-[200px] animate-pulse rounded-2xl border border-border-subtle bg-surface" />
+        ) : (
+          <PorContactar citas={citas} staff={staff} />
+        )
+      ) : staff.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border px-4 py-10 text-center text-[12.5px] text-text-faint">
           Esta sede todavía no tiene Staff activo — no hay columnas para mostrar.
         </p>
@@ -323,6 +333,7 @@ export function VistaAgenda({
             setCitaSeleccionada(null);
             cargar();
           }}
+          onRefrescar={() => cargar()}
         />
       ) : null}
 
@@ -834,14 +845,19 @@ function PanelCita({
   staff,
   onCerrar,
   onCambio,
+  onRefrescar,
 }: {
   cita: CitaAgenda;
   sedeId: string;
   staff: StaffSede[];
   onCerrar: () => void;
   onCambio: () => void;
+  /** Recarga la agenda sin cerrar este panel (para ofrecer avisar por WhatsApp tras cancelar o reprogramar). */
+  onRefrescar: () => void;
 }) {
-  const [accion, setAccion] = useState<"detalle" | "reprogramar" | "reasignar" | "cancelar" | "chat">("detalle");
+  const [accion, setAccion] = useState<"detalle" | "reprogramar" | "reasignar" | "cancelar" | "chat" | "whatsapp" | "postaccion">("detalle");
+  const [tipoWa, setTipoWa] = useState<TipoMensaje>(() => tipoSugerido(cita.estado));
+  const [oferta, setOferta] = useState<{ texto: string; tipo: TipoMensaje } | null>(null);
   const [nuevaFecha, setNuevaFecha] = useState(cita.horaInicio.slice(0, 10));
   const [slotsDisponibles, setSlotsDisponibles] = useState<{ horaInicio: string }[]>([]);
   const [horaElegida, setHoraElegida] = useState("");
@@ -871,7 +887,10 @@ function PanelCita({
     const res = await reprogramarCita(cita.id, horaElegida, motivo);
     setCargando(false);
     if (!res.ok) return setError(res.error);
-    onCambio();
+    // La reserva ya cambió (sin WhatsApp). Se ofrece avisar al cliente; abrir WhatsApp tampoco cambia nada.
+    setOferta({ texto: "La cita quedó reprogramada.", tipo: "CONFIRMACION" });
+    setAccion("postaccion");
+    onRefrescar();
   }
 
   async function onConfirmarReasignar() {
@@ -916,7 +935,9 @@ function PanelCita({
     const res = await cancelarCita(cita.id, motivo);
     setCargando(false);
     if (!res.ok) return setError(res.error);
-    onCambio();
+    setOferta({ texto: "La reserva quedó cancelada.", tipo: "CANCELACION" });
+    setAccion("postaccion");
+    onRefrescar();
   }
 
   return (
@@ -941,6 +962,15 @@ function PanelCita({
           <div className="mt-5 flex flex-col gap-2">
             <Button variant="secondary" onClick={() => setAccion("chat")}>
               Mensajes con el cliente
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setTipoWa(tipoSugerido(cita.estado));
+                setAccion("whatsapp");
+              }}
+            >
+              WhatsApp con el cliente
             </Button>
             {cita.estado === "CONFIRMADA" ? (
               <>
@@ -994,6 +1024,33 @@ function PanelCita({
             <ChatCita reservaId={cita.id} clienteNombre={cita.clienteNombre} cerrado={["CANCELADA", "PENDIENTE_PAGO", "NO_SHOW"].includes(cita.estado)} />
             <Button variant="ghost" className="mt-3 w-full" onClick={() => setAccion("detalle")}>
               Volver
+            </Button>
+          </div>
+        ) : accion === "whatsapp" ? (
+          <ContenidoWhatsApp
+            key={tipoWa}
+            contexto={{ reservaId: cita.id }}
+            tipoInicial={tipoWa}
+            clienteNombre={cita.clienteNombre}
+            onVolver={() => setAccion(oferta ? "postaccion" : "detalle")}
+          />
+        ) : accion === "postaccion" && oferta ? (
+          <div className="mt-5 flex flex-col gap-3">
+            <p className="text-[13px] font-semibold text-text" role="status">
+              {oferta.texto}
+            </p>
+            <p className="text-[12px] text-text-faint">Si quieres, prepara un mensaje para avisarle al cliente. Abrir WhatsApp no cambia la reserva ni envía nada por sí solo.</p>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setTipoWa(oferta.tipo);
+                setAccion("whatsapp");
+              }}
+            >
+              Avisar al cliente por WhatsApp
+            </Button>
+            <Button variant="ghost" onClick={onCambio}>
+              Cerrar
             </Button>
           </div>
         ) : accion === "reprogramar" ? (

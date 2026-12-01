@@ -1,0 +1,6 @@
+-- Reversión de 217. ATENCIÓN: borra los registros manuales de contacto y las plantillas personalizadas de cada negocio.
+-- (Las acciones quedaron además en evento_auditoria, que NO se toca.) No afecta al módulo whatsapp_* de la migración 120.
+drop function if exists public.whatsapp_manual_registrar_contacto(uuid, uuid, uuid, text, text);
+drop function if exists public.whatsapp_manual_guardar_plantilla(uuid, text, text);
+drop table if exists public.contacto_cliente_manual;
+drop table if exists public.plantilla_whatsapp_manual;

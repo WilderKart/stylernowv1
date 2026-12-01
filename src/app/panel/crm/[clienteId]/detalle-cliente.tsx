@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { comprimirADataUrl } from "@/lib/imagen/comprimir";
 import { formatCOP } from "@/lib/utils";
 import { useRef, useState } from "react";
+import { DialogoWhatsApp } from "@/components/whatsapp-manual/dialogo-whatsapp";
 
 const ESTADO_TONO: Record<string, "success" | "danger" | "neutral" | "accent"> = {
   PENDIENTE_PAGO: "neutral",
@@ -55,6 +56,7 @@ export function DetalleCliente({
   const [error, setError] = useState<string | null>(null);
   const [guardandoNota, setGuardandoNota] = useState(false);
   const [guardandoEtiqueta, setGuardandoEtiqueta] = useState(false);
+  const [whatsappAbierto, setWhatsappAbierto] = useState(false);
 
   async function onAgregarEtiqueta() {
     if (!nuevaEtiqueta.trim()) return;
@@ -145,7 +147,20 @@ export function DetalleCliente({
           de Fase 6 (no se muestra un número inventado).
         </p>
         {resumen.telefono ? <p className="mt-2 text-[12px] text-text-muted">{resumen.telefono}</p> : null}
+        {/* WhatsApp manual (wa.me): prepara el mensaje y abre WhatsApp; no envía nada ni consume saldo. */}
+        <Button variant="secondary" size="sm" className="mt-3" onClick={() => setWhatsappAbierto(true)}>
+          WhatsApp con el cliente
+        </Button>
+        {resumen.telefono ? null : <p className="mt-1 text-[11px] text-text-faint">Sin teléfono registrado: no se puede abrir WhatsApp.</p>}
       </Card>
+      {whatsappAbierto ? (
+        <DialogoWhatsApp
+          contexto={{ negocioId, clienteId: resumen.clienteId }}
+          tipoInicial="SEGUIMIENTO"
+          clienteNombre={resumen.nombre}
+          onCerrar={() => setWhatsappAbierto(false)}
+        />
+      ) : null}
 
       {/* ── Lealtad (ADR-011, transversal) ───────────────────────────── */}
       {beneficiosLealtad ? (
