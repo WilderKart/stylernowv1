@@ -1,7 +1,8 @@
 import { procesarNotificacionesCumplimiento } from "@/lib/cumplimiento/notificaciones";
+import { ejecutarFacturacion } from "@/lib/facturacion/ejecutar";
 import { procesarOutbox } from "@/lib/notificaciones/worker";
 import { procesarReembolsosPendientes } from "@/lib/pagos/reembolsos";
-import { reconciliarPagosPendientes } from "@/lib/pagos/sincronizar";
+import { reconciliarPagosPendientes, reconciliarReintegros } from "@/lib/pagos/sincronizar";
 import { ejecutarCicloSuscripciones } from "@/lib/planes/ciclo-suscripciones";
 import { portadorCoincide } from "@/lib/seguridad/secreto-portador";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -136,6 +137,10 @@ export async function GET(request: NextRequest) {
     }
     return { eliminadas };
   });
+
+  // Al FINAL y con tiempo acotado: un proveedor fiscal lento no deja sin ejecutar las demás tareas (además la base lo despierta cada 5 min).
+  resultado.reintegros_facturados = await ejecutarTarea("reintegros_facturados", async () => reconciliarReintegros(10, 10_000));
+  resultado.facturacion = await ejecutarTarea("facturacion", async () => ejecutarFacturacion(3, 15_000));
 
   const duracion_ms = Date.now() - inicioCron;
   const fallidas = metricas.filter((m) => !m.ok).length;

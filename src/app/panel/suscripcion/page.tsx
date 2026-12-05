@@ -4,6 +4,8 @@ import { verificarAccesoPanel } from "@/lib/auth/verificar-acceso-panel";
 import { obtenerCatalogoPais } from "@/lib/planes/catalogo";
 import { listarPagosSuscripcion, obtenerCatalogoPlanes, obtenerMiSuscripcion } from "./actions";
 import { obtenerConfigPrueba } from "./config-prueba";
+import { obtenerFacturacionNegocio } from "./facturacion-actions";
+import { FacturacionNegocio } from "./facturacion-negocio";
 import { obtenerUsoNegocio } from "./datos";
 import { VistaSuscripcion } from "./vista-suscripcion";
 
@@ -15,12 +17,13 @@ export default async function SuscripcionPage() {
   const contexto = await verificarAccesoPanel(["BARBERIA"], "/panel/suscripcion");
   const negocioId = contexto.negocioId!;
 
-  const [suscripcionRes, planesRes, uso, configPrueba, pagosRes] = await Promise.all([
+  const [suscripcionRes, planesRes, uso, configPrueba, pagosRes, facturacionRes] = await Promise.all([
     obtenerMiSuscripcion(negocioId),
     obtenerCatalogoPlanes(),
     obtenerUsoNegocio(negocioId),
     obtenerConfigPrueba(),
     listarPagosSuscripcion(negocioId),
+    obtenerFacturacionNegocio(negocioId),
   ]);
 
   if (!suscripcionRes.ok) {
@@ -54,6 +57,10 @@ export default async function SuscripcionPage() {
         configPrueba={configPrueba}
         pagos={pagosRes.ok ? pagosRes.data : []}
       />
+      {/* Solo Colombia en esta fase; si la base aún no tiene el módulo, la sección no aparece. */}
+      {facturacionRes.ok && (suscripcionRes.data.paisCodigo || "CO") === "CO" ? (
+        <FacturacionNegocio negocioId={negocioId} perfil={facturacionRes.data.perfil} documentos={facturacionRes.data.documentos} />
+      ) : null}
     </div>
   );
 }

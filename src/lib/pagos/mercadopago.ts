@@ -166,6 +166,8 @@ export interface PagoPasarela {
   tipoMetodo: string | null;
   netoRecibido: number | null;
   comisiones: { type: string; amount: number }[];
+  /** Devoluciones que informa el proveedor (también las parciales, que dejan el pago en `approved`). */
+  reembolsos?: { id: string; monto: number; estado: string }[];
 }
 
 export function mapearPago(p: {
@@ -180,8 +182,13 @@ export function mapearPago(p: {
   collector_id?: number | string | null;
   transaction_details?: { net_received_amount?: number | null } | null;
   fee_details?: { type?: string; amount?: number }[] | null;
+  refunds?: { id?: number | string; amount?: number; status?: string }[] | null;
 }): PagoPasarela {
+  const reembolsos = (p.refunds ?? [])
+    .filter((r) => r.id != null && Number(r.amount) > 0)
+    .map((r) => ({ id: String(r.id), monto: Number(r.amount), estado: String(r.status ?? "") }));
   return {
+    ...(reembolsos.length > 0 ? { reembolsos } : {}),
     id: String(p.id),
     estado: traducirEstado(p.status),
     estadoCrudo: p.status,

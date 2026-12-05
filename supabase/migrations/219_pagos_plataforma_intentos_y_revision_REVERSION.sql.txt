@@ -1,0 +1,54 @@
+-- Reversión de 219. Ejecutar ANTES de revertir nada más si 220/221 no están aplicadas (si lo están, revertir 221 y 220 primero).
+-- Las tablas con evidencia de intentos y revisiones NO se borran.
+begin;
+drop function if exists public.aplicar_evento_pago(uuid, text, public.pago_estado, jsonb);
+alter function public._aplicar_evento_pago_base(uuid, text, public.pago_estado, jsonb) rename to aplicar_evento_pago;
+revoke all on function public.aplicar_evento_pago(uuid, text, public.pago_estado, jsonb) from public, anon, authenticated;
+grant execute on function public.aplicar_evento_pago(uuid, text, public.pago_estado, jsonb) to service_role;
+drop trigger if exists trg_pago_plan_activar on public.pago;
+create trigger trg_pago_plan_activar after update of estado on public.pago
+  for each row when (new.tipo = 'SUSCRIPCION' and new.estado = 'APROBADO' and old.estado is distinct from 'APROBADO'
+                     and new.metadata->>'concepto' = 'PLAN')
+  execute function public.trg_pago_plan_activar();
+drop trigger if exists trg_pago_foto on public.pago;
+drop function if exists public.trg_pago_concepto_y_foto();
+drop function if exists public._pago_obligacion(public.pago);
+
+-- Prorrata anterior (definición vigente en producción antes de la 219).
+create or replace function public.solicitar_upgrade_plan(p_negocio_id uuid, p_plan_codigo_nuevo public.plan_codigo)
+returns public.pago language plpgsql security definer set search_path = public as $$
+declare v_negocio public.negocio; v_s public.suscripcion; v_actual public.plan; v_nuevo public.plan;
+  v_dias numeric; v_monto numeric; v_pago public.pago;
+begin
+  select * into v_negocio from public.negocio where id = p_negocio_id;
+  if not found or not coalesce(public.is_barberia_de(p_negocio_id), false) then raise exception 'NO_AUTORIZADO'; end if;
+  if v_negocio.estado <> 'ACTIVO' then raise exception 'NEGOCIO_NO_ACTIVO'; end if;
+  select * into v_s from public.suscripcion where negocio_id = p_negocio_id for update;
+  if not found or v_s.estado <> 'ACTIVA' then raise exception 'SUSCRIPCION_NO_ACTIVA'; end if;
+  if p_plan_codigo_nuevo = 'SIGNATURE' then raise exception 'SIGNATURE_REQUIERE_COTIZACION'; end if;
+  if p_plan_codigo_nuevo = v_s.plan_codigo then raise exception 'YA_ESTA_EN_ESE_PLAN'; end if;
+  if exists (select 1 from public.pago where negocio_id = p_negocio_id and tipo = 'SUSCRIPCION' and estado = 'PENDIENTE'
+               and coalesce(metadata->>'concepto', '') not in ('STAFF_EXTRA', 'MI_MARCA', 'SEDE_EXTRA', 'ADS_RECARGA')) then
+    raise exception 'UPGRADE_YA_EN_PROCESO';
+  end if;
+  select * into v_actual from public.plan where codigo = v_s.plan_codigo;
+  select * into v_nuevo from public.plan where codigo = p_plan_codigo_nuevo;
+  if v_nuevo.precio_mensual is null or v_actual.precio_mensual is null or v_nuevo.precio_mensual <= v_actual.precio_mensual then
+    raise exception 'NO_ES_UPGRADE';
+  end if;
+  v_dias := greatest(0, least(30, ceil(extract(epoch from (v_s.fecha_proximo_cobro - now())) / 86400.0)));
+  v_monto := round((v_nuevo.precio_mensual - v_actual.precio_mensual) * v_dias / 30.0);
+  if v_monto <= 0 then raise exception 'MONTO_INVALIDO'; end if;
+  insert into public.pago (negocio_id, tipo, monto, estado, pasarela, metadata)
+  values (p_negocio_id, 'SUSCRIPCION', v_monto, 'PENDIENTE', 'MERCADOPAGO',
+          jsonb_build_object('plan_codigo_nuevo', p_plan_codigo_nuevo, 'plan_codigo_actual', v_s.plan_codigo, 'dias_restantes', v_dias))
+  returning * into v_pago;
+  insert into public.evento_auditoria (entidad_tipo, entidad_id, accion, actor_tipo, actor_id, negocio_id, payload_antes, payload_despues)
+  values ('suscripcion', v_s.id, 'UPGRADE_SOLICITADO', 'BARBERIA', auth.uid(), p_negocio_id,
+          jsonb_build_object('plan_codigo', v_s.plan_codigo),
+          jsonb_build_object('plan_codigo_destino', p_plan_codigo_nuevo, 'monto_prorrateado', v_monto, 'pago_id', v_pago.id));
+  return v_pago;
+end $$;
+revoke all on function public.solicitar_upgrade_plan(uuid, public.plan_codigo) from public, anon, authenticated;
+grant execute on function public.solicitar_upgrade_plan(uuid, public.plan_codigo) to authenticated;
+commit;

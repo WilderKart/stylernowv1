@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { FormularioSede, type SedeExistente } from "@/components/negocio/formulario-sede";
 import type { PermisosPanel } from "@/lib/auth/resolver-contexto";
 import { cn } from "@/lib/utils";
+import { hoyBogota } from "@/lib/formato";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -387,7 +388,7 @@ function SeccionExcepciones({
           label="Fecha"
           type="date"
           required
-          min={new Date().toISOString().slice(0, 10)}
+          min={hoyBogota()}
           value={fecha}
           onChange={(e) => setFecha(e.target.value)}
         />

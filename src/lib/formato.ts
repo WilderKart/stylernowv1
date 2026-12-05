@@ -18,6 +18,14 @@ export function hoyISO(tz = TZ_POR_DEFECTO) {
   return fechaISO(new Date(), tz);
 }
 
+/**
+ * Hoy en Colombia ("YYYY-MM-DD"). Úsalo en vez de `new Date().toISOString().slice(0, 10)`, que da la fecha UTC
+ * y desde las 7:00 p. m. de Bogotá ya devuelve el día siguiente. `ahora` solo se pasa en pruebas.
+ */
+export function hoyBogota(ahora: Date = new Date()) {
+  return fechaISO(ahora, TZ_POR_DEFECTO);
+}
+
 /** Suma días a una fecha "YYYY-MM-DD" sin pasar por Date local (evita saltos de DST). */
 export function sumarDias(fechaIso: string, dias: number) {
   const [a, m, d] = fechaIso.split("-").map(Number);

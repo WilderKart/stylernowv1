@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 const PATRONES = [
   { nombre: "service_role", expresion: /service_role/i },
   { nombre: "SUPABASE_SECRET_KEY", expresion: /SUPABASE_SECRET_KEY/ },
+  { nombre: "secreto_facturacion", expresion: /MATIAS_API_TOKEN|MATIAS_WEBHOOK_SECRET|YABI_API_TOKEN|RESEND_WEBHOOK_SECRET/ },
   {
     nombre: "jwt",
     expresion: /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,

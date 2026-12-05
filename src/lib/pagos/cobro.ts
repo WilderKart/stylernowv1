@@ -42,6 +42,9 @@ export async function crearPreferenciaDePago(d: DatosCobro): Promise<Preferencia
   const pago = data as { id: string; monto: number; estado: string; entorno: string | null } | null;
   if (!pago) throw new CobroNoDisponible("PAGO_NO_ENCONTRADO");
   if (pago.estado !== "PENDIENTE") throw new CobroNoDisponible("PAGO_YA_PROCESADO");
+  // Antes de cobrar algo de StylerNow se pueden exigir los datos fiscales (ajuste de la consola; apagado por defecto).
+  const permitido = await (admin as unknown as { rpc?: (n: string, a: object) => Promise<{ data: unknown }> }).rpc?.call(admin, "fiscal_pago_puede_cobrarse", { p_pago_id: pago.id });
+  if (permitido?.data === false) throw new CobroNoDisponible("Completa tus datos de facturación en Plan y facturación antes de pagar.");
   const entorno = entornoPagos();
   // Un cobro iniciado en un entorno nunca se reintenta en el otro.
   if (pago.entorno && pago.entorno !== entorno) throw new CobroNoDisponible("PAGO_DE_OTRO_ENTORNO");

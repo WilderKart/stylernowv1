@@ -1,4 +1,4 @@
--- 212 · Aviso push cuando llega un mensaje en el chat de una cita (en ambos sentidos).
+-- 218 (antes 212) · Aviso push cuando llega un mensaje en el chat de una cita (en ambos sentidos).
 --
 -- Antes: la barbería solo veía el mensaje al abrir la cita (o en la campanita) y el cliente recibía solo un aviso dentro de la app.
 -- Ahora: cada mensaje nuevo genera un aviso PUSH (suena y vibra en el celular, igual que los demás avisos) que, al tocarlo, abre

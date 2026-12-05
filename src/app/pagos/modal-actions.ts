@@ -8,7 +8,7 @@ import { z } from "zod";
 
 export type EstadoPagoModal = {
   /** Estado del cobro en la base: lo decide el servidor al re-consultar a Mercado Pago, nunca el navegador. */
-  estado: "SIN_PAGO" | "PENDIENTE" | "APROBADO" | "RECHAZADO";
+  estado: "SIN_PAGO" | "PENDIENTE" | "APROBADO" | "RECHAZADO" | "EN_REVISION";
   /** Mercado Pago ya recibió un intento que aún no se acredita (efectivo, PSE, Nequi en proceso…). */
   enProceso: boolean;
   /** Medio de pago informado por la pasarela (p. ej. `pse`, `efecty`), solo para el texto del modal. */
@@ -36,9 +36,13 @@ export async function consultarEstadoPagoModal(pagoId: string): Promise<EstadoPa
   let pago = await leer();
   if (!pago) return { estado: "SIN_PAGO", enProceso: false, medio: null };
 
-  if (pago.estado === "PENDIENTE") {
+  // Un rechazo no es definitivo: la persona puede reintentar en el mismo checkout, así que también se reconsulta.
+  let enRevision = false;
+  if (pago.estado === "PENDIENTE" || pago.estado === "RECHAZADO") {
     try {
-      await sincronizarPago(id.data);
+      const r = await sincronizarPago(id.data);
+      // Mercado Pago sí cobró, pero no se puede aplicar solo: jamás decir «no se te cobró».
+      enRevision = r?.estado === "REQUIERE_REVISION" || (r?.estado === "SIN_CAMBIOS" && r.motivo === "MONTO_NO_COINCIDE");
       pago = (await leer()) ?? pago;
     } catch (e) {
       console.error("[pagos/modal] no se pudo reconciliar el cobro", e instanceof Error ? e.message : e);
@@ -46,6 +50,7 @@ export async function consultarEstadoPagoModal(pagoId: string): Promise<EstadoPa
   }
 
   if (pago.estado === "APROBADO") return { estado: "APROBADO", enProceso: false, medio: null };
+  if (enRevision) return { estado: "EN_REVISION", enProceso: false, medio: null };
   if (pago.estado === "RECHAZADO") return { estado: "RECHAZADO", enProceso: false, medio: null };
 
   // Sigue pendiente: ¿Mercado Pago ya tiene un intento en curso (efectivo, PSE…)? Solo informativo.

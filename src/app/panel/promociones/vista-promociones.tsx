@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatCOP } from "@/lib/utils";
+import { hoyBogota } from "@/lib/formato";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -28,10 +29,6 @@ const ACCION_TEXTO: Record<string, string> = {
   OFERTA_NEGOCIO_ELIMINADO: "Eliminada",
 };
 
-function hoy() {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function resumenValor(p: Promocion) {
   if (p.tipoDescuento === "DOS_POR_UNO") return "2 por 1";
   if (p.valor === null) return "—";
@@ -39,7 +36,7 @@ function resumenValor(p: Promocion) {
 }
 
 function estadoDe(p: Promocion): { texto: string; vigente: boolean } {
-  const h = hoy();
+  const h = hoyBogota();
   if (!p.activa) return { texto: "Pausada", vigente: false };
   if (p.vigenteHasta && p.vigenteHasta < h) return { texto: "Vencida", vigente: false };
   if (p.vigenteDesde > h) return { texto: "Programada", vigente: false };
@@ -68,7 +65,7 @@ export function VistaPromociones({ promociones, historial }: { promociones: Prom
   const [promoAEliminar, setPromoAEliminar] = useState<string | null>(null);
 
   function abrirNueva() {
-    setF({ ...VACIO, desde: hoy() });
+    setF({ ...VACIO, desde: hoyBogota() });
     setEditando("nueva");
     setMensaje(null);
   }

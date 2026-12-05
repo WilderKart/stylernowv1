@@ -38,7 +38,7 @@ export interface CobroModal {
   titulo?: string;
 }
 
-type Fase = "cargando" | "esperando" | "enProceso" | "aprobado" | "rechazado" | "sinSdk";
+type Fase = "cargando" | "esperando" | "enProceso" | "aprobado" | "rechazado" | "revision" | "sinSdk";
 
 function cargarSdk(): Promise<void> {
   if (typeof window === "undefined") return Promise.reject(new Error("SIN_VENTANA"));
@@ -112,7 +112,7 @@ export function ModalPagoMercadoPago({
 
   // Estado real del cobro: se pregunta al servidor mientras el modal esté abierto y el cobro no sea definitivo.
   useEffect(() => {
-    if (!pagoId || fase === "aprobado" || fase === "rechazado") return;
+    if (!pagoId || fase === "aprobado" || fase === "rechazado" || fase === "revision") return;
     let activo = true;
     const consultar = async () => {
       try {
@@ -120,6 +120,9 @@ export function ModalPagoMercadoPago({
         if (!activo) return;
         if (r.estado === "APROBADO") {
           setFase("aprobado");
+          checkout.current?.close?.();
+        } else if (r.estado === "EN_REVISION") {
+          setFase("revision");
           checkout.current?.close?.();
         } else if (r.estado === "RECHAZADO") {
           setFase("rechazado");
@@ -177,6 +180,11 @@ export function ModalPagoMercadoPago({
       titulo: "El pago no se completó",
       texto: "Mercado Pago rechazó o canceló el pago. No se te cobró. Puedes intentarlo de nuevo con otro medio de pago.",
     },
+    revision: {
+      icono: <Clock className="size-9 text-accent-text" aria-hidden />,
+      titulo: "Estamos revisando tu pago",
+      texto: "Mercado Pago reporta un cobro que no podemos aplicar automáticamente. No vuelvas a pagar: el equipo de StylerNow lo revisará.",
+    },
     sinSdk: {
       icono: <TriangleAlert className="size-9 text-danger" aria-hidden />,
       titulo: "No pudimos abrir el pago aquí",
@@ -225,7 +233,7 @@ export function ModalPagoMercadoPago({
           ) : null}
           {fase !== "aprobado" ? (
             <Button type="button" variant="ghost" onClick={onCerrar}>
-              {fase === "rechazado" ? "Cerrar" : "Cerrar y pagar después"}
+              {fase === "rechazado" || fase === "revision" ? "Cerrar" : "Cerrar y pagar después"}
             </Button>
           ) : null}
         </div>

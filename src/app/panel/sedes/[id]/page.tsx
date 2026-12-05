@@ -1,6 +1,7 @@
 import { BarraSuperior } from "@/components/layout/header";
 import { verificarAccesoPanel } from "@/lib/auth/verificar-acceso-panel";
 import { createClient } from "@/lib/supabase/server";
+import { hoyBogota } from "@/lib/formato";
 import { notFound } from "next/navigation";
 import { DetalleSede } from "./detalle-sede";
 
@@ -37,7 +38,7 @@ export default async function SedeDetallePage(props: PageProps<"/panel/sedes/[id
       .from("sede_horario_excepcion")
       .select("id, fecha, cerrado, hora_inicio_especial, hora_fin_especial, motivo")
       .eq("sede_id", id)
-      .gte("fecha", new Date().toISOString().slice(0, 10))
+      .gte("fecha", hoyBogota())
       .order("fecha"),
     supabase.rpc("staff_de_sede", { p_sede_id: id }),
     contexto.permisos.trasladarStaff

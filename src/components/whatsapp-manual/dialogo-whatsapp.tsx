@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ContenidoWhatsApp, type ContextoWhatsApp } from "./contenido-whatsapp";
 import type { TipoMensaje } from "@/lib/whatsapp-manual/plantillas";
 
@@ -17,9 +18,30 @@ export function DialogoWhatsApp({
   onCerrar: () => void;
   onRegistrado?: () => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Escape cierra (salvo que el diálogo de confirmación interno esté abierto: ese lo gestiona él) y el foco entra al abrir y vuelve al cerrar.
+  useEffect(() => {
+    const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panelRef.current?.focus();
+    function alTeclear(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector('[data-slot="confirm-content"]')) return;
+      onCerrar();
+    }
+    document.addEventListener("keydown", alTeclear);
+    return () => {
+      document.removeEventListener("keydown", alTeclear);
+      anterior?.focus?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onCerrar} role="presentation">
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={`WhatsApp con ${clienteNombre}`}

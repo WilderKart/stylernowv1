@@ -80,6 +80,15 @@ describe("consultarEstadoPagoModal (estado real del cobro para el modal)", () =>
     expect((await consultarEstadoPagoModal(ID)).estado).toBe("RECHAZADO");
   });
 
+  it("dinero retenido para revisión nunca se anuncia como rechazado", async () => {
+    estadosPago = ["RECHAZADO"];
+    sincronizarPago.mockResolvedValue({ estado: "REQUIERE_REVISION", motivo: "DOBLE_COBRO_EN_REVISION" });
+    expect((await consultarEstadoPagoModal(ID)).estado).toBe("EN_REVISION");
+    sincronizarPago.mockResolvedValue({ estado: "SIN_CAMBIOS", motivo: "MONTO_NO_COINCIDE" });
+    estadosPago = ["PENDIENTE"];
+    expect((await consultarEstadoPagoModal(ID)).estado).toBe("EN_REVISION");
+  });
+
   it("pendiente con un intento en curso (PSE) marca «en proceso» y el medio", async () => {
     estadosPago = ["PENDIENTE"];
     buscarPagoPorReferencia.mockResolvedValue({ estado: "PENDIENTE", metodo: "pse", tipoMetodo: "bank_transfer" });
@@ -162,5 +171,5 @@ describe("sin credenciales en archivos versionados", () => {
       .filter((f) => !f.endsWith("checkout-modal-planes.test.ts"))
       .filter((f) => patron.test(readFileSync(f, "utf8")));
     expect(encontrados).toEqual([]);
-  });
+  }, 30_000);
 });

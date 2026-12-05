@@ -263,6 +263,36 @@ test("accesibilidad básica de las pantallas nuevas (nombres accesibles, etiquet
   expect(await revisar(), "plantillas del negocio").toEqual([]);
 });
 
+test("dueño: Escape cierra solo la capa de arriba y «Quitar la marca» aplica al registro de hoy", async ({ page }) => {
+  test.setTimeout(180_000);
+  await bloquearWaMe(page);
+  await iniciarSesion(page, DUENO, "/panel");
+  await irAPorContactarManana(page);
+  const abrir = page.locator("li", { hasText: "E2E cliente" }).getByRole("button", { name: "WhatsApp" });
+  const dialogo = page.getByRole("dialog", { name: "WhatsApp con E2E cliente" });
+
+  await abrir.click();
+  await expect(page.locator("#mensaje-whatsapp")).toHaveValue(/Barbería E2E/, { timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Quitar la marca de hoy" })).toHaveCount(0);
+
+  // Con la confirmación abierta, Escape cierra la confirmación y deja el diálogo.
+  await page.getByRole("button", { name: "Marcar contacto realizado" }).click();
+  await expect(page.getByRole("button", { name: "Sí, registrar" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Sí, registrar" })).toHaveCount(0);
+  await expect(dialogo).toBeVisible();
+
+  await page.getByRole("button", { name: "Marcar contacto realizado" }).click();
+  await page.getByRole("button", { name: "Sí, registrar" }).click();
+  await page.getByRole("button", { name: "Quitar la marca de hoy" }).click();
+  await page.getByRole("button", { name: "Quitar", exact: true }).click();
+  await expect(page.getByText(/Registro guardado: /)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Quitar la marca de hoy" })).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(dialogo).toHaveCount(0);
+});
+
 /** Cita propia para cancelar (pasado mañana, sin anticipo ni pagos), recreada en cada ejecución. Solo base LOCAL. */
 function sembrarCitaCancelable() {
   const sql = `

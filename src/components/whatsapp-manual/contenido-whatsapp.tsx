@@ -126,7 +126,7 @@ export function ContenidoWhatsApp({
     CONTACTO_REALIZADO: `¿Confirmas que ya contactaste a ${clienteNombre} por WhatsApp? StylerNow no puede verificar si el mensaje se envió: este registro lo declaras tú.`,
     NO_SE_PUDO_CONTACTAR: `¿Confirmas que no pudiste contactar a ${clienteNombre}? Quedará anotado como «No se pudo contactar».`,
     CLIENTE_RESPONDIO: `¿Confirmas que ${clienteNombre} respondió? Es un registro manual tuyo; StylerNow no lee los mensajes de WhatsApp.`,
-    PENDIENTE: `¿Quitar la marca y dejar este contacto como pendiente?`,
+    PENDIENTE: `¿Quitar la marca de hoy y dejar este contacto como pendiente? Los registros de días anteriores se conservan en el historial.`,
   };
 
   return (
@@ -236,9 +236,10 @@ export function ContenidoWhatsApp({
             <Button variant="secondary" size="sm" disabled={guardando} onClick={() => setPendiente("CLIENTE_RESPONDIO")}>
               El cliente respondió
             </Button>
-            {contactosDelTipo.length > 0 ? (
+            {/* El registro es por día: solo se puede quitar la marca del registro de HOY (los días anteriores quedan como historial). */}
+            {hoyYaRegistrado && hoyYaRegistrado.estado !== "PENDIENTE" ? (
               <Button variant="ghost" size="sm" disabled={guardando} onClick={() => setPendiente("PENDIENTE")}>
-                Quitar la marca
+                Quitar la marca de hoy
               </Button>
             ) : null}
             {aviso ? (

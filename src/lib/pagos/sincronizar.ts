@@ -1,5 +1,6 @@
 import "server-only";
 
+import { enviarAlertaOperativa } from "@/lib/observabilidad/alertas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buscarPagoPorReferencia, obtenerPago, type PagoPasarela } from "./mercadopago";
 import { conexionesDeCuenta, cuentaDePago, cuentaVendedorDeConexion, tokenDeConexion } from "./conexiones";
@@ -101,6 +102,85 @@ async function aplicarPosterior(pagoId: string, p: PagoPasarela): Promise<Result
   return { estado: "REQUIERE_REVISION", motivo: "REEMBOLSO_EXTERNO" };
 }
 
+type RpcLibre = { rpc: (n: string, a: object) => Promise<{ data: unknown; error: { message: string; code?: string } | null }> };
+
+/** La base aún sin la migración 219/221: no se rompe el webhook por ello (orden de despliegue: base primero). */
+const funcionAusente = (e: { code?: string; message: string }) => e.code === "PGRST202" || /could not find the function/i.test(e.message);
+
+async function abrirRevision(pagoId: string, tipo: string, idTransaccion: string, detalle: Record<string, unknown>) {
+  const admin = createAdminClient() as unknown as Partial<RpcLibre>;
+  if (typeof admin.rpc !== "function") return;
+  const r = await admin.rpc.call(admin, "pago_revision_abrir", { p_pago_id: pagoId, p_tipo: tipo, p_id_transaccion: idTransaccion, p_detalle: detalle });
+  if (r?.error && !funcionAusente(r.error)) console.error("[conciliacion] no se pudo abrir la revisión", pagoId, tipo, r.error.message);
+  await avisarRevisiones();
+}
+
+/** Dinero retenido para revisión: el equipo se entera aunque la facturación esté apagada. Cada caso se avisa una sola vez. */
+async function avisarRevisiones() {
+  try {
+    const admin = createAdminClient() as unknown as Partial<RpcLibre>;
+    if (typeof admin.rpc !== "function") return;
+    const r = await admin.rpc.call(admin, "pago_revision_tomar_avisos", { p_limite: 50 });
+    const casos = Array.isArray(r?.data) ? (r.data as { tipo_caso: string }[]) : [];
+    if (casos.length === 0) return;
+    await enviarAlertaOperativa({
+      tipo: "SALUD",
+      titulo: "Cobros de StylerNow en revisión",
+      severidad: "warning",
+      detalle: { casos: casos.length, tipos: [...new Set(casos.map((c) => c.tipo_caso))].join(",") },
+    });
+  } catch (e) {
+    console.error("[conciliacion] no se pudo avisar de los casos en revisión", e instanceof Error ? e.message : e);
+  }
+}
+
+/**
+ * Red de seguridad de reintegros cuyo aviso se perdió: vuelve a leer en la pasarela, por turnos, los cobros ya facturados.
+ * Pasa por el mismo camino que el webhook; nunca mueve dinero.
+ */
+export async function reconciliarReintegros(limite = 10, presupuestoMs = 10_000) {
+  const resumen = { revisados: 0, fallidos: 0 };
+  const admin = createAdminClient() as unknown as RpcLibre;
+  const { data, error } = await admin.rpc("fiscal_reintegros_por_revisar", { p_entorno: entornoPagos(), p_limite: limite });
+  if (error) {
+    if (funcionAusente(error)) return resumen;
+    throw new Error(`fiscal_reintegros_por_revisar: ${error.message}`);
+  }
+  const fin = Date.now() + presupuestoMs;
+  for (const f of (data ?? []) as { cobro_id: string; transaccion: string }[]) {
+    if (Date.now() >= fin) break;
+    resumen.revisados += 1;
+    try {
+      const cuenta = await cuentaDePago(f.cobro_id);
+      const pasarela = await obtenerPago(f.transaccion, cuenta.token);
+      if (pasarela.referenciaExterna !== f.cobro_id) throw new Error("REFERENCIA_NO_COINCIDE");
+      await aplicar(f.cobro_id, pasarela);
+    } catch (e) {
+      resumen.fallidos += 1;
+      console.error("[conciliacion] no se pudieron revisar los reintegros", f.cobro_id, e instanceof Error ? e.message : e);
+    }
+  }
+  await avisarRevisiones();
+  return resumen;
+}
+
+async function registrarReintegros(pagoId: string, p: PagoPasarela) {
+  const admin = createAdminClient() as unknown as RpcLibre;
+  for (const r of p.reembolsos ?? []) {
+    const estado = r.estado === "approved" ? "CONFIRMADO" : r.estado === "rejected" || r.estado === "cancelled" ? "RECHAZADO" : r.estado === "in_process" ? "SOLICITADO" : "INCIERTO";
+    const { error } = await admin.rpc("fiscal_registrar_reembolso", {
+      p_pago_id: pagoId,
+      p_origen: "MERCADOPAGO",
+      p_referencia: r.id,
+      p_monto: r.monto,
+      p_estado: estado,
+      p_id_transaccion: p.id,
+    });
+    // Un fallo transitorio se propaga: Mercado Pago reintenta y la operación es idempotente.
+    if (error && !funcionAusente(error)) throw new Error(`fiscal_registrar_reembolso: ${error.message}`);
+  }
+}
+
 async function aplicar(pagoId: string, pagoPasarela: PagoPasarela): Promise<ResultadoSincronizacion> {
   const admin = createAdminClient();
 
@@ -116,6 +196,8 @@ async function aplicar(pagoId: string, pagoPasarela: PagoPasarela): Promise<Resu
   // haber sido recibido por la cuenta de ESE negocio. Si no, no se aplica nada y queda en auditoría.
   const problema = await verificarOrigen(pagoId, pagoPasarela);
   if (problema) {
+    const tipoRevision = problema === "PAGO_ENTORNO_NO_COINCIDE" ? "ENTORNO_NO_COINCIDE" : "CUENTA_NO_COINCIDE";
+    await abrirRevision(pagoId, tipoRevision, pagoPasarela.id, { motivo: problema });
     await admin.from("evento_auditoria").insert({
       entidad_tipo: "pago",
       entidad_id: pagoId,
@@ -126,7 +208,14 @@ async function aplicar(pagoId: string, pagoPasarela: PagoPasarela): Promise<Resu
     return { estado: "SIN_CAMBIOS", motivo: problema };
   }
 
-  if (posterior) return aplicarPosterior(pagoId, pagoPasarela);
+  // Reintegros confirmados de cobros de StylerNow → nota crédito (la base ignora los cobros de las barberías).
+  await registrarReintegros(pagoId, pagoPasarela);
+  if (posterior) {
+    await abrirRevision(pagoId, ESTADOS_DISPUTA.has(pagoPasarela.estadoCrudo) ? "CONTRACARGO" : "REEMBOLSO_EXTERNO", pagoPasarela.id, {
+      estado: pagoPasarela.estadoCrudo,
+    });
+    return aplicarPosterior(pagoId, pagoPasarela);
+  }
 
   // Defensa en profundidad: nunca se aprueba un cobro cuyo monto en la pasarela no coincide con el que
   // nosotros fijamos al crear la preferencia (el monto sale siempre de `pago.monto`, nunca del cliente).
@@ -141,6 +230,7 @@ async function aplicar(pagoId: string, pagoPasarela: PagoPasarela): Promise<Resu
         actor_tipo: "SISTEMA",
         payload_despues: { esperado: Number(esperado.monto), recibido: pagoPasarela.monto, id_transaccion: pagoPasarela.id },
       });
+      await abrirRevision(pagoId, "MONTO_NO_COINCIDE", pagoPasarela.id, { esperado: Number(esperado.monto), recibido: pagoPasarela.monto });
       return { estado: "SIN_CAMBIOS", motivo: "MONTO_NO_COINCIDE" };
     }
   }
@@ -178,6 +268,12 @@ async function aplicar(pagoId: string, pagoPasarela: PagoPasarela): Promise<Resu
   if (!r.procesado && r.motivo === "ADICIONAL_EN_REVISION") {
     return { estado: "REQUIERE_REVISION", motivo: `ADICIONAL_EN_REVISION:${(r as { detalle?: string }).detalle ?? ""}` };
   }
+  if (!r.procesado && (r.motivo === "DOBLE_COBRO_EN_REVISION" || r.motivo === "PAGO_TARDIO_EN_REVISION")) {
+    await avisarRevisiones();
+    return { estado: "REQUIERE_REVISION", motivo: r.motivo };
+  }
+  // Si el reintegro se vio antes de que el cobro estuviera aprobado, aquí ya puede registrarse (idempotente).
+  if (pagoPasarela.estado === "APROBADO") await registrarReintegros(pagoId, pagoPasarela);
   if (!r.procesado) return { estado: "SIN_CAMBIOS", motivo: r.motivo ?? "SIN_EFECTO" };
 
   // 03-Business-Rules/03_Payment_Rules.md: pago que confirma después de la expiración
@@ -260,7 +356,29 @@ export async function reconciliarPagosPendientes(limite = 30): Promise<ResumenCo
     .limit(limite);
   if (error) throw new Error(`reconciliarPagosPendientes: ${error.message}`);
 
-  for (const { id } of data ?? []) {
+  // Cobros de StylerNow con un intento rechazado: puede haber un reintento aprobado cuyo aviso se perdió.
+  let rechazados: { id: string }[] = [];
+  try {
+    const r = await (createAdminClient() as unknown as ConsultaRechazados)
+      .from("pago")
+      .select("id")
+      .eq("estado", "RECHAZADO")
+      .eq("entorno", entornoPagos())
+      .in("tipo", ["SUSCRIPCION", "PAQUETE_CREDITOS_IA", "PAQUETE_CONVERSACIONES_WHATSAPP"])
+      .not("id_preferencia_pasarela", "is", null)
+      .gt("created_at", new Date(ahora - 7 * 24 * 3_600_000).toISOString())
+      .order("created_at", { ascending: false })
+      .limit(limite);
+    rechazados = r.data ?? [];
+  } catch (e) {
+    console.error("[conciliacion] no se pudieron leer los rechazados", e instanceof Error ? e.message : e);
+  }
+
+  const pendientes = data ?? [];
+  const finRechazados = Date.now() + 20_000;
+  for (const [i, { id }] of [...pendientes, ...rechazados].entries()) {
+    // Los rechazados son el repaso: no pueden dejar sin tiempo a las tareas siguientes del cron.
+    if (i >= pendientes.length && Date.now() >= finRechazados) break;
     resumen.revisados += 1;
     try {
       const r = await sincronizarPago(id);
@@ -274,6 +392,22 @@ export async function reconciliarPagosPendientes(limite = 30): Promise<ResumenCo
   }
   return resumen;
 }
+
+type ConsultaRechazados = {
+  from: (t: string) => {
+    select: (c: string) => {
+      eq: (c: string, v: string) => {
+        eq: (c: string, v: string) => {
+          in: (c: string, v: string[]) => {
+            not: (c: string, op: string, v: null) => {
+              gt: (c: string, v: string) => { order: (c: string, o: { ascending: boolean }) => { limit: (n: number) => Promise<{ data: { id: string }[] | null }> } };
+            };
+          };
+        };
+      };
+    };
+  };
+};
 
 /**
  * Camino del webhook: llega el id de la transacción, no el de nuestro `pago`.

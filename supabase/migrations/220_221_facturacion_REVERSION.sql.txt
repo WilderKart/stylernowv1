@@ -1,0 +1,15 @@
+-- Reversión de 220 y 221. Quita el comportamiento (triggers, cron, funciones) y CONSERVA las tablas y el bucket:
+-- contienen evidencia fiscal que no se debe destruir. Si nunca se emitió nada, las tablas pueden eliminarse a mano.
+begin;
+do $$ begin if exists (select 1 from cron.job where jobname = 'fiscal_worker') then perform cron.unschedule('fiscal_worker'); end if; end $$;
+drop trigger if exists trg_pago_zz_fiscal on public.pago;
+do $$
+declare r record;
+begin
+  for r in select p.oid::regprocedure as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and (p.proname like 'fiscal\_%' or p.proname like '\_fiscal\_%' or p.proname in ('perfil_fiscal_guardar', 'trg_pago_encolar_fiscal'))
+              and p.proname not in ('fiscal_nit_dv') loop
+    execute 'drop function ' || r.f || ' cascade';
+  end loop;
+end $$;
+commit;
