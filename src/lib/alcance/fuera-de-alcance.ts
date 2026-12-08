@@ -14,7 +14,9 @@ export type FuncionFueraDeAlcance =
   | "COMISION_RESERVAS"
   | "PUBLICIDAD"
   | "ADICIONALES"
-  | "WHATSAPP_LOTES";
+  | "WHATSAPP_LOTES"
+  /** Recordatorios automáticos por correo y push (punto 8): en desarrollo; se activan solo con aprobación del propietario. */
+  | "RECORDATORIOS";
 
 export const MENSAJE_NO_DISPONIBLE = "Esta función no está disponible por ahora.";
 
@@ -38,6 +40,13 @@ export function exigirFuncion(funcion: FuncionFueraDeAlcance, entorno: NodeJS.Pr
 
 const CONCEPTOS_ADICIONALES = new Set(["MI_MARCA", "STAFF_EXTRA", "SEDE_EXTRA"]);
 const CONCEPTOS_PUBLICIDAD = new Set(["ADS_RECARGA"]);
+
+/** Eventos del outbox que son recordatorios automáticos (correo/push), apagados hasta que el propietario los active. */
+export const EVENTOS_RECORDATORIO = new Set(["RESERVA_RECORDATORIO", "SUSCRIPCION_PRUEBA_POR_TERMINAR"]);
+
+export function recordatorioRetenido(evento: string, entorno: NodeJS.ProcessEnv = process.env): boolean {
+  return EVENTOS_RECORDATORIO.has(evento) && !funcionHabilitada("RECORDATORIOS", entorno);
+}
 
 /** Qué función fuera de alcance representa un cobro, según su tipo y su concepto; null si está permitido. */
 export function funcionDeCobro(tipo: string, concepto: string | null | undefined): FuncionFueraDeAlcance | null {

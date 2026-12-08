@@ -91,3 +91,17 @@ describe("funciones fuera de alcance · único punto de cobro (servidor)", () =>
     await expect(crearPreferenciaDePago(DATOS)).resolves.toMatchObject({ id: "pref-1" });
   });
 });
+
+describe("recordatorios por correo/push (punto 8)", () => {
+  it("quedan retenidos por defecto y se liberan solo con RECORDATORIOS", async () => {
+    const { recordatorioRetenido } = await import("@/lib/alcance/fuera-de-alcance");
+    const apagado = {} as NodeJS.ProcessEnv;
+    const encendido = { STYLERNOW_FUNCIONES_HABILITADAS: "RECORDATORIOS" } as unknown as NodeJS.ProcessEnv;
+    expect(recordatorioRetenido("RESERVA_RECORDATORIO", apagado)).toBe(true);
+    expect(recordatorioRetenido("SUSCRIPCION_PRUEBA_POR_TERMINAR", apagado)).toBe(true);
+    expect(recordatorioRetenido("RESERVA_RECORDATORIO", encendido)).toBe(false);
+    // Las notificaciones transaccionales (confirmación, cancelación, pago) no se tocan.
+    expect(recordatorioRetenido("RESERVA_CONFIRMADA", apagado)).toBe(false);
+    expect(recordatorioRetenido("NEGOCIO_PAGO_DIRECTO_REPORTADO", apagado)).toBe(false);
+  });
+});
