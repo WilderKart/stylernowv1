@@ -3,6 +3,7 @@
 import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
 import { sincronizarPago } from "@/lib/pagos/sincronizar";
+import { MENSAJES_COMPROBANTE, marcarComprobanteVerificado, verificarComprobanteEnServidor } from "@/lib/pagos-directos/comprobante";
 import { traducirErrorPagos } from "@/lib/pagos-directos/errores";
 import { createClient } from "@/lib/supabase/server";
 
@@ -247,6 +248,9 @@ export async function registrarPagoDirecto(datos: {
   if (datos.aceptaPolitica !== true) return { ok: false, mensaje: "Debes aceptar la política de cancelación para continuar." };
   if (datos.aceptaInfoPagoDirecto !== true) return { ok: false, mensaje: "Debes aceptar la información importante del pago directo para continuar." };
   if (!Number.isFinite(datos.monto) || datos.monto <= 0) return { ok: false, mensaje: "Escribe el monto que transferiste." };
+  // Punto 7: el servidor descarga el archivo y comprueba que exista, su tipo real, su tamaño y que el hash sea el suyo.
+  const comprobante = await verificarComprobanteEnServidor(datos.rutaComprobante, datos.reservaId, datos.hashComprobante);
+  if (!comprobante.ok) return { ok: false, mensaje: MENSAJES_COMPROBANTE[comprobante.motivo] };
 
   const { error: eAcepta } = await supabase.rpc("aceptar_politica_reserva", { p_reserva_id: datos.reservaId });
   if (eAcepta) {
@@ -259,12 +263,13 @@ export async function registrarPagoDirecto(datos: {
     if (eInfo.message.includes("RESERVA_NO_PAGABLE")) return { ok: false, mensaje: "El bloqueo temporal de tu turno terminó. Vamos a revisar si el horario sigue disponible.", expirada: true };
     return { ok: false, mensaje: traducirErrorPagos(eInfo.message) };
   }
-  const { error } = await supabase.rpc("registrar_pago_directo_reserva", {
+  const { data: pagoId, error } = await supabase.rpc("registrar_pago_directo_reserva", {
     p_reserva_id: datos.reservaId,
     p_monto_reportado: Math.round(datos.monto),
     p_comprobante_url: datos.rutaComprobante,
     p_comprobante_hash: datos.hashComprobante,
   });
   if (error) return { ok: false, mensaje: traducirErrorPagos(error.message) };
+  if (pagoId) await marcarComprobanteVerificado(pagoId as string, datos.hashComprobante);
   return { ok: true };
 }

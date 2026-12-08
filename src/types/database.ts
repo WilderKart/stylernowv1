@@ -5145,6 +5145,7 @@ export type Database = {
           cliente_id: string
           comprobante_hash: string | null
           comprobante_url: string | null
+          comprobante_verificado_at: string | null
           created_at: string
           estado: string
           id: string
@@ -5162,6 +5163,7 @@ export type Database = {
           cliente_id: string
           comprobante_hash?: string | null
           comprobante_url?: string | null
+          comprobante_verificado_at?: string | null
           created_at?: string
           estado?: string
           id?: string
@@ -5179,6 +5181,7 @@ export type Database = {
           cliente_id?: string
           comprobante_hash?: string | null
           comprobante_url?: string | null
+          comprobante_verificado_at?: string | null
           created_at?: string
           estado?: string
           id?: string

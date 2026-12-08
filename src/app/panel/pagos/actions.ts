@@ -187,6 +187,8 @@ export interface PagoPorRevisar {
   montoReportado: number;
   referencia: string | null;
   comprobanteUrl: string | null;
+  /** El servidor comprobó que el archivo existe y que su hash coincide (migración 224). */
+  comprobanteVerificadoServidor: boolean;
   creadoEn: string;
 }
 
@@ -195,7 +197,7 @@ export async function listarPagosPorRevisar(): Promise<Resultado<PagoPorRevisar[
     const { supabase, negocioId } = await contextoDueno();
     const { data, error } = await supabase
       .from("pago_reserva")
-      .select("id, reserva_id, monto_esperado, monto_reportado, referencia_corta, comprobante_url, created_at, reserva:reserva_id (hora_inicio, estado, cliente:cliente_id (nombre))")
+      .select("id, reserva_id, monto_esperado, monto_reportado, referencia_corta, comprobante_url, comprobante_verificado_at, created_at, reserva:reserva_id (hora_inicio, estado, cliente:cliente_id (nombre))")
       .eq("negocio_id", negocioId)
       .eq("estado", "REPORTADO")
       .order("created_at", { ascending: true })
@@ -204,7 +206,7 @@ export async function listarPagosPorRevisar(): Promise<Resultado<PagoPorRevisar[
     // Embebidos reserva→cliente: el cliente de tipos los infiere como objeto, no lista (FK muchos-a-uno).
     const filas = (data ?? []) as unknown as {
       id: string; reserva_id: string; monto_esperado: number; monto_reportado: number; referencia_corta: string | null;
-      comprobante_url: string | null; created_at: string;
+      comprobante_url: string | null; comprobante_verificado_at: string | null; created_at: string;
       reserva: { hora_inicio: string; estado: string; cliente: { nombre: string } | null } | null;
     }[];
     const rutas = filas.map((p) => p.comprobante_url).filter((r): r is string => !!r);
@@ -225,6 +227,7 @@ export async function listarPagosPorRevisar(): Promise<Resultado<PagoPorRevisar[
         montoReportado: Number(p.monto_reportado),
         referencia: p.referencia_corta,
         comprobanteUrl: p.comprobante_url ? (firmadas.get(p.comprobante_url) ?? null) : null,
+        comprobanteVerificadoServidor: Boolean(p.comprobante_verificado_at),
         creadoEn: p.created_at,
       })),
     };

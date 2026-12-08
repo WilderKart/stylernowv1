@@ -16,6 +16,7 @@ export const MENSAJES_PAGOS_DIRECTOS: Record<string, string> = {
   MONTO_INVALIDO: "El monto no es válido.",
   MONTO_MENOR_AL_ANTICIPO: "El monto es menor al anticipo que pide el negocio.",
   COMPROBANTE_INVALIDO: "El comprobante no es válido. Sube de nuevo la captura.",
+  COMPROBANTE_NO_ENCONTRADO: "No encontramos el comprobante que subiste. Súbelo de nuevo.",
   COMPROBANTE_DUPLICADO: "Ese comprobante ya se usó en otra cita. Sube el comprobante de tu transferencia.",
   HORARIO_NO_DISPONIBLE: "Ese horario ya no está disponible. Elige otro.",
   MOTIVO_OBLIGATORIO: "Escribe un motivo de al menos 10 caracteres.",

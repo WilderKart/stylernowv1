@@ -38,6 +38,12 @@ create or replace function pg_temp.como(p_uid text) returns void language sql as
   select set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
 $$;
 grant execute on function pg_temp.como(text) to authenticated;
+-- 224: el comprobante debe existir en Storage y ser del cliente; simula la subida del navegador.
+create or replace function pg_temp.subir_comprobante(p_ruta text) returns void language sql security definer set search_path = pg_catalog as $$
+  insert into storage.objects (bucket_id, name, owner_id)
+  values ('pagos-directos', p_ruta, current_setting('request.jwt.claims', true)::json ->> 'sub') on conflict do nothing;
+$$;
+grant execute on function pg_temp.subir_comprobante(text) to authenticated;
 
 set local role authenticated;
 select pg_temp.como('a8000001-0000-4000-8000-000000000003');
@@ -114,6 +120,7 @@ declare
   r2 public.reserva; v_msg text; v_id uuid;
 begin
   r2 := public.crear_reserva_autorizada('c8000001-0000-4000-8000-000000000001', array['e8000001-0000-4000-8000-000000000001']::uuid[], v_h, 'a8000001-0000-4000-8000-000000000002', 'info-2', true);
+  perform pg_temp.subir_comprobante('b8000001-0000-4000-8000-00000000000a/' || r2.id || '/x.jpg');
   begin
     perform public.registrar_pago_directo_reserva(r2.id, 10000, 'b8000001-0000-4000-8000-00000000000a/' || r2.id || '/x.jpg', repeat('a', 64));
   exception when others then v_msg := sqlerrm; end;

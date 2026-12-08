@@ -1,0 +1,17 @@
+-- Reversión de 224. Ejecutar solo con autorización del propietario.
+begin;
+do $$
+declare v_def text;
+begin
+  v_def := replace(pg_get_functiondef('public.registrar_pago_directo_reserva(uuid,numeric,text,text)'::regprocedure), E'\r', '');
+  v_def := replace(v_def,
+    E'  -- 224: el archivo existe en el bucket privado y lo subió este mismo cliente.\n'
+    || E'  if not exists (select 1 from storage.objects o where o.bucket_id = ''pagos-directos'' and o.name = p_comprobante_url\n'
+    || E'                   and o.owner_id = auth.uid()::text) then\n'
+    || E'    raise exception ''COMPROBANTE_NO_ENCONTRADO'';\n'
+    || E'  end if;\n\n', '');
+  execute v_def;
+end $$;
+drop function if exists public.pago_directo_marcar_comprobante_srv(uuid, text);
+alter table public.pago_reserva drop column if exists comprobante_verificado_at;
+commit;

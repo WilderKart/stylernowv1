@@ -72,6 +72,11 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
           El monto reportado {pago.montoReportado < pago.montoEsperado ? "es menor" : "es distinto"} al anticipo esperado. Compáralo con tu extracto.
         </p>
       ) : null}
+      {!pago.comprobanteVerificadoServidor ? (
+        <p className="border-l-4 border-danger bg-danger-soft px-3 py-1.5 text-[12.5px]">
+          StylerNow no pudo comprobar que este archivo sea el que el cliente declaró. Revísalo con más cuidado contra tu extracto antes de verificar.
+        </p>
+      ) : null}
       {pago.comprobanteUrl ? (
         <a href={pago.comprobanteUrl} target="_blank" rel="noopener noreferrer" aria-label="Abrir comprobante en grande">
           {/* eslint-disable-next-line @next/next/no-img-element -- comprobante privado con URL firmada temporal */}

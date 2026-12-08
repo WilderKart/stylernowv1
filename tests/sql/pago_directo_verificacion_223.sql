@@ -38,6 +38,12 @@ create or replace function pg_temp.como(p_uid text) returns void language sql as
   select set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
 $$;
 grant execute on function pg_temp.como(text) to authenticated;
+-- 224: el comprobante debe existir en Storage y ser del cliente; simula la subida del navegador.
+create or replace function pg_temp.subir_comprobante(p_ruta text) returns void language sql security definer set search_path = pg_catalog as $$
+  insert into storage.objects (bucket_id, name, owner_id)
+  values ('pagos-directos', p_ruta, current_setting('request.jwt.claims', true)::json ->> 'sub') on conflict do nothing;
+$$;
+grant execute on function pg_temp.subir_comprobante(text) to authenticated;
 
 -- Cliente Uno crea cinco reservas (horas distintas) y reporta comprobante en las cuatro primeras.
 set local role authenticated;
@@ -54,6 +60,7 @@ begin
     perform set_config('app.r' || i, r.id::text, true);
     if i <= 4 then
       perform public.aceptar_politica_reserva(r.id);
+      perform pg_temp.subir_comprobante(r.negocio_id::text || '/' || r.id::text || '/comprobante.png');
       v_pago := public.registrar_pago_directo_reserva(r.id, r.monto_total,
                   r.negocio_id::text || '/' || r.id::text || '/comprobante.png', repeat(to_hex(i), 64));
       perform set_config('app.p' || i, v_pago::text, true);
