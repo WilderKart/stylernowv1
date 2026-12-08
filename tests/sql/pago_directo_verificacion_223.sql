@@ -73,8 +73,8 @@ reset role;
 insert into t_r select 1, r.estado = 'PENDIENTE_PAGO' and p.estado = 'REPORTADO', 'comprobante no confirma: ' || r.estado || '/' || p.estado
   from public.reserva r join public.pago_reserva p on p.reserva_id = r.id where r.id = current_setting('app.r1')::uuid;
 
--- 2) El bloqueo se extiende al plazo por defecto (120 min) sin pasar la hora de la cita.
-insert into t_r select 2, r.expira_at between now() + interval '119 minutes' and now() + interval '121 minutes' and r.expira_at <= r.hora_inicio,
+-- 2) El bloqueo se extiende al plazo por defecto (60 min) sin pasar la hora de la cita.
+insert into t_r select 2, r.expira_at between now() + interval '59 minutes' and now() + interval '61 minutes' and r.expira_at <= r.hora_inicio,
   'vence en el plazo: ' || coalesce(r.expira_at::text, 'null')
   from public.reserva r where r.id = current_setting('app.r1')::uuid;
 

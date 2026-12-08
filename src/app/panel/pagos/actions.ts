@@ -65,7 +65,7 @@ export async function obtenerMediosPago(): Promise<Resultado<MediosPago>> {
         instrucciones: data?.instrucciones ?? "",
         qrPath: data?.qr_path ?? null,
         qrUrl,
-        plazoVerificacionMin: data?.plazo_verificacion_min ?? 120,
+        plazoVerificacionMin: data?.plazo_verificacion_min ?? 60,
       },
     };
   } catch (e) {
@@ -90,7 +90,7 @@ export async function guardarMediosPago(f: {
     if (link && !/^https:\/\//i.test(link)) return { ok: false, error: "El link de pago debe empezar por https://" };
     if ((link?.length ?? 0) > 300) return { ok: false, error: "El link de pago es demasiado largo." };
     if ((instrucciones?.length ?? 0) > 500) return { ok: false, error: "Las instrucciones no pueden superar 500 caracteres." };
-    const plazo = f.plazoVerificacionMin ?? 120;
+    const plazo = f.plazoVerificacionMin ?? 60;
     if (!Number.isInteger(plazo) || plazo < 15 || plazo > 1440) return { ok: false, error: "El plazo para verificar debe estar entre 15 minutos y 24 horas." };
 
     const { data: actual } = await supabase.from("negocio_medio_pago_directo").select("qr_path").eq("negocio_id", negocioId).maybeSingle();

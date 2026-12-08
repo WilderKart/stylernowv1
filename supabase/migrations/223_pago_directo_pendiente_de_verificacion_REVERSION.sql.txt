@@ -9,7 +9,7 @@ begin
   v_def := replace(pg_get_functiondef('public.registrar_pago_directo_reserva(uuid,numeric,text,text)'::regprocedure), E'\r', '');
   v_def := replace(v_def,
     E'    -- 223: la cita queda pendiente de verificación; el turno sigue apartado hasta el plazo del negocio.\n'
-    || E'    update public.reserva set expira_at = least(now() + make_interval(mins => coalesce(m.plazo_verificacion_min, 120)), r.hora_inicio), updated_at = now() where id = r.id;',
+    || E'    update public.reserva set expira_at = least(now() + make_interval(mins => coalesce(m.plazo_verificacion_min, 60)), r.hora_inicio), updated_at = now() where id = r.id;',
     E'    update public.reserva set estado = ''CONFIRMADA'', expira_at = null, updated_at = now() where id = r.id;');
   execute v_def;
 
@@ -22,7 +22,7 @@ begin
     E'  v_estado := case when v_pago then ''CONFIRMADA''::public.reserva_estado else ''PENDIENTE_PAGO''::public.reserva_estado end;');
   v_def := replace(v_def,
     E'           expira_at = case when v_estado = ''CONFIRMADA'' then null\n'
-    || E'                            when v_pago then least(now() + make_interval(mins => coalesce((select m.plazo_verificacion_min from public.negocio_medio_pago_directo m where m.negocio_id = r.negocio_id), 120)), v_hora)\n'
+    || E'                            when v_pago then least(now() + make_interval(mins => coalesce((select m.plazo_verificacion_min from public.negocio_medio_pago_directo m where m.negocio_id = r.negocio_id), 60)), v_hora)\n'
     || E'                            else now() + interval ''10 minutes'' end, updated_at = now()',
     E'           expira_at = case when v_pago then null else now() + interval ''10 minutes'' end, updated_at = now()');
   execute v_def;

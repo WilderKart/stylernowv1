@@ -12,14 +12,14 @@
 --     "recuperar" el turno, que es solo para bloqueos de 10 minutos sin comprobante), y PAGO_EXPIRADO en lo demás.
 --   · El vencimiento corre cada 5 minutos con pg_cron (antes solo en el cron diario: un bloqueo vencido podía ocupar el
 --     horario hasta 24 horas).
---   · Plazo configurable por negocio: negocio_medio_pago_directo.plazo_verificacion_min (15 min a 24 h, 120 por defecto).
+--   · Plazo configurable por negocio: negocio_medio_pago_directo.plazo_verificacion_min (15 min a 24 h, 60 por defecto).
 --
 -- Las funciones con parches de migraciones anteriores (194→205→210) se modifican por ancla, igual que en 205: si el texto
 -- esperado no está, la migración falla en lugar de dejar una función a medias. Idempotente.
 
 -- 1. Plazo configurable
 alter table public.negocio_medio_pago_directo
-  add column if not exists plazo_verificacion_min integer not null default 120;
+  add column if not exists plazo_verificacion_min integer not null default 60;
 alter table public.negocio_medio_pago_directo drop constraint if exists negocio_medio_pago_directo_plazo_verificacion_check;
 alter table public.negocio_medio_pago_directo add constraint negocio_medio_pago_directo_plazo_verificacion_check
   check (plazo_verificacion_min between 15 and 1440);
@@ -32,7 +32,7 @@ declare
   v_def text;
   v_viejo constant text := E'    update public.reserva set estado = ''CONFIRMADA'', expira_at = null, updated_at = now() where id = r.id;';
   v_nuevo constant text := E'    -- 223: la cita queda pendiente de verificación; el turno sigue apartado hasta el plazo del negocio.\n'
-    || E'    update public.reserva set expira_at = least(now() + make_interval(mins => coalesce(m.plazo_verificacion_min, 120)), r.hora_inicio), updated_at = now() where id = r.id;';
+    || E'    update public.reserva set expira_at = least(now() + make_interval(mins => coalesce(m.plazo_verificacion_min, 60)), r.hora_inicio), updated_at = now() where id = r.id;';
 begin
   v_def := replace(pg_get_functiondef('public.registrar_pago_directo_reserva(uuid,numeric,text,text)'::regprocedure), E'\r', '');
   if position('-- 223:' in v_def) > 0 then return; end if;
@@ -51,7 +51,7 @@ declare
     || E'                   then ''CONFIRMADA''::public.reserva_estado else ''PENDIENTE_PAGO''::public.reserva_estado end;';
   v_viejo2 constant text := E'           expira_at = case when v_pago then null else now() + interval ''10 minutes'' end, updated_at = now()';
   v_nuevo2 constant text := E'           expira_at = case when v_estado = ''CONFIRMADA'' then null\n'
-    || E'                            when v_pago then least(now() + make_interval(mins => coalesce((select m.plazo_verificacion_min from public.negocio_medio_pago_directo m where m.negocio_id = r.negocio_id), 120)), v_hora)\n'
+    || E'                            when v_pago then least(now() + make_interval(mins => coalesce((select m.plazo_verificacion_min from public.negocio_medio_pago_directo m where m.negocio_id = r.negocio_id), 60)), v_hora)\n'
     || E'                            else now() + interval ''10 minutes'' end, updated_at = now()';
 begin
   v_def := replace(pg_get_functiondef('public._reserva_recuperar_interno(uuid,timestamptz,uuid)'::regprocedure), E'\r', '');
