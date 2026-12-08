@@ -33,6 +33,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# La plantilla sin valores sí se versiona.
+!.env.example
 
 # vercel
 .vercel
@@ -53,3 +55,6 @@ next-env.d.ts
 # Salidas de Playwright
 /test-results/
 /playwright-report/
+
+# Herramientas locales de agentes
+.serena/
