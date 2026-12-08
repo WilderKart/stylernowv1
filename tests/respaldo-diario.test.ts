@@ -40,7 +40,7 @@ const DUMP = "CREATE TABLE public.demo (id int);\nCOPY public.demo (id) FROM std
 describe("respaldo diario · reglas de la clave y el destino", () => {
   it("lee la clave solo del entorno, nunca de archivos", () => {
     expect(() => leerSoloEntorno("BACKUP_CIFRADO_CLAVE", {} as NodeJS.ProcessEnv)).toThrow("FALTA_VARIABLE");
-    expect(leerSoloEntorno("BACKUP_CIFRADO_CLAVE", { BACKUP_CIFRADO_CLAVE: " abc " } as NodeJS.ProcessEnv)).toBe("abc");
+    expect(leerSoloEntorno("BACKUP_CIFRADO_CLAVE", { BACKUP_CIFRADO_CLAVE: " abc " } as unknown as NodeJS.ProcessEnv)).toBe("abc");
   });
 
   it("rechaza un destino dentro del repositorio", () => {
