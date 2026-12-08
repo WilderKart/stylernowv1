@@ -14,6 +14,7 @@ import { TituloNegocioVerificado } from "@/components/negocio/titulo-negocio-ver
 import { notFound } from "next/navigation";
 import { obtenerMarcaPublica } from "@/lib/marca/obtener-marca";
 import { esFavorito } from "./actions";
+import { enlaceClienteANegocio } from "@/lib/whatsapp-manual/cliente-a-negocio";
 import { BotonCompartir } from "./boton-compartir";
 import { BotonFavorito } from "./boton-favorito";
 import { obtenerT } from "@/lib/i18n/servidor";
@@ -166,6 +167,14 @@ export default async function NegocioPage(props: PageProps<"/negocio/[slug]">) {
     .eq("negocio_id", negocio.id)
     .eq("activo", true);
   const tieneMembresias = (planesMembresiaCount ?? 0) > 0;
+
+  // Botón al WhatsApp del negocio (punto 6). El teléfono no se entrega a anónimos (migración 114, contra el raspado):
+  // con sesión se lee con los permisos del usuario; sin sesión se ofrece iniciar sesión.
+  let whatsappNegocio: string | null = null;
+  if (usuarioVip) {
+    const { data: contacto } = await supabaseVisita.from("negocio").select("telefono_contacto").eq("id", negocio.id).maybeSingle();
+    whatsappNegocio = enlaceClienteANegocio(contacto?.telefono_contacto, { negocio: negocio.nombre });
+  }
 
   // Marketplace Ads (Módulo 6.2): un clic en un resultado patrocinado se
   // cobra en tiempo real contra el Wallet del propio Negocio anunciante.
@@ -438,6 +447,20 @@ export default async function NegocioPage(props: PageProps<"/negocio/[slug]">) {
             ))}
           </div>
         )}
+
+        {whatsappNegocio || !usuarioVip ? (
+          <div className="px-4 pb-4">
+            {whatsappNegocio ? (
+              <a href={whatsappNegocio} target="_blank" rel="noopener noreferrer" className="sn-btn sn-btn--secondary w-full justify-center">
+                Escribir al negocio por WhatsApp
+              </a>
+            ) : (
+              <Link href={`/login?next=/negocio/${negocio.slug}`} className="sn-btn sn-btn--secondary w-full justify-center">
+                Inicia sesión para escribir al negocio por WhatsApp
+              </Link>
+            )}
+          </div>
+        ) : null}
 
         {/* ── 04 Política de cancelación ────────────────────────────── */}
         <div className="p-sec">

@@ -22,7 +22,8 @@ import { formatCOP } from "@/lib/utils";
 import type { Traductor } from "@/lib/i18n/diccionario";
 import { calcularDevolucion } from "@/lib/pagos/devolucion";
 import { textoDevolucion } from "@/lib/pagos/devolucion-texto";
-import { CalendarPlus, Check, Clock, MapPin, MessageSquare, Navigation, Receipt, Star, Store, Wallet } from "lucide-react";
+import { CalendarPlus, Check, Clock, MapPin, MessageCircle, MessageSquare, Navigation, Receipt, Star, Store, Wallet } from "lucide-react";
+import { enlaceClienteANegocio } from "@/lib/whatsapp-manual/cliente-a-negocio";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BotonLlegue, FilaCompartir, Reprogramar } from "./acciones-cita";
@@ -201,6 +202,10 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
   // Si falla, la pantalla sigue mostrando el detalle básico sin las acciones extra.
   const det = await obtenerDetalleCita(id);
   const cita = det.ok ? det.data : null;
+  // Botón al WhatsApp del negocio (punto 6): el número llega por la RPC de la cita, solo para el cliente de esta reserva.
+  const whatsappNegocio = cita
+    ? enlaceClienteANegocio(cita.negocio.telefono, { negocio: cita.negocio.nombre, codigoCita: cita.codigo, fechaCita: fechaHoraLarga(reserva.hora_inicio, tz) })
+    : null;
   const cuentaRegresiva = confirmada ? cuentaAtras(reserva.hora_inicio, t) : null;
   const destinoMapa =
     cita?.sede.latitud != null && cita.sede.longitud != null
@@ -352,6 +357,9 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
             meta={cita.chat_habilitado ? t("rv.chat_de_cita") : t("rv.chat_cerrado")}
             href={cita.chat_habilitado ? `/reserva/${reserva.id}/chat` : undefined}
           />
+        ) : null}
+        {whatsappNegocio ? (
+          <Fila icono={<MessageCircle aria-hidden className="size-5" />} titulo="WhatsApp del negocio" meta="Abre WhatsApp con un mensaje sobre esta cita" href={whatsappNegocio} external />
         ) : null}
         {cita?.puede_calificar ? (
           <Fila icono={<Star aria-hidden className="size-5" />} titulo={t("rv.calificar")} meta={t("rv.calificar_meta")} href={`/reserva/${reserva.id}/calificar`} />
