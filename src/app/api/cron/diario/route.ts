@@ -7,6 +7,7 @@ import { reconciliarPagosPendientes, reconciliarReintegros } from "@/lib/pagos/s
 import { ejecutarCicloSuscripciones } from "@/lib/planes/ciclo-suscripciones";
 import { portadorCoincide } from "@/lib/seguridad/secreto-portador";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { purgarComprobantesVencidos } from "@/lib/pagos-directos/retencion";
 import type { NextRequest } from "next/server";
 
 /**
@@ -109,6 +110,10 @@ export async function GET(request: NextRequest) {
     if (error) throw new Error(error.message);
     return data;
   });
+  // Retención aprobada (migración 226): archivo del comprobante a los 18 meses de la cita; el registro del pago se conserva.
+  resultado.retencion_comprobantes = await ejecutarTarea("retencion_comprobantes", async () =>
+    purgarComprobantesVencidos(admin as unknown as Parameters<typeof purgarComprobantesVencidos>[0], 100),
+  );
   resultado.eliminacion_cuentas = await ejecutarTarea("eliminacion_cuentas", async () => procesarEliminacionesCuenta(admin));
   resultado.comisiones_programadas = await ejecutarTarea("comisiones_programadas", async () => {
     const { data, error } = await (admin as unknown as RpcSinTipos).rpc("aplicar_comisiones_programadas");

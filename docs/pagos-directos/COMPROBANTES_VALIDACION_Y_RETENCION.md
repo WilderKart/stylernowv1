@@ -1,6 +1,6 @@
 # Comprobantes de pago directo: validación en el servidor y retención
 
-Estado: **validación implementada (migración 224, sin aplicar en producción); plazos de retención PROPUESTOS, pendientes de aprobación del propietario y del abogado**. Aún no se borra nada automáticamente.
+Estado: **validación implementada (migración 224). Retención APROBADA por el propietario el 2026-12-08 (18 meses para el archivo, 10 años para el registro) e implementada (migración 226 + cron diario)**; falta la revisión del abogado del texto de la política.
 
 Responsable del tratamiento: TAWILSTACK S.A.S., NIT 902127652-0, operadora de StylerNow.
 
@@ -25,7 +25,7 @@ Es la captura que sube el cliente después de transferir el anticipo a la cuenta
 
 Si alguien llama la función de la base directamente, sin pasar por la app, el registro queda **sin** marca y el panel del negocio muestra: «StylerNow no pudo comprobar que este archivo sea el que el cliente declaró».
 
-## 3. Retención propuesta
+## 3. Retención (aprobada)
 
 | Dato | Propuesta | Motivo | Decisión pendiente |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Si alguien llama la función de la base directamente, sin pasar por la app, el r
 | Comprobante de una reserva cancelada sin pago verificado | Borrar a los **6 meses** | No hay operación que soportar | Propietario |
 | Solicitud de supresión del titular | Borrar el archivo cuando no haya deber legal o contractual de conservarlo; mantener el registro sin imagen | Decreto 1074 de 2015, art. 2.2.2.25.2.6 | Abogado |
 
-Mientras no se apruebe, **no se borra nada automáticamente**. Al aprobarse, se implementa como una tarea en `purgar_retencion_1581()` que borre el objeto de Storage y deje `comprobante_url` en NULL con un evento de auditoría, y se agrega a `docs/legal/POLITICA_RETENCION_BORRADOR.md`.
+**Implementación (2026-12-08):** la migración 226 añade `pago_reserva.comprobante_eliminado_at` y dos funciones solo para `service_role`. El cron diario (`src/lib/pagos-directos/retencion.ts`) pide los comprobantes de citas de hace más de 18 meses, borra el archivo con la API de Storage y, solo si Storage lo confirma, marca el pago: deja `comprobante_url` en NULL, conserva la huella y registra un evento de auditoría. Pruebas: `tests/sql/retencion_comprobantes_226.sql` y `tests/retencion-comprobantes.test.ts`.
 
 ## 4. Puntos que debe confirmar el abogado
 

@@ -48,7 +48,7 @@ El modelo de negocio cambió y los textos vigentes describen el anterior:
 
 | # | Sección | Pregunta |
 |---|---|---|
-| P1 | §2(d) y §7 | **Retención del archivo del comprobante:** se proponen **18 meses** desde la cita; el registro del pago y su huella se conservan **10 años** como soporte. ¿Son adecuados? ¿El comprobante es soporte contable de TAWILSTACK (no lo es, porque el dinero no es suyo) o solo del negocio? El borrado automático **aún no está implementado**: hay que programarlo antes de publicar el plazo. |
+| P1 | §2(d) y §7 | **Retención del comprobante:** el propietario aprobó (2026-12-08) **18 meses** desde la cita para el archivo y **10 años** para el registro del pago y su huella; el borrado automático ya está implementado (migración 226). ¿El comprobante es soporte contable de TAWILSTACK (no lo es, porque el dinero no es suyo) o solo del negocio? ¿Es adecuado el plazo? |
 | P2 | §2(d) | **Datos de terceros en el comprobante:** un comprobante puede contener datos bancarios del cliente o de un tercero que pagó por él. ¿Hace falta un aviso adicional? |
 | P3 | §5(a) | **Teléfono del negocio** visible para clientes con sesión iniciada (botón de WhatsApp). El negocio lo publica él mismo. ¿Hace falta su autorización expresa en los términos de negocios? |
 | P4 | §5(b) | **Proveedores de IA:** marcado [CONFIRMAR CUÁLES SIGUEN ACTIVAS]. El retiro de los créditos de IA está en la migración 222, que **aún no está en producción ni en esta rama**. Los términos dicen que no se ofrecen créditos, así que la migración 222 debe aplicarse **antes** de publicar. |
@@ -89,5 +89,5 @@ Una revisión independiente comparó el borrador con el código. Se corrigió:
 
 ## Próximos pasos, después de su revisión
 
-1. El propietario decide los valores entre corchetes (T4, T6, P1, P4).
+1. El propietario decide los valores entre corchetes (T4, T6, P4). P1 ya está decidido.
 2. Se ajusta el texto y se prepara la publicación: una migración con la nueva versión de los términos y la política, la nueva aceptación y el nuevo texto del aviso de pago directo. Nada se publica sin la aprobación escrita del propietario.
