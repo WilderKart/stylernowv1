@@ -73,6 +73,15 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
 
   // Una Reserva ya confirmada o cancelada (por otro motivo) no vuelve a la pantalla de cobro.
   if (reserva.estado !== "PENDIENTE_PAGO") redirect(`/reserva/${id}`);
+  // Comprobante ya enviado (migración 223): la cita espera la verificación del negocio; no se vuelve a cobrar.
+  const { data: reportado } = await supabase
+    .from("pago_reserva")
+    .select("id")
+    .eq("reserva_id", id)
+    .eq("metodo", "TRANSFERENCIA_DIRECTA")
+    .eq("estado", "REPORTADO")
+    .limit(1);
+  if (reportado && reportado.length > 0) redirect(`/reserva/${id}`);
 
   const [{ data: mediosJson }, { data: cobraEnLinea }] = await Promise.all([
     supabase.rpc("medios_pago_directo_para_reserva", { p_reserva_id: id }),

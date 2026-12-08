@@ -4377,6 +4377,7 @@ export type Database = {
           llave_breb: string | null
           negocio_id: string
           nequi: string | null
+          plazo_verificacion_min: number
           qr_path: string | null
           updated_at: string
           updated_by: string | null
@@ -4389,6 +4390,7 @@ export type Database = {
           llave_breb?: string | null
           negocio_id: string
           nequi?: string | null
+          plazo_verificacion_min?: number
           qr_path?: string | null
           updated_at?: string
           updated_by?: string | null
@@ -4401,6 +4403,7 @@ export type Database = {
           llave_breb?: string | null
           negocio_id?: string
           nequi?: string | null
+          plazo_verificacion_min?: number
           qr_path?: string | null
           updated_at?: string
           updated_by?: string | null

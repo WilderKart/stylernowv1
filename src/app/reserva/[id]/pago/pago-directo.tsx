@@ -107,7 +107,7 @@ export function SelectorModoPago({ modo, onChange, montoSena, montoTotal, deshab
 /**
  * Pago directo a la cuenta del negocio: datos para transferir con copiado en un toque, QR escaneable y descargable y subida del
  * comprobante (comprimido a <300 KB en el navegador y subido directo a Storage, sin pasar por una Server Action).
- * Al registrar el soporte, la cita queda agendada al instante. El botón de agendar es lo último de la pantalla.
+ * Al registrar el soporte, el turno queda apartado hasta que el negocio verifique el pago (migración 223). El botón de agendar es lo último de la pantalla.
  */
 export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medios, acepta, aceptaInfo, pagaTodo, onFaltaAceptar }: {
   reservaId: string; negocioId: string; montoSena: number; /** Total del servicio. */ montoTotal: number; medios: MediosDirectosVista; acepta: boolean; /** Chulo de la «Información importante». */ aceptaInfo: boolean;
@@ -280,7 +280,7 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
         ) : null}
         {error ? <div className="mt-2"><ErrorAviso>{error}</ErrorAviso></div> : null}
         <p className="m-0 mt-2 font-sans text-[12px] leading-snug text-text-muted normal-case">
-          Transfiere {formatCOP(aTransferir)} a la cuenta del negocio y sube tu comprobante. Tu cita queda agendada al instante; el negocio confirma después que el dinero llegó.
+          Transfiere {formatCOP(aTransferir)} a la cuenta del negocio y sube tu comprobante. Tu turno queda apartado y la cita se confirma cuando el negocio verifique que el dinero llegó.
         </p>
       </Tarjeta>
 

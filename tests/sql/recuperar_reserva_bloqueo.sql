@@ -138,7 +138,8 @@ begin
   perform public.aceptar_politica_reserva(v_id);        -- el paso previo de la app no debe rechazar un bloqueo vencido
   v_pago := public.registrar_pago_directo_reserva(v_id, 10000, 'b5000001-0000-4000-8000-00000000000a/' || v_id::text || '/comp1.png', repeat('a', 64));
   select * into r from public.reserva where id = v_id;
-  if r.estado <> 'CONFIRMADA' then raise exception 'FALLA C1: con el turno libre debía quedar CONFIRMADA y quedó %', r.estado; end if;
+  -- 223: el comprobante ya no confirma; la cita queda pendiente de verificación con el turno apartado.
+  if r.estado <> 'PENDIENTE_PAGO' or r.expira_at is null or r.expira_at <= now() then raise exception 'FALLA C1: con el turno libre debía quedar PENDIENTE_PAGO vigente y quedó % / %', r.estado, r.expira_at; end if;
   select * into p from public.pago_reserva where id = v_pago;
   if p.estado <> 'REPORTADO' or p.monto_reportado <> 10000 then raise exception 'FALLA C1: comprobante mal registrado'; end if;
 end $$;
@@ -176,7 +177,8 @@ begin
   select * into v_alt from public.reserva_alternativas(v_id) order by hora_inicio limit 1;
   j := public.reserva_recuperar(v_id, v_alt.hora_inicio, v_alt.staff_id);
   select * into r from public.reserva where id = v_id;
-  if j ->> 'resultado' <> 'RECUPERADA' or r.estado <> 'CONFIRMADA' or r.expira_at is not null then raise exception 'FALLA C2: no quedó confirmada tras reubicar (% / %)', j, r.estado; end if;
+  -- 223: reubicada con comprobante REPORTADO → pendiente de verificación (no confirmada) y con plazo vigente.
+  if j ->> 'resultado' <> 'RECUPERADA' or r.estado <> 'PENDIENTE_PAGO' or r.expira_at is null or r.expira_at <= now() then raise exception 'FALLA C2: no quedó pendiente de verificación tras reubicar (% / %)', j, r.estado; end if;
   -- El comprobante, el monto y la referencia siguen siendo los mismos; no hay pagos ni reservas nuevas
   select count(*) into v_n from public.pago_reserva where reserva_id = v_id;
   select * into p from public.pago_reserva where reserva_id = v_id;
@@ -255,6 +257,9 @@ begin
   -- Una reserva ya confirmada no se toca
   if public.reserva_recuperar(current_setting('app.r_c1')::uuid) ->> 'resultado' is not null and false then null; end if;
 end $$;
+-- 223: la cita C1 solo queda confirmada cuando el dueño verifica el comprobante.
+select pg_temp.como('a5000001-0000-4000-8000-000000000001');
+select public.verificar_pago_reserva((select id from public.pago_reserva where reserva_id = current_setting('app.r_c1')::uuid));
 select pg_temp.como('a5000001-0000-4000-8000-000000000005');
 do $$
 begin

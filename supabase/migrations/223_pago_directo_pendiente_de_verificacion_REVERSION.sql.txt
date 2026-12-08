@@ -1,0 +1,82 @@
+-- Reversión de 223 (pago directo pendiente de verificación). Devuelve el comportamiento de 194/205: el comprobante confirma al instante.
+-- Ejecutar solo con autorización del propietario. Las reservas que ya quedaron CANCELADA/VERIFICACION_VENCIDA no se reabren.
+begin;
+
+do $$
+declare v_def text;
+begin
+  -- registrar_pago_directo_reserva
+  v_def := replace(pg_get_functiondef('public.registrar_pago_directo_reserva(uuid,numeric,text,text)'::regprocedure), E'\r', '');
+  v_def := replace(v_def,
+    E'    -- 223: la cita queda pendiente de verificación; el turno sigue apartado hasta el plazo del negocio.\n'
+    || E'    update public.reserva set expira_at = least(now() + make_interval(mins => coalesce(m.plazo_verificacion_min, 120)), r.hora_inicio), updated_at = now() where id = r.id;',
+    E'    update public.reserva set estado = ''CONFIRMADA'', expira_at = null, updated_at = now() where id = r.id;');
+  execute v_def;
+
+  -- _reserva_recuperar_interno
+  v_def := replace(pg_get_functiondef('public._reserva_recuperar_interno(uuid,timestamptz,uuid)'::regprocedure), E'\r', '');
+  v_def := replace(v_def,
+    E'  -- 223: solo un pago VERIFICADO confirma; uno REPORTADO deja la cita pendiente de verificación.\n'
+    || E'  v_estado := case when exists (select 1 from public.pago_reserva pr where pr.reserva_id = r.id and pr.metodo = ''TRANSFERENCIA_DIRECTA'' and pr.estado = ''VERIFICADO'')\n'
+    || E'                   then ''CONFIRMADA''::public.reserva_estado else ''PENDIENTE_PAGO''::public.reserva_estado end;',
+    E'  v_estado := case when v_pago then ''CONFIRMADA''::public.reserva_estado else ''PENDIENTE_PAGO''::public.reserva_estado end;');
+  v_def := replace(v_def,
+    E'           expira_at = case when v_estado = ''CONFIRMADA'' then null\n'
+    || E'                            when v_pago then least(now() + make_interval(mins => coalesce((select m.plazo_verificacion_min from public.negocio_medio_pago_directo m where m.negocio_id = r.negocio_id), 120)), v_hora)\n'
+    || E'                            else now() + interval ''10 minutes'' end, updated_at = now()',
+    E'           expira_at = case when v_pago then null else now() + interval ''10 minutes'' end, updated_at = now()');
+  execute v_def;
+
+  -- anular_cita_por_pago_invalido
+  v_def := replace(pg_get_functiondef('public.anular_cita_por_pago_invalido(uuid,text)'::regprocedure), E'\r', '');
+  v_def := replace(v_def,
+    E'  if r.estado not in (''CONFIRMADA'', ''PENDIENTE_PAGO'') then raise exception ''RESERVA_NO_ANULABLE''; end if; -- 223',
+    E'  if r.estado <> ''CONFIRMADA'' then raise exception ''RESERVA_NO_ANULABLE''; end if;');
+  execute v_def;
+end $$;
+
+create or replace function public.verificar_pago_reserva(p_pago_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare p public.pago_reserva;
+begin
+  if auth.uid() is null then raise exception 'NO_AUTENTICADO'; end if;
+  select * into p from public.pago_reserva where id = p_pago_id for update;
+  if not found then raise exception 'PAGO_NO_ENCONTRADO'; end if;
+  if not public._es_dueno_o_supersu(p.negocio_id) then raise exception 'NO_AUTORIZADO'; end if;
+  if p.estado = 'VERIFICADO' then return; end if;
+  if p.estado <> 'REPORTADO' then raise exception 'PAGO_NO_VERIFICABLE'; end if;
+  update public.pago_reserva set estado = 'VERIFICADO', revisado_por = auth.uid(), revisado_at = now() where id = p.id;
+  perform public._auditar_pago('pago_reserva', p.id, 'PAGO_DIRECTO_VERIFICADO', p.negocio_id, null,
+    jsonb_build_object('estado', p.estado), jsonb_build_object('estado', 'VERIFICADO', 'reserva_id', p.reserva_id));
+end $$;
+
+create or replace function public.expirar_reservas_vencidas()
+returns integer language plpgsql security definer set search_path = public as $$
+declare v_ids uuid[];
+begin
+  with vencidas as (
+    update public.reserva set estado = 'CANCELADA', cancelado_por = 'PLATAFORMA', cancelado_motivo = 'PAGO_EXPIRADO', updated_at = now()
+    where estado = 'PENDIENTE_PAGO' and expira_at is not null and expira_at < now()
+    returning id
+  )
+  select array_agg(id) into v_ids from vencidas;
+  if v_ids is not null then
+    update public.pago set estado = 'RECHAZADO', updated_at = now() where reserva_id = any(v_ids) and estado = 'PENDIENTE';
+  end if;
+  return coalesce(array_length(v_ids, 1), 0);
+end;
+$$;
+
+revoke all on function public.verificar_pago_reserva(uuid) from public, anon;
+grant execute on function public.verificar_pago_reserva(uuid) to authenticated;
+revoke all on function public.expirar_reservas_vencidas() from public, anon, authenticated;
+grant execute on function public.expirar_reservas_vencidas() to service_role;
+
+do $$ begin
+  if exists (select 1 from cron.job where jobname = 'reservas_vencer') then perform cron.unschedule('reservas_vencer'); end if;
+end $$;
+
+alter table public.negocio_medio_pago_directo drop constraint if exists negocio_medio_pago_directo_plazo_verificacion_check;
+alter table public.negocio_medio_pago_directo drop column if exists plazo_verificacion_min;
+
+commit;

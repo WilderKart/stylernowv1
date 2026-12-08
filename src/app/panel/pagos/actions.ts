@@ -36,6 +36,8 @@ export interface MediosPago {
   instrucciones: string;
   qrPath: string | null;
   qrUrl: string | null;
+  /** Minutos que tiene el negocio para verificar un comprobante antes de que la cita se cancele (migración 223). */
+  plazoVerificacionMin: number;
 }
 
 export async function obtenerMediosPago(): Promise<Resultado<MediosPago>> {
@@ -43,7 +45,7 @@ export async function obtenerMediosPago(): Promise<Resultado<MediosPago>> {
     const { supabase, negocioId } = await contextoDueno();
     const { data, error } = await supabase
       .from("negocio_medio_pago_directo")
-      .select("activo, llave_breb, nequi, daviplata, link_pago, instrucciones, qr_path")
+      .select("activo, llave_breb, nequi, daviplata, link_pago, instrucciones, qr_path, plazo_verificacion_min")
       .eq("negocio_id", negocioId)
       .maybeSingle();
     if (error) return { ok: false, error: "No pudimos cargar tus medios de pago." };
@@ -63,6 +65,7 @@ export async function obtenerMediosPago(): Promise<Resultado<MediosPago>> {
         instrucciones: data?.instrucciones ?? "",
         qrPath: data?.qr_path ?? null,
         qrUrl,
+        plazoVerificacionMin: data?.plazo_verificacion_min ?? 120,
       },
     };
   } catch (e) {
@@ -72,6 +75,7 @@ export async function obtenerMediosPago(): Promise<Resultado<MediosPago>> {
 
 export async function guardarMediosPago(f: {
   activo: boolean; llaveBreb: string; nequi: string; daviplata: string; linkPago: string; instrucciones: string;
+  plazoVerificacionMin?: number;
 }): Promise<Resultado> {
   try {
     const { supabase, negocioId, userId } = await contextoDueno();
@@ -86,6 +90,8 @@ export async function guardarMediosPago(f: {
     if (link && !/^https:\/\//i.test(link)) return { ok: false, error: "El link de pago debe empezar por https://" };
     if ((link?.length ?? 0) > 300) return { ok: false, error: "El link de pago es demasiado largo." };
     if ((instrucciones?.length ?? 0) > 500) return { ok: false, error: "Las instrucciones no pueden superar 500 caracteres." };
+    const plazo = f.plazoVerificacionMin ?? 120;
+    if (!Number.isInteger(plazo) || plazo < 15 || plazo > 1440) return { ok: false, error: "El plazo para verificar debe estar entre 15 minutos y 24 horas." };
 
     const { data: actual } = await supabase.from("negocio_medio_pago_directo").select("qr_path").eq("negocio_id", negocioId).maybeSingle();
     if (f.activo && !(llave || nequi || daviplata || link || actual?.qr_path)) {
@@ -95,7 +101,7 @@ export async function guardarMediosPago(f: {
     const { error } = await supabase.from("negocio_medio_pago_directo").upsert(
       {
         negocio_id: negocioId, activo: f.activo, llave_breb: llave, nequi, daviplata, link_pago: link,
-        instrucciones, updated_by: userId, updated_at: new Date().toISOString(),
+        instrucciones, plazo_verificacion_min: plazo, updated_by: userId, updated_at: new Date().toISOString(),
       },
       { onConflict: "negocio_id" }
     );

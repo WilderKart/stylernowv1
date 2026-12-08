@@ -56,7 +56,7 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
         <div>
           <p className="text-[15px] font-bold">{pago.clienteNombre}</p>
           <p className="sn-meta">
-            Cita: {fechaHora(pago.horaInicio)} · {completada ? "Ya completada" : confirmada ? "Confirmada" : pago.estadoReserva}
+            Cita: {fechaHora(pago.horaInicio)} · {completada ? "Ya completada" : confirmada ? "Confirmada" : pago.estadoReserva === "PENDIENTE_PAGO" ? "Esperando tu verificación" : pago.estadoReserva}
           </p>
         </div>
         <div className="text-right">
@@ -127,7 +127,7 @@ function FormMedios({ medios }: { medios: MediosPago }) {
     e.preventDefault();
     setMensaje(null);
     iniciar(async () => {
-      const r = await guardarMediosPago({ activo: f.activo, llaveBreb: f.llaveBreb, nequi: f.nequi, daviplata: f.daviplata, linkPago: f.linkPago, instrucciones: f.instrucciones });
+      const r = await guardarMediosPago({ activo: f.activo, llaveBreb: f.llaveBreb, nequi: f.nequi, daviplata: f.daviplata, linkPago: f.linkPago, instrucciones: f.instrucciones, plazoVerificacionMin: Number(f.plazoVerificacionMin) });
       if (!r.ok) return setMensaje({ tipo: "error", texto: r.error });
       setMensaje({ tipo: "ok", texto: "Medios de pago guardados." });
       router.refresh();
@@ -163,7 +163,7 @@ function FormMedios({ medios }: { medios: MediosPago }) {
         Recibir anticipos por transferencia directa
       </label>
       <p className="sn-meta">
-        El cliente te paga directo a tu cuenta y sube el comprobante; su cita queda agendada al instante. StylerNow no custodia ni valida transferencias.
+        El cliente te paga directo a tu cuenta y sube el comprobante. El turno queda apartado y la cita se confirma cuando tú verificas el pago aquí; si no lo verificas dentro del plazo, la cita se cancela y el horario se libera. StylerNow no custodia ni valida transferencias.
         El valor del anticipo lo defines en «Anticipo y cancelaciones».
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -184,6 +184,15 @@ function FormMedios({ medios }: { medios: MediosPago }) {
           <input className={CAMPO} value={f.linkPago} maxLength={300} onChange={(e) => set("linkPago", e.target.value)} inputMode="url" autoComplete="off" />
         </label>
       </div>
+      <label className="flex flex-col gap-1 text-[13px] font-semibold">
+        Plazo para verificar el comprobante
+        <select className={CAMPO} value={String(f.plazoVerificacionMin)} onChange={(e) => setF((p) => ({ ...p, plazoVerificacionMin: Number(e.target.value) }))}>
+          {[15, 30, 60, 120, 240, 480, 720, 1440].map((m) => (
+            <option key={m} value={m}>{m < 60 ? `${m} minutos` : m === 60 ? "1 hora" : `${m / 60} horas`}</option>
+          ))}
+        </select>
+        <span className="sn-meta font-normal">Nunca pasa de la hora de la cita.</span>
+      </label>
       <label className="flex flex-col gap-1 text-[13px] font-semibold">
         Instrucciones para el cliente (opcional)
         <textarea

@@ -4,7 +4,7 @@ import type { MediosPago } from "../pagos/actions";
 
 /**
  * Segunda forma de cobrar, junto a Mercado Pago: pago directo por Nequi, Daviplata, llave Bre-B o QR. El cliente transfiere a la
- * cuenta DEL NEGOCIO y sube su comprobante; la cita se agenda al instante y el negocio revisa después que el dinero llegó
+ * cuenta DEL NEGOCIO y sube su comprobante; el turno queda apartado y la cita se confirma cuando el negocio verifica que el dinero llegó
  * (StylerNow nunca da el pago por hecho ni toca ese dinero). Aquí solo se resume el estado y se lleva a configurarlo.
  */
 export function MediosDirectos({ medios, mercadoPagoConectado, porRevisar }: { medios: MediosPago | null; mercadoPagoConectado: boolean; porRevisar: number }) {
@@ -23,7 +23,7 @@ export function MediosDirectos({ medios, mercadoPagoConectado, porRevisar }: { m
         </div>
         <p className="text-[13px] text-text-muted">
           Si no conectas Mercado Pago, tus clientes pueden pagar el anticipo (o el servicio completo) transfiriendo a tu Nequi, Daviplata o llave Bre-B, y subir el
-          comprobante desde su celular. Su cita queda agendada al momento; tú confirmas después que el dinero llegó a tu cuenta.
+          comprobante desde su celular. El turno queda apartado y la cita se confirma cuando verificas que el dinero llegó a tu cuenta (en Pagos, dentro del plazo que definas).
         </p>
         {configurados.length > 0 ? (
           <p className="text-[12.5px]">

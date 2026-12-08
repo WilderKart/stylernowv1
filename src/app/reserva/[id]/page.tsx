@@ -47,6 +47,8 @@ const TITULO = {
 const MOTIVOS = {
   PAGO_EXPIRADO: "rv.motivo_expirado",
   PAGO_RECHAZADO: "rv.motivo_rechazado",
+  VERIFICACION_VENCIDA: "rv.motivo_verificacion_vencida",
+  PAGO_NO_VERIFICADO: "rv.motivo_pago_no_verificado",
 } as const;
 
 /**
@@ -87,7 +89,7 @@ async function cargar(id: string) {
   return supabase
     .from("reserva")
     .select(
-      `id, estado, hora_inicio, hora_fin, monto_total, monto_sena, monto_anticipo_base, cancelado_por, cancelado_motivo,
+      `id, estado, hora_inicio, hora_fin, expira_at, monto_total, monto_sena, monto_anticipo_base, cancelado_por, cancelado_motivo,
        negocio:negocio_id (nombre, slug, ventana_reembolso_total_horas, ventana_reembolso_parcial_horas, reembolso_parcial_pct),
        sede:sede_id (nombre, direccion, zona_horaria),
        staff:staff_id (nombre),
@@ -367,7 +369,7 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
             {estadoPagoDirecto === "VERIFICADO" ? "Pago verificado" : "Pago reportado (en revisión)"} · {formatCOP(Number(pagoDirecto.data?.[0]?.monto_reportado ?? 0))}
           </p>
           <p className="m-0 mt-1 text-[12px]">
-            {estadoPagoDirecto === "VERIFICADO" ? "El negocio confirmó que recibió tu transferencia." : "Tu cita ya está agendada. El negocio confirmará que recibió tu transferencia."}
+            {estadoPagoDirecto === "VERIFICADO" ? "El negocio confirmó que recibió tu transferencia." : `Tu turno está apartado. La cita se confirma cuando el negocio verifique tu transferencia${reserva.estado === "PENDIENTE_PAGO" && reserva.expira_at ? ` (a más tardar ${fechaHoraLarga(reserva.expira_at, tz)})` : ""}; si no la verifica a tiempo, se cancela.`}
           </p>
         </Bloque>
       ) : null}
@@ -380,7 +382,7 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
         </Bloque>
       ) : null}
 
-      {reserva.estado === "PENDIENTE_PAGO" ? (
+      {reserva.estado === "PENDIENTE_PAGO" && estadoPagoDirecto !== "REPORTADO" ? (
         <Pie>
           <Button asChild size="lg" className="w-full">
             <Link href={`/reserva/${reserva.id}/pago`}>{t("rv.pagar_confirmar")}</Link>
