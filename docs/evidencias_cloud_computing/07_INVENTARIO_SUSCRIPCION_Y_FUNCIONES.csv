@@ -1,0 +1,17 @@
+funcion,incluida_en_suscripcion_de_lanzamiento,estado_en_codigo,evidencia,observacion
+Registro y autogestión de la barbería,Sí,Implementada,src/app/registro; src/app/onboarding,Recorrido E2E sin ejecutar
+Perfil del negocio y directorio público,Sí,Implementada,src/app/negocio; panel/perfil-publico,Verificación de negocio puede afectar visibilidad
+Catálogo de servicios,Sí,Implementada,panel/servicios; migración 202,
+Barberos/empleados horarios y disponibilidad,Sí,Implementada,panel/staff; panel/agenda; migraciones 206 y 210,Límites por plan (156)
+Agenda y reservas,Sí,Implementada,migraciones 008 y 205,Exclusión de solapes en base
+Gestión de clientes (CRM),Sí,Implementada,panel/crm,
+Medios de pago propios y soporte de pago directo,Sí,Implementada con brecha,migración 194,Reserva se confirma al subir comprobante (P1-01 auditoría)
+Enlaces wa.me a la barbería,Sí,Parcial,src/lib/whatsapp-manual,Falta botón del cliente hacia el negocio (P1-02)
+Comisión por reserva,No,Activa en código,comision_plataforma_pct/monto (migración 137),Debe permanecer en 0 o suspendida; evaluación tributaria si se activa
+Cobros de reservas por Mercado Pago,No,Activa en código,src/lib/pagos/cobro.ts; webhooks,Bloqueo en servidor pendiente
+Productos adicionales (STAFF_EXTRA MI_MARCA SEDE_EXTRA ADS_RECARGA),No,Activos en código,migración 219 y 200,Fuera del alcance comercial inicial
+Publicidad vendida por StylerNow,No,Activa en código,panel/ads; migración 200,Suspendida por decisión; sin bloqueo en servidor verificado
+Créditos y consumo de IA,No,Activa en main; retiro en rama fase0/retiro-creditos-ia,src/lib/ia; migración 222 (sin aplicar),Pendiente de aplicar y reauditar
+WhatsApp API y paquetes,No,Apagada por variable WHATSAPP_API_ACTIVA,src/lib/whatsapp/modo.ts,Cron diario aún otorga lotes
+Recordatorios por correo/push,Por decidir,Activos,migraciones 212/213,Decisión del propietario
+Facturación electrónica propia de la suscripción,Interna,Implementada sin credenciales,src/lib/facturacion; migraciones 219-221,No emite facturas reales; sin proveedor definitivo

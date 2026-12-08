@@ -1,0 +1,5 @@
+NOTICE:  OK seguridad: intruso y dueño ajeno rechazados en cancelar, POS, no-show y reprogramar (staff nulo)
+NOTICE:  OK seguridad: cliente y dueño conservan sus operaciones legítimas
+NOTICE:  OK seguridad: dueño y staff asignado pasan la autorización del POS
+NOTICE:  OK seguridad: sin patrones de autorización NULL ni funciones internas expuestas
+NOTICE:  TODAS LAS PRUEBAS DE SEGURIDAD PASARON

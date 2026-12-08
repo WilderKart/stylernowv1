@@ -1,0 +1,12 @@
+id,pendiente,para_que_criterio,como_obtenerlo,tipo,prioridad
+P-01,Captura de la página de plan y facturación de Vercel (Settings > Billing) con fecha visible,Elasticidad y modelo de implementación,Abrir el panel de Vercel y capturar plan límites y uso; ocultar datos de tarjeta,Captura,Alta
+P-02,Captura de Supabase (Organization > Billing y Project Settings > Compute and Disk),Elasticidad y aislamiento,Abrir la consola de Supabase y capturar plan y recursos; ocultar claves,Captura,Alta
+P-03,Contratos o términos aceptados de Vercel y Supabase,Modelo de implementación,Exportar o descargar desde cada cuenta,Documento,Alta
+P-04,Pruebas manuales en un Android y un iPhone con capturas fechadas,Acceso amplio,Abrir el sitio de pruebas y registrar versión del SO y navegador,Captura,Media
+P-05,Autorización para prueba de carga controlada en entorno no productivo,Elasticidad,Decisión escrita; sin costos,Decisión,Media
+P-06,Confirmar qué pasos de activación son manuales hoy,Autoservicio,Responder lista de 3.1,Decisión,Alta
+P-07,Decidir si se mantienen o suspenden en servidor comisión cobros por pasarela publicidad adicionales IA y recordatorios,Alcance del servicio,Decisión escrita,Decisión,Alta
+P-08,Aprobar y aplicar migración 222 (retiro de IA),Alcance del servicio,Autorización explícita,Decisión,Alta
+P-09,Designar al responsable técnico competente que firmará el autodiagnóstico,Autodiagnóstico,Nombrar persona,Decisión,Alta
+P-10,Autorizar el respaldo de producción y lugar de custodia,Continuidad,Autorización y ubicación,Decisión,Alta
+P-11,Aportar el formato oficial vigente de autodiagnóstico de MinTIC,Autodiagnóstico,Descargar del portal de MinTIC,Documento,Media

@@ -1,0 +1,130 @@
+ _t_igual 
+----------
+ 
+(1 row)
+
+ _t_igual 
+----------
+ 
+(1 row)
+
+ _t_igual 
+----------
+ 
+(1 row)
+
+ _t_igual 
+----------
+ 
+(1 row)
+
+ _t_como 
+---------
+ 
+(1 row)
+
+ _t_rechaza 
+------------
+ 
+(1 row)
+
+ _t_acepta 
+-----------
+ 
+(1 row)
+
+ _t_rechaza 
+------------
+ 
+(1 row)
+
+ _t_acepta 
+-----------
+ 
+(1 row)
+
+ _t_igual 
+----------
+ 
+(1 row)
+
+ _t_igual 
+----------
+ 
+(1 row)
+
+ _t_igual 
+----------
+ 
+(1 row)
+
+ _t_como 
+---------
+ 
+(1 row)
+
+ _t_acepta 
+-----------
+ 
+(1 row)
+
+ _t_acepta 
+-----------
+ 
+(1 row)
+
+ _t_acepta 
+-----------
+ 
+(1 row)
+
+ _t_acepta 
+-----------
+ 
+(1 row)
+
+ _t_rechaza 
+------------
+ 
+(1 row)
+
+ _t_acepta 
+-----------
+ 
+(1 row)
+
+ _t_como 
+---------
+ 
+(1 row)
+
+ _t_rechaza 
+------------
+ 
+(1 row)
+
+ _t_como 
+---------
+ 
+(1 row)
+
+ _t_rechaza 
+------------
+ 
+(1 row)
+
+ _t_rechaza 
+------------
+ 
+(1 row)
+
+ _t_rechaza 
+------------
+ 
+(1 row)
+
+                    resultado                     
+--------------------------------------------------
+ OK: limites_plan_156 — todas las pruebas pasaron
+(1 row)
+

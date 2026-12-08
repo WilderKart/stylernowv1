@@ -1,0 +1,115 @@
+ set_config 
+------------
+ true
+(1 row)
+
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000a1","role":"authenticated"}
+(1 row)
+
+NOTICE:  INFO (dueño A): inserciones frenadas por un trigger, no por RLS/privilegio:
+RESERVA_SOLO_POR_FUNCION <- insert into public.reserva 
+PLAN_LIMIT_EXCEEDED <- insert into public.vinculo_staff_negocio 
+PLAN_LIMIT_EXCEEDED <- insert into public.invitacion_staff 
+NOTICE:  OK aislamiento (dueño A): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+ _t_bateria 
+------------
+ 
+(1 row)
+
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000a2","role":"authenticated"}
+(1 row)
+
+ _t_bateria 
+------------
+ 
+(1 row)
+
+NOTICE:  INFO (staff guardián A): inserciones frenadas por un trigger, no por RLS/privilegio:
+RESERVA_SOLO_POR_FUNCION <- insert into public.reserva 
+PLAN_LIMIT_EXCEEDED <- insert into public.vinculo_staff_negocio 
+PLAN_LIMIT_EXCEEDED <- insert into public.invitacion_staff 
+NOTICE:  OK aislamiento (staff guardián A): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000a3","role":"authenticated"}
+(1 row)
+
+ _t_bateria 
+------------
+ 
+(1 row)
+
+NOTICE:  INFO (cliente A): inserciones frenadas por un trigger, no por RLS/privilegio:
+RESERVA_SOLO_POR_FUNCION <- insert into public.reserva 
+PLAN_LIMIT_EXCEEDED <- insert into public.vinculo_staff_negocio 
+PLAN_LIMIT_EXCEEDED <- insert into public.invitacion_staff 
+NOTICE:  OK aislamiento (cliente A): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000c9","role":"authenticated"}
+(1 row)
+
+ _t_bateria 
+------------
+ 
+(1 row)
+
+NOTICE:  INFO (autenticado sin relación): inserciones frenadas por un trigger, no por RLS/privilegio:
+RESERVA_SOLO_POR_FUNCION <- insert into public.reserva 
+PLAN_LIMIT_EXCEEDED <- insert into public.vinculo_staff_negocio 
+PLAN_LIMIT_EXCEEDED <- insert into public.invitacion_staff 
+NOTICE:  OK aislamiento (autenticado sin relación): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+   set_config    
+-----------------
+ {"role":"anon"}
+(1 row)
+
+ _t_bateria 
+------------
+ 
+(1 row)
+
+NOTICE:  INFO (anon): inserciones frenadas por un trigger, no por RLS/privilegio:
+RESERVA_SOLO_POR_FUNCION <- insert into public.reserva 
+PLAN_LIMIT_EXCEEDED <- insert into public.vinculo_staff_negocio 
+PLAN_LIMIT_EXCEEDED <- insert into public.invitacion_staff 
+NOTICE:  OK aislamiento (anon): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000c9","role":"authenticated"}
+(1 row)
+
+NOTICE:  OK 125: autorización NULL de iniciar/finalizar_atencion_reserva cerrada
+NOTICE:  OK 125: perfil.email inmutable por la API; invitaciones ajenas inaccesibles
+NOTICE:  OK 125: estado del negocio protegido en UPDATE
+NOTICE:  OK 125: alta por la API nace PENDIENTE_APROBACION / ESSENTIAL
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000b3","role":"authenticated"}
+(1 row)
+
+NOTICE:  OK 125: buffers de reserva y líneas de servicio solo por funciones
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000a2","role":"authenticated"}
+(1 row)
+
+NOTICE:  OK 125: el guardián edita su sede pero no la cambia de negocio
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000a1","role":"authenticated"}
+(1 row)
+
+NOTICE:  OK legítimo: el dueño A lee y edita lo suyo
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0005-0000000000a2","role":"authenticated"}
+(1 row)
+
+ERROR:  CHECKIN_SOLO_EL_DIA_DE_LA_CITA
+CONTEXT:  PL/pgSQL function iniciar_atencion_reserva(uuid) line 12 at RAISE
+PL/pgSQL function inline_code_block line 8 at assignment

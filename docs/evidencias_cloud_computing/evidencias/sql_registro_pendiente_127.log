@@ -1,0 +1,22 @@
+NOTICE:  OK 127: cuenta nueva nace pendiente (perfil y app_metadata)
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}
+(1 row)
+
+NOTICE:  OK 127: no se puede saltar el registro editando el perfil
+NOTICE:  OK 127: cuenta abandonada detectada para limpieza
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}
+(1 row)
+
+                     completar_registro_con_telefono                      
+--------------------------------------------------------------------------
+ {"ok": true, "pais": "CO", "locale": "es", "telefono_verificado": false}
+(1 row)
+
+NOTICE:  OK 127: crear cuenta completa el registro y la saca de la limpieza
+NOTICE:  OK 127: cuentas con actividad nunca se limpian
+NOTICE:  OK 127: la limpieza solo la ejecuta el servidor
+NOTICE:  TODAS LAS PRUEBAS 127 PASARON

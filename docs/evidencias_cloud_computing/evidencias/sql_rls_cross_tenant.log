@@ -1,0 +1,9 @@
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}
+(1 row)
+
+NOTICE:  OK: reasignación de servicio a otro tenant bloqueada (TENANT_NO_PERMITIDO)
+NOTICE:  OK: el dueño sigue editando campos legítimos de su servicio
+NOTICE:  OK: todas las tablas con negocio_id y policy UPDATE/ALL tienen el disparador
+NOTICE:  TODAS LAS PRUEBAS DE CROSS-TENANT PASARON
