@@ -21,7 +21,7 @@ describe("borradores legales 2026-12-08", () => {
     expect(terminos).not.toContain("Mercado Pago");
     expect(terminos).toContain("Reserva pendiente hasta la verificación");
     expect(terminos).toContain("comisión del 0 %");
-    expect(terminos).toContain("no recibe, custodia, administra, verifica ni reembolsa");
+    expect(terminos).toContain("no recibe, custodia, administra ni reembolsa");
   });
 
   it("la numeración de la sección 8 no repite literales", () => {
@@ -34,6 +34,7 @@ describe("borradores legales 2026-12-08", () => {
     expect(politica).toContain("SHA-256");
     expect(politica).toContain("comprobante de un pago directo se conserva");
     expect(politica).toContain("Contactos por WhatsApp");
+    expect(politica).not.toMatch(/imagen o PDF/);
   });
 
   it("no contienen secretos", () => {

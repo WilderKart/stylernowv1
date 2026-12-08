@@ -33,7 +33,7 @@ El modelo de negocio cambió y los textos vigentes describen el anterior:
 |---|---|---|
 | T1 | §5 | **Naturaleza de TAWILSTACK.** El texto afirma que TAWILSTACK no es entidad financiera, agregador, pasarela ni depositario de fondos. ¿Es suficiente frente a la SFC y a la normativa de sistemas de pago (Decreto 1692 de 2020), dado que solo muestra los datos de la cuenta del negocio y guarda el comprobante? |
 | T2 | §5 | **Plazo de verificación** que fija el negocio (15 min a 24 h). Si un cliente reservó con 3 días de anticipación, la cita puede cancelarse a las pocas horas por inacción del negocio. ¿Es una práctica razonable frente al Estatuto del Consumidor (Ley 1480 de 2011)? ¿Hay que informar el plazo antes de pagar? Hoy se muestra después de subir el comprobante; la propuesta del aviso lo muestra antes. |
-| T3 | §5 | **Comprobantes falsos.** El negocio puede anular la cita y registrar el valor como «saldo pendiente» del cliente. ¿Es válido que la plataforma permita registrar ese saldo, y bajo qué garantías de defensa para el cliente? |
+| T3 | §5 | **Comprobantes falsos y saldo pendiente.** Si el pago no llegó, el negocio rechaza y la cita se cancela; eso no crea saldo. Hay saldo pendiente en dos casos: (i) después de una cita COMPLETADA, si el negocio marca que el pago no llegó; (ii) si el negocio lo ajusta a mano con un motivo. El saldo se suma al siguiente cobro del cliente en ese negocio. ¿Es válido este mecanismo? ¿Qué garantías de defensa debe tener el cliente (aviso previo, reclamo, tope)? Hoy el ajuste manual no tiene tope práctico. |
 | T4 | §6 | **Plazo de reembolso del negocio:** se propone **cinco (5) días hábiles**, entre corchetes. Hace falta una decisión del propietario y su validación. ¿Puede TAWILSTACK imponer ese plazo al negocio en los términos? |
 | T5 | §6 y §9 | **Reembolsos.** TAWILSTACK ya no reembolsa: lo hace el negocio. ¿Basta con el traslado del caso, la conservación de la constancia y la posible suspensión del negocio, o la SIC podría considerar a TAWILSTACK solidario como portal de contacto (Ley 1480, art. 53, y Decreto 1074 de 2015, portales de contacto)? |
 | T6 | §8(b) | **Procesador de pagos de los Planes:** está en validación con Bold. El texto dice «el procesador que se indica en el panel» y está marcado [A CONFIRMAR]. Hay que poner el nombre antes de publicar. |
@@ -41,7 +41,7 @@ El modelo de negocio cambió y los textos vigentes describen el anterior:
 | T8 | §10 | **Comisión 0 %.** Si en el futuro se fija una comisión, el texto exige **aceptación expresa**; la v5 solo pedía aviso. ¿Está de acuerdo con ese cambio? |
 | T9 | §11 | **WhatsApp manual del negocio.** El negocio envía desde su propio WhatsApp. ¿Basta con trasladarle la responsabilidad de la Ley 2300 (cláusula 9A(c)), considerando que la plataforma prepara el mensaje y registra el contacto? |
 | T10 | §16 | **Límite de responsabilidad frente al Cliente:** sigue siendo «el valor del Anticipo de la Reserva implicada», igual que en la v5. Como TAWILSTACK ya no recibe ese dinero, ¿conviene otra base o un valor fijo? Es una decisión del propietario: **no la cambiamos**. |
-| T11 | §5 | **Pagos con procesador «en el futuro»:** el texto dice que no hay cobros con tarjeta a nombre de los negocios. ¿Es suficiente o conviene retirar todo lo relacionado con «Resto del Servicio» pagado por la app? Lo mantuvimos porque el negocio puede exigir el valor completo por adelantado. |
+| T11 | §2 y §5 | **Pago mayor al anticipo.** Con pago directo, **el cliente** puede pagar el anticipo, el total o un valor intermedio; el negocio no lo decide. El borrador dice que el Resto del Servicio siempre se devuelve si la cita no se presta. **Riesgo del código (no del texto):** cuando el negocio no activó «pago completo en la app», la plataforma calcula la devolución como si todo lo pagado fuera anticipo. En una cancelación tardía muestra $0 aunque el cliente haya pagado el total. Se debe corregir el código antes de publicar, o el texto tendría que cambiar. Recomendación: corregir el código. |
 | T12 | General | **Nueva aceptación.** Son cambios materiales (§5, §6, §10). Según la §22, hay que pedir una nueva aceptación. ¿También a los negocios, por las nuevas obligaciones de la §9? |
 
 ### Política de datos
@@ -51,7 +51,7 @@ El modelo de negocio cambió y los textos vigentes describen el anterior:
 | P1 | §2(d) y §7 | **Retención del archivo del comprobante:** se proponen **18 meses** desde la cita; el registro del pago y su huella se conservan **10 años** como soporte. ¿Son adecuados? ¿El comprobante es soporte contable de TAWILSTACK (no lo es, porque el dinero no es suyo) o solo del negocio? El borrado automático **aún no está implementado**: hay que programarlo antes de publicar el plazo. |
 | P2 | §2(d) | **Datos de terceros en el comprobante:** un comprobante puede contener datos bancarios del cliente o de un tercero que pagó por él. ¿Hace falta un aviso adicional? |
 | P3 | §5(a) | **Teléfono del negocio** visible para clientes con sesión iniciada (botón de WhatsApp). El negocio lo publica él mismo. ¿Hace falta su autorización expresa en los términos de negocios? |
-| P4 | §5(b) | **Proveedores de IA:** marcado [CONFIRMAR CUÁLES SIGUEN ACTIVAS]. Con el retiro de los créditos de IA (migración 222) hay que confirmar qué funciones siguen y ajustar la lista. |
+| P4 | §5(b) | **Proveedores de IA:** marcado [CONFIRMAR CUÁLES SIGUEN ACTIVAS]. El retiro de los créditos de IA está en la migración 222, que **aún no está en producción ni en esta rama**. Los términos dicen que no se ofrecen créditos, así que la migración 222 debe aplicarse **antes** de publicar. |
 | P5 | §2(f) | Se mantiene la frase sobre las credenciales cifradas de Mercado Pago, porque pueden existir datos de negocios que conectaron su cuenta antes. ¿Retirarla o mantenerla con «si conectó su cuenta antes de [fecha]»? |
 | P6 | §2(k.1) | **Registro de contactos de WhatsApp** del negocio (quién, a quién, cuándo y con qué plantilla). ¿El negocio es responsable de ese registro y TAWILSTACK solo encargado? Así lo plantea la cláusula 9A(a) para la información que carga el negocio. |
 | P7 | §6 | Meta trata la conversación de WhatsApp como responsable independiente. ¿Hace falta mencionar algo sobre transferencia internacional, si TAWILSTACK no le comunica datos? |
@@ -60,8 +60,26 @@ El modelo de negocio cambió y los textos vigentes describen el anterior:
 
 | # | Pregunta |
 |---|---|
-| A1 | El texto aceptado hoy no menciona que la reserva queda pendiente ni el plazo. Las aceptaciones ya guardadas (versión 1) siguen siendo válidas para sus reservas. ¿Se puede aplicar la versión 2 solo a las reservas nuevas? |
+| A1 | El texto aceptado hoy no menciona que la reserva queda pendiente ni el plazo. Cada aceptación guarda el texto exacto y una huella (md5) como versión; el texto ya cambió una vez (migraciones 210→211). Las aceptaciones anteriores siguen valiendo para sus reservas. ¿Se puede aplicar el texto nuevo solo a las reservas nuevas? |
 | A2 | ¿El texto debe incluir la hora límite exacta de verificación, o basta con remitir a ella? Ver la nota técnica del punto 1 de `TEXTOS_PAGO_DIRECTO_Y_WHATSAPP.md`. |
+
+## Ajustes ya hechos tras la revisión técnica independiente
+
+Una revisión independiente comparó el borrador con el código. Se corrigió:
+
+- El comprobante solo puede ser una imagen (PNG, JPG o WEBP, hasta 2 MB); no se aceptan PDF.
+- Quién ve los comprobantes: el dueño y **todo** el equipo vinculado activamente.
+- Qué registra el WhatsApp manual: lo que declara la persona del negocio, no la apertura.
+- El saldo pendiente.
+- Las dos excepciones a la regla de 2 horas: el rechazo del pago y el vencimiento del plazo.
+- Que el cliente decide cuánto paga.
+- Que soporte de TAWILSTACK puede registrar una verificación a pedido del negocio.
+
+**Contradicciones que siguen en textos de la app** (no en estos borradores). Se corrigen al implementar los textos aprobados:
+
+- En la cancelación, la app dice «Te devolvemos {monto}… (a cargo del negocio)».
+- En el aviso y en algunos textos aparece «barbería».
+- Para reservas antiguas pagadas por Mercado Pago aún existe la ruta de reembolso por pasarela. ¿Hace falta una cláusula de transición para esas reservas?
 
 ## Qué no cambiamos, a propósito
 

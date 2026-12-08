@@ -18,11 +18,11 @@ Servicio: el servicio que presta un Negocio a un Cliente.
 
 Reserva: la cita agendada por un Cliente con un Negocio.
 
-Anticipo: la parte del valor del Servicio que el Cliente paga al reservar y que la política de cancelación puede retener. Saldo: lo que falta por pagar del Servicio. Resto del Servicio: cuando el Negocio habilita el pago completo desde la app y el Cliente paga el valor total del Servicio, la parte de ese pago que excede el Anticipo.
+Anticipo: la parte del valor del Servicio que el Cliente paga al reservar y que la política de cancelación puede retener. Saldo: lo que falta por pagar del Servicio. Resto del Servicio: cuando el Cliente paga por adelantado más que el Anticipo (hasta el valor total del Servicio), la parte de ese pago que excede el Anticipo.
 
 Pago directo: el pago del Anticipo (o del Servicio completo) que el Cliente hace directamente a la cuenta que el Negocio publica en la Plataforma (por ejemplo, llave Bre-B, Nequi, Daviplata, código QR o enlace de pago del propio Negocio), sin que el dinero pase por TAWILSTACK S.A.S.
 
-Comprobante: el archivo (imagen o PDF) que el Cliente sube a la Plataforma como soporte de un Pago directo.
+Comprobante: la imagen (PNG, JPG o WEBP, de hasta 2 MB) que el Cliente sube a la Plataforma como soporte de un Pago directo.
 
 Plan: la suscripción mensual o anual que contrata el Negocio.
 
@@ -34,7 +34,7 @@ StylerNow es un intermediario tecnológico. Ofrece (a) un marketplace donde los 
 
 StylerNow no presta los Servicios de belleza ni es parte de la relación entre el Cliente y el Negocio por el Servicio. Esa relación es entre ellos y el Negocio responde por el Servicio.
 
-TAWILSTACK S.A.S. no recibe, custodia, administra, verifica ni reembolsa el dinero que los Clientes pagan a los Negocios. No es una entidad financiera, ni un agregador o pasarela de pagos, ni un depositario de fondos de terceros.
+TAWILSTACK S.A.S. no recibe, custodia, administra ni reembolsa el dinero que los Clientes pagan a los Negocios, y no verifica los pagos, salvo cuando su equipo de soporte actúa a solicitud del Negocio para registrar una verificación que este le confirma. No es una entidad financiera, ni un agregador o pasarela de pagos, ni un depositario de fondos de terceros.
 
 4. Tu cuenta
 
@@ -48,17 +48,19 @@ La Plataforma es para mayores de 18 años. Un adulto puede reservar para un meno
 
 5. Reservas y pagos del Cliente
 
-Si el Negocio exige Anticipo, al reservar aceptas pagarlo como se indica en esta sección. El Saldo se paga directamente en el Negocio, salvo que este permita pagar el Servicio completo por adelantado.
+Si el Negocio exige Anticipo, al reservar aceptas pagarlo como se indica en esta sección. Puedes pagar solo el Anticipo o un valor mayor, hasta el valor total del Servicio. El Saldo se paga directamente en el Negocio.
 
 El precio, la duración, la disponibilidad, la descripción y las fotos de cada Servicio los define el Negocio. Las imágenes y descripciones son ilustrativas y el Servicio real puede diferir. Debes presentarte en el lugar del Negocio a la hora de tu Reserva, salvo que el Servicio se preste por medios digitales.
 
 Pago directo al Negocio. El Anticipo se paga directamente a la cuenta que el Negocio publica en la Plataforma. Antes de pagar verás a qué cuenta debes transferir y el valor, y debes aceptar, con una casilla independiente, que el dinero va al Negocio y que cualquier devolución la gestiona el Negocio. Después de transferir, subes el Comprobante en la Plataforma.
 
-Reserva pendiente hasta la verificación. Al subir el Comprobante tu horario queda apartado, pero la Reserva queda pendiente hasta que el Negocio confirme que recibió el dinero. El Negocio tiene para hacerlo el plazo que fijó en su configuración (entre 15 minutos y 24 horas, y nunca después de la hora de inicio de la cita); la Plataforma te muestra la hora límite. Pueden pasar tres cosas: (a) el Negocio verifica el pago y la Reserva se confirma; (b) el Negocio rechaza el pago indicando el motivo y la Reserva se cancela; o (c) el plazo vence sin verificación y la Reserva se cancela y el horario se libera. En los casos (b) y (c), si tu dinero llegó a la cuenta del Negocio, el Negocio debe devolvértelo completo conforme a la sección 6.
+Reserva pendiente hasta la verificación. Al subir el Comprobante tu horario queda apartado, pero la Reserva queda pendiente hasta que el Negocio confirme que recibió el dinero. El Negocio tiene para hacerlo el plazo que fijó en su configuración (entre 15 minutos y 24 horas, y nunca después de la hora de inicio de la cita); la Plataforma te muestra la hora límite. La cancelación por vencimiento se procesa de forma automática pocos minutos después de esa hora. Pueden pasar tres cosas: (a) el Negocio verifica el pago y la Reserva se confirma; (b) el Negocio rechaza el pago indicando el motivo y la Reserva se cancela; o (c) el plazo vence sin verificación y la Reserva se cancela y el horario se libera. En los casos (b) y (c), si tu dinero llegó a la cuenta del Negocio, el Negocio debe devolvértelo completo conforme a la sección 6.
 
-Qué comprueba la Plataforma. TAWILSTACK S.A.S. comprueba únicamente que el archivo del Comprobante se subió completo, que es una imagen o un PDF válido y que lo subiste tú, y guarda una huella digital del archivo para dejar constancia de que no fue alterado después. TAWILSTACK S.A.S. no comprueba que la transferencia exista, su valor ni su destino: eso lo verifica el Negocio en su propia cuenta.
+Qué comprueba la Plataforma. TAWILSTACK S.A.S. comprueba únicamente que el archivo del Comprobante se subió completo, que es una imagen válida (PNG, JPG o WEBP, de hasta 2 MB) y que lo subiste tú desde tu cuenta, y guarda una huella digital del archivo para dejar constancia de que no fue alterado después. TAWILSTACK S.A.S. no comprueba que la transferencia exista, su valor ni su destino: eso lo verifica el Negocio en su propia cuenta.
 
-Comprobantes falsos. Reportar un pago que no hiciste o subir un Comprobante alterado o ajeno puede constituir fraude. En ese caso el Negocio puede anular la Reserva y registrar el valor como saldo pendiente contigo, y podemos suspender tu cuenta, sin perjuicio de las acciones legales que correspondan.
+Comprobantes falsos. Reportar un pago que no hiciste o subir un Comprobante alterado o ajeno puede constituir fraude. Si el Negocio no recibió el pago, puede rechazarlo y la Reserva se cancela; y podemos suspender tu cuenta, sin perjuicio de las acciones legales que correspondan.
+
+Saldo pendiente con el Negocio. Si después de prestado el Servicio el Negocio comprueba que un pago que verificó como recibido no le llegó, puede registrar ese valor como saldo pendiente tuyo con ese Negocio. El Negocio también puede registrar o ajustar manualmente un saldo pendiente, indicando el motivo; cada movimiento queda en un historial. El saldo pendiente se sumará al cobro de tu siguiente atención en ese mismo Negocio. Si no estás de acuerdo con un saldo, puedes reclamarlo al Negocio y, si no se resuelve, por los canales de la sección 23.
 
 Pagos en línea con procesador. Por ahora la Plataforma no cobra Anticipos ni Servicios con tarjeta ni a través de procesadores de pago a nombre de los Negocios. Si se habilita en el futuro, lo informaremos y actualizaremos estos términos antes de hacerlo.
 
@@ -74,7 +76,7 @@ Reprogramar una Reserva depende del acuerdo con el Negocio. Si el Negocio la ace
 
 Siempre tienes derecho al reembolso del 100 % de lo que pagaste (el Anticipo y, si pagaste el Servicio completo, también el Resto del Servicio) cuando: (a) el Negocio cancela la Reserva o no presta el Servicio; (b) el Negocio cierra su cuenta o es suspendido y tu Reserva no puede atenderse; (c) el Negocio rechaza un pago que sí recibió o no lo verifica dentro de su plazo y la Reserva se cancela por eso; o (d) pagaste dos veces, un valor mayor o a una cuenta equivocada del Negocio.
 
-El Negocio solo puede cancelar una Reserva con 2 horas o más de anticipación a su hora de inicio; con menos tiempo la Plataforma no le permite cancelarla. Esta regla no limita tu derecho al reembolso total cuando el Negocio no presta el Servicio, y no aplica cuando el Negocio cierra su cuenta o es suspendido.
+El Negocio solo puede cancelar una Reserva con 2 horas o más de anticipación a su hora de inicio; con menos tiempo la Plataforma no le permite cancelarla. Hay dos excepciones, ligadas al Pago directo: el Negocio puede rechazar un pago no recibido en cualquier momento antes de la cita, y la Reserva se cancela sola si el pago no se verifica dentro del plazo, aunque falten menos de 2 horas. Esta regla no limita tu derecho al reembolso total cuando el Negocio no presta el Servicio, y no aplica cuando el Negocio cierra su cuenta o es suspendido.
 
 Cuando corresponde un reembolso de un Pago directo, lo hace el Negocio, que fue quien recibió el dinero, al mismo medio desde el que pagaste o al que acuerden, dentro de los [cinco (5)] días hábiles siguientes al hecho que lo origina [PLAZO A CONFIRMAR]. La Plataforma te muestra el valor que corresponde según la política que aceptaste y deja constancia de la cancelación. El Negocio no puede descontar del reembolso las tarifas de su banco o billetera. TAWILSTACK S.A.S. no reembolsa dinero que no recibió; si el Negocio no te devuelve lo que corresponde, repórtalo por los canales de la sección 23: trasladaremos el caso al Negocio, conservaremos la constancia y podremos suspenderlo, sin perjuicio de que acudas a la Superintendencia de Industria y Comercio.
 
@@ -92,7 +94,7 @@ Las reseñas deben reflejar experiencias reales.
 
 8. Planes y suscripción del Negocio
 
-(a) El Negocio accede a las herramientas mediante un Plan (Essential, Studio, Prestige o Signature), mensual o anual. Cada Plan incluye un número de barberos y sedes y las funciones indicadas en la página de planes vigente al contratar. El Plan Signature se cotiza según las necesidades del Negocio y el precio "desde" publicado es solo de referencia. Por ahora no ofrecemos complementos (barberos o sedes adicionales, Mi Marca, recargas de WhatsApp) ni publicidad pagada dentro de la Plataforma, y ya no vendemos créditos de inteligencia artificial. Si los habilitamos, informaremos su precio y condiciones antes de que puedas contratarlos.
+(a) El Negocio accede a las herramientas mediante un Plan (Essential, Studio, Prestige o Signature), mensual o anual. Cada Plan incluye un número de barberos y sedes y las funciones indicadas en la página de planes vigente al contratar. El Plan Signature se cotiza según las necesidades del Negocio y el precio "desde" publicado es solo de referencia. Por ahora no ofrecemos complementos (barberos o sedes adicionales, Mi Marca, recargas de WhatsApp), publicidad pagada dentro de la Plataforma ni créditos de inteligencia artificial. Si los habilitamos, informaremos su precio y condiciones antes de que puedas contratarlos.
 
 (b) El Plan se paga por adelantado por cada período (mensual o anual), en la moneda y con el tratamiento de impuestos indicados al contratar, desde la sección «Plan y facturación» del panel, a través del procesador de pagos que se indica allí [PROCESADOR A CONFIRMAR] y a la cuenta de TAWILSTACK S.A.S. No hacemos cobros automáticos ni renovaciones automáticas: para continuar debes pagar cada período. Puedes renovar desde 7 días antes de que termine el período vigente, y los días que te queden no se pierden. El Plan se activa cuando el procesador confirma el pago. Los datos de tu tarjeta los guarda el procesador y TAWILSTACK S.A.S. no los almacena. Estos pagos son independientes de los Anticipos que tus Clientes te pagan a ti.
 
@@ -152,11 +154,11 @@ StylerNow no cobra comisión por las Reservas ni por los pagos que el Negocio re
 
 11. WhatsApp, mensajes y comunicaciones
 
-Aceptas recibir comunicaciones electrónicas (correo, notificaciones en la app y WhatsApp) sobre tu cuenta y tus Reservas, como confirmaciones, cambios y, cuando estén activos, recordatorios. Estas comunicaciones cumplen cualquier requisito legal de que se hagan por escrito. Los mensajes de promoción solo se envían si los autorizas y puedes revocar esa autorización en cualquier momento.
+Aceptas recibir comunicaciones electrónicas (correo, notificaciones en la app y, cuando se habilite su envío, WhatsApp) sobre tu cuenta y tus Reservas, como confirmaciones, cambios y, cuando estén activos, recordatorios. Estas comunicaciones cumplen cualquier requisito legal de que se hagan por escrito. Los mensajes de promoción solo se envían si los autorizas y puedes revocar esa autorización en cualquier momento.
 
 Botón de WhatsApp del Cliente. Si has iniciado sesión, desde el perfil de un Negocio y desde tu Reserva puedes pulsar un botón que abre WhatsApp en tu dispositivo con un mensaje sugerido (nombre del Negocio y, si aplica, código y fecha de tu cita) que puedes editar antes de enviarlo. La conversación ocurre fuera de la Plataforma, directamente entre tú y el Negocio, bajo las condiciones de WhatsApp (Meta). TAWILSTACK S.A.S. no envía, recibe, lee ni guarda esos mensajes.
 
-WhatsApp manual del Negocio. El Negocio puede abrir desde su panel una conversación de WhatsApp con un Cliente usando plantillas que él mismo redacta. La Plataforma solo prepara el mensaje y registra que se abrió el contacto (quién, a qué Cliente, cuándo y con qué plantilla); el envío lo hace el Negocio desde su propio WhatsApp y bajo su responsabilidad, incluidas las reglas de la cláusula 9A sobre mensajes comerciales.
+WhatsApp manual del Negocio. El Negocio puede abrir desde su panel una conversación de WhatsApp con un Cliente usando plantillas que él mismo redacta. El envío lo hace el Negocio desde su propio WhatsApp y bajo su responsabilidad, incluidas las reglas de la cláusula 9A sobre mensajes comerciales. La Plataforma no guarda el texto del mensaje; solo registra lo que la persona del Negocio declara después (si contactó al Cliente, si no pudo contactarlo o si el Cliente respondió), con el tipo de mensaje, la cita, quién lo registró y la fecha.
 
 Envío automático. Por ahora la Plataforma no envía mensajes de WhatsApp de forma automática ni cobra cuotas o recargas por ello. Si habilitamos el envío automático, informaremos antes las cuotas, topes y precios aplicables y estas reglas se aplicarán a ese envío. Las campañas de marketing solo llegan a Clientes que autorizaron recibir promociones por WhatsApp, deben programarse de lunes a viernes entre las 7:00 a. m. y las 7:00 p. m. y los sábados entre las 8:00 a. m. y las 3:00 p. m., hora de Colombia, nunca en domingos ni festivos y con un máximo de un contacto comercial por día, y cada mensaje debe ofrecer una forma sencilla de dejar de recibirlos (Ley 2300 de 2023). La Plataforma podrá bloquear o reprogramar los envíos que incumplan esas franjas. Los avisos operativos de reservas no son publicidad y no están sujetos a ellas.
 
@@ -198,7 +200,7 @@ El Negocio mantendrá indemne a StylerNow, a sus directivos y empleados frente a
 
 Puedes cancelar tu cuenta cuando quieras. Podemos suspender o cancelar tu acceso, avisándote cuando sea posible, si incumples estos términos, hay fraude, riesgo de seguridad, falta de pago o un requerimiento de autoridad.
 
-Si un Negocio cierra su cuenta o es suspendido, se bloquean sus nuevas Reservas, se cancelan sus Reservas futuras y la Plataforma notifica a cada Cliente el valor que le corresponde. El Negocio debe reembolsar el 100 % de lo pagado por esos Clientes (los Anticipos y, si pagaron el Servicio completo, el Resto del Servicio), aunque su cuenta esté cerrada o suspendida. Al terminar, conservamos los datos según la Política de Tratamiento de Datos Personales y las obligaciones legales, como las contables. Las reglas de reembolso de la sección de Planes siguen aplicando.
+Si un Negocio cierra su cuenta o es suspendido, se bloquean sus nuevas Reservas, se cancelan sus Reservas futuras y la Plataforma avisa a cada Cliente de la cancelación y calcula el valor que le corresponde [VERIFICAR QUE EL AVISO INCLUYA EL VALOR]. El Negocio debe reembolsar el 100 % de lo pagado por esos Clientes (los Anticipos y, si pagaron el Servicio completo, el Resto del Servicio), aunque su cuenta esté cerrada o suspendida. Al terminar, conservamos los datos según la Política de Tratamiento de Datos Personales y las obligaciones legales, como las contables. Las reglas de reembolso de la sección de Planes siguen aplicando.
 
 19. Usuarios internacionales
 
