@@ -111,51 +111,6 @@ export async function actualizarModeloIa(nombre: string, ordenPreferencia: numbe
   return { ok: true };
 }
 
-// ── Paquetes de créditos ──────────────────────────────────────────────────
-export interface PaqueteIa {
-  id: string;
-  nombre: string;
-  creditos: number | null;
-  precioCop: number | null;
-  activo: boolean;
-}
-
-export async function listarPaquetesIa(): Promise<Resultado<PaqueteIa[]>> {
-  const g = await autorizarSuperSU();
-  if (!g.ok) return { ok: false, error: g.error };
-  const supabase = g.supabase;
-  const { data, error } = await supabase.from("ai_paquete_creditos").select("*").order("creditos", { nullsFirst: false });
-  if (error) return { ok: false, error: error.message };
-  return {
-    ok: true,
-    data: data.map((p) => ({
-      id: p.id,
-      nombre: p.nombre,
-      creditos: p.creditos,
-      precioCop: p.precio_cop !== null ? Number(p.precio_cop) : null,
-      activo: p.activo,
-    })),
-  };
-}
-
-export async function actualizarPaqueteIa(id: string, precioCop: number | null, activo: boolean): Promise<Resultado> {
-  const g = await autorizarSuperSU();
-  if (!g.ok) return { ok: false, error: g.error };
-  const supabase = g.supabase;
-  const { error } = await supabase.rpc("actualizar_paquete_creditos_ia", {
-    p_paquete_id: id,
-    // El parámetro SQL acepta NULL (paquete "Enterprise", sin autoservicio) —
-    // el tipo generado lo marca `number` porque no tiene `default`, no
-    // porque la columna sea NOT NULL. Cast seguro, PostgREST serializa
-    // `null` igual sin importar el tipo TS declarado.
-    p_precio_cop: precioCop as number,
-    p_activo: activo,
-  });
-  if (error) return { ok: false, error: traducirError(error.message) };
-  revalidatePath("/admin/ai");
-  return { ok: true };
-}
-
 // ── Funciones por Plan ──────────────────────────────────────────────────────
 export interface FuncionPlanIa {
   planCodigo: string;

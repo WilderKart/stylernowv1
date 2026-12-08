@@ -514,6 +514,8 @@ begin
 end $$;
 reset role;
 
+-- Pago de otro tipo (créditos de IA, retirados en la 222): el disparador se apaga solo en esta transacción de prueba.
+alter table public.pago disable trigger pago_sin_venta_creditos_ia;
 insert into public.pago (id, negocio_id, tipo, monto, estado) values
   ('00000000-0000-0000-0000-0000000001e1', '00000000-0000-0000-0000-0000000001b1', 'PAQUETE_CONVERSACIONES_WHATSAPP', 25000, 'APROBADO'),
   ('00000000-0000-0000-0000-0000000001e2', '00000000-0000-0000-0000-0000000001b1', 'PAQUETE_CONVERSACIONES_WHATSAPP', 25000, 'PENDIENTE'),

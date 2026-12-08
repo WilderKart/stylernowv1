@@ -7,13 +7,11 @@ import { toast } from "sonner";
 import {
   actualizarCostoAccionIa,
   actualizarModeloIa,
-  actualizarPaqueteIa,
   configurarFuncionPlanIa,
   simularConsumoIa,
   type AccionCostoIa,
   type FuncionPlanIa,
   type ModeloIa,
-  type PaqueteIa,
   type ResumenConsumoIa,
   type SimulacionIa,
 } from "./actions";
@@ -23,19 +21,16 @@ const PLANES = ["ESSENTIAL", "STUDIO", "PRESTIGE", "SIGNATURE"] as const;
 export function VistaAiCenter({
   accionesIniciales,
   modelosIniciales,
-  paquetesIniciales,
   funcionesIniciales,
   resumenInicial,
 }: {
   accionesIniciales: AccionCostoIa[];
   modelosIniciales: ModeloIa[];
-  paquetesIniciales: PaqueteIa[];
   funcionesIniciales: FuncionPlanIa[];
   resumenInicial: ResumenConsumoIa | null;
 }) {
   const [acciones, setAcciones] = useState(accionesIniciales);
   const [modelos, setModelos] = useState(modelosIniciales);
-  const [paquetes, setPaquetes] = useState(paquetesIniciales);
   const [funciones, setFunciones] = useState(funcionesIniciales);
   const [pendiente, iniciarTransicion] = useTransition();
 
@@ -57,15 +52,6 @@ export function VistaAiCenter({
       if (!r.ok) { toast.error(r.error); return; }
       setModelos((prev) => prev.map((x) => (x.nombre === m.nombre ? { ...x, ordenPreferencia: nuevoOrden, activo: nuevoActivo } : x)));
       toast.success(`Modelo "${m.nombre}" actualizado.`);
-    });
-  }
-
-  function guardarPaquete(p: PaqueteIa, nuevoPrecio: number | null, nuevoActivo: boolean) {
-    iniciarTransicion(async () => {
-      const r = await actualizarPaqueteIa(p.id, nuevoPrecio, nuevoActivo);
-      if (!r.ok) { toast.error(r.error); return; }
-      setPaquetes((prev) => prev.map((x) => (x.id === p.id ? { ...x, precioCop: nuevoPrecio, activo: nuevoActivo } : x)));
-      toast.success(`Paquete "${p.nombre}" actualizado.`);
     });
   }
 
@@ -131,15 +117,6 @@ export function VistaAiCenter({
         <div className="flex flex-col gap-2">
           {modelos.map((m) => (
             <FilaModelo key={m.nombre} modelo={m} disabled={pendiente} onGuardar={guardarModelo} />
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="font-display mb-3 text-[13px] font-bold uppercase text-text">Paquetes de recarga</h2>
-        <div className="flex flex-col gap-2">
-          {paquetes.map((p) => (
-            <FilaPaquete key={p.id} paquete={p} disabled={pendiente} onGuardar={guardarPaquete} />
           ))}
         </div>
       </section>
@@ -246,47 +223,6 @@ function FilaModelo({ modelo, disabled, onGuardar }: { modelo: ModeloIa; disable
           type="button"
           disabled={disabled}
           onClick={() => onGuardar(modelo, orden, activo)}
-          className="rounded-lg bg-accent px-3 py-1.5 text-[11px] font-bold uppercase text-ink disabled:opacity-50"
-        >
-          Guardar
-        </button>
-      ) : null}
-    </Card>
-  );
-}
-
-function FilaPaquete({ paquete, disabled, onGuardar }: { paquete: PaqueteIa; disabled: boolean; onGuardar: (p: PaqueteIa, precio: number | null, activo: boolean) => void }) {
-  const [precio, setPrecio] = useState(paquete.precioCop);
-  const [activo, setActivo] = useState(paquete.activo);
-  const cambio = precio !== paquete.precioCop || activo !== paquete.activo;
-  return (
-    <Card className="flex flex-wrap items-center gap-3">
-      <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] font-semibold text-text">{paquete.nombre}</p>
-        <p className="text-[10.5px] text-text-faint">{paquete.creditos ?? "A cotizar"} créditos</p>
-      </div>
-      {paquete.creditos !== null ? (
-        <>
-          <input
-            type="number"
-            min={0}
-            value={precio ?? 0}
-            onChange={(e) => setPrecio(Number(e.target.value))}
-            className="w-28 rounded-lg border border-border bg-bg px-2 py-1 text-[12px] text-text"
-          />
-          <span className="text-[10.5px] text-text-faint">COP</span>
-        </>
-      ) : (
-        <span className="text-[11px] text-text-faint">Enterprise — cotización manual, sin autoservicio</span>
-      )}
-      <button type="button" onClick={() => setActivo((v) => !v)}>
-        <Badge tone={activo ? "success" : "neutral"}>{activo ? "Activo" : "Inactivo"}</Badge>
-      </button>
-      {cambio ? (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => onGuardar(paquete, precio, activo)}
           className="rounded-lg bg-accent px-3 py-1.5 text-[11px] font-bold uppercase text-ink disabled:opacity-50"
         >
           Guardar

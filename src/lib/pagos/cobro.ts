@@ -52,6 +52,8 @@ export async function crearPreferenciaDePago(d: DatosCobro): Promise<Preferencia
   // Cobros de funciones fuera del alcance del lanzamiento (reservas por Mercado Pago, adicionales, publicidad).
   const fueraDeAlcance = funcionDeCobro(pago.tipo, pago.metadata?.concepto);
   if (fueraDeAlcance && !funcionHabilitada(fueraDeAlcance)) throw new CobroNoDisponible(MENSAJE_NO_DISPONIBLE);
+  // La venta de créditos de IA está retirada de la oferta (migración 222).
+  if (pago.tipo === "PAQUETE_CREDITOS_IA") throw new CobroNoDisponible("La compra de créditos de IA no está disponible.");
   if (pago.estado !== "PENDIENTE") throw new CobroNoDisponible("PAGO_YA_PROCESADO");
   // Antes de cobrar algo de StylerNow se pueden exigir los datos fiscales (ajuste de la consola; apagado por defecto).
   const permitido = await (admin as unknown as { rpc?: (n: string, a: object) => Promise<{ data: unknown }> }).rpc?.call(admin, "fiscal_pago_puede_cobrarse", { p_pago_id: pago.id });

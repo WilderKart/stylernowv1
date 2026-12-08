@@ -53,14 +53,6 @@ function credencialProveedor(proveedor: string): { apiKey: string; baseUrl: stri
 }
 
 /**
- * ¿Hay al menos un proveedor de IA con credencial en este entorno? Se usa para NO vender créditos de IA (ni cobrar) mientras
- * la IA no pueda responder (H-03). No consulta la red ni revela qué proveedor es.
- */
-export function iaDisponible(): boolean {
-  return ["OPENROUTER", "NEMOTRON", "GEMINI", "OLLAMA"].some((p) => credencialProveedor(p) !== null);
-}
-
-/**
  * Cost Optimizer: lee `ai_modelo_config` (orden de preferencia real,
  * editable por SuperSU) y arma la lista de proveedores REALMENTE
  * disponibles hoy (activos + con credencial presente en el entorno).

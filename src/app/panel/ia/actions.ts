@@ -1,8 +1,5 @@
 "use server";
 
-import { iaDisponible } from "@/lib/ia/ai-provider";
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
-import { sincronizarPago } from "@/lib/pagos/sincronizar";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 import { revalidatePath } from "next/cache";
@@ -15,8 +12,7 @@ const MENSAJES_ERROR: Record<string, string> = {
   NO_AUTORIZADO: "No tienes permiso sobre este negocio.",
   ACCION_IA_NO_CONFIGURADA: "Esa función de IA no está configurada.",
   FUNCION_NO_INCLUIDA_EN_PLAN: "Esa función no está incluida en tu Plan actual.",
-  CREDITOS_INSUFICIENTES: "No tienes créditos suficientes — compra un paquete de recarga.",
-  PAQUETE_NO_DISPONIBLE_AUTOSERVICIO: "Ese paquete requiere cotización manual con el equipo de StylerNow.",
+  CREDITOS_INSUFICIENTES: "No hay cupo de IA disponible para esta función.",
   TIPO_NO_PERMITIDO_DESDE_NEGOCIO: "Ese tipo de prompt no se puede crear desde aquí.",
 };
 function traducirError(mensaje: string) {
@@ -24,18 +20,8 @@ function traducirError(mensaje: string) {
   return clave ? MENSAJES_ERROR[clave] : mensaje;
 }
 
-function urlSitio() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-}
-
-// ── Créditos ────────────────────────────────────────────────────────────────
-export async function obtenerSaldoCreditosIa(negocioId: string): Promise<Resultado<number>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("saldo_creditos_ia", { p_negocio_id: negocioId });
-  if (error) return { ok: false, error: error.message };
-  return { ok: true, data: data ?? 0 };
-}
-
+// ── Uso de IA ──
+// La compra de créditos está retirada de la oferta (migración 222): aquí no hay ninguna acción que cobre.
 export interface ConsumoIa {
   id: string;
   funcion: string;
@@ -65,96 +51,6 @@ export async function listarConsumoIa(negocioId: string): Promise<Resultado<Cons
       createdAt: c.created_at,
     })),
   };
-}
-
-export interface PaqueteDisponibleIa {
-  id: string;
-  nombre: string;
-  creditos: number;
-  precioCop: number;
-}
-
-export async function listarPaquetesDisponiblesIa(): Promise<Resultado<PaqueteDisponibleIa[]>> {
-  // Sin proveedor de IA configurado no se ofrece nada para comprar (H-03).
-  if (!iaDisponible()) return { ok: true, data: [] };
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("ai_paquete_creditos")
-    .select("*")
-    .eq("activo", true)
-    .not("precio_cop", "is", null)
-    .order("creditos");
-  if (error) return { ok: false, error: error.message };
-  return {
-    ok: true,
-    data: data.map((p) => ({ id: p.id, nombre: p.nombre, creditos: p.creditos!, precioCop: Number(p.precio_cop) })),
-  };
-}
-
-export type ResultadoInicioCompra = { ok: true; url: string; pagoId: string; preferenciaId: string } | { ok: false; mensaje: string };
-
-export async function comprarPaqueteIa(negocioId: string, paqueteId: string): Promise<ResultadoInicioCompra> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, mensaje: "Inicia sesión de nuevo." };
-  // Zero Trust: aunque el botón no se muestre, el servidor se niega a cobrar créditos de una IA que hoy no puede responder.
-  if (!iaDisponible()) return { ok: false, mensaje: "La IA aún no está disponible. No se hizo ningún cobro." };
-
-  const { data: pago, error } = await supabase.rpc("comprar_paquete_creditos_ia", {
-    p_negocio_id: negocioId,
-    p_paquete_id: paqueteId,
-  });
-  if (error) return { ok: false, mensaje: traducirError(error.message) };
-  if (!pago) return { ok: false, mensaje: "No se pudo iniciar la compra." };
-
-  const { data: negocio } = await supabase.from("negocio").select("nombre").eq("id", negocioId).single();
-  const { data: paquete } = await supabase.from("ai_paquete_creditos").select("nombre").eq("id", paqueteId).single();
-
-  const sitio = urlSitio();
-
-  try {
-    // Monto, comisión y cuenta de cobro salen del `pago` en la base (lib/pagos/cobro.ts).
-    const preferencia = await crearPreferenciaDePago({
-      pagoId: pago.id,
-      titulo: `Paquete de créditos IA: ${paquete?.nombre ?? ""} · ${negocio?.nombre ?? "StylerNow"}`,
-      emailPagador: user.email,
-      urlRetorno: `${sitio}/panel/ia?desde=pago`,
-    });
-
-    return { ok: true, url: preferencia.url, pagoId: pago.id, preferenciaId: preferencia.id };
-  } catch (e) {
-    return { ok: false, mensaje: e instanceof Error ? e.message : "La pasarela no respondió. Intenta de nuevo." };
-  }
-}
-
-export type EstadoCompraIa = { pago: "PENDIENTE" | "APROBADO" | "RECHAZADO" | "SIN_PAGO" };
-
-export async function consultarEstadoCompraIa(pagoId: string): Promise<EstadoCompraIa> {
-  const supabase = await createClient();
-  const { data: pago } = await supabase.from("pago").select("estado").eq("id", pagoId).maybeSingle();
-
-  if (pago && pago.estado === "PENDIENTE") {
-    try {
-      await sincronizarPago(pagoId);
-      const { data: actualizado } = await supabase.from("pago").select("estado").eq("id", pagoId).maybeSingle();
-      return { pago: (actualizado?.estado as "APROBADO" | "RECHAZADO" | undefined) ?? "PENDIENTE" };
-    } catch (e) {
-      console.error("[panel/ia] no se pudo reconciliar el pago del paquete de créditos", e);
-    }
-  }
-
-  return { pago: pago ? (pago.estado === "APROBADO" || pago.estado === "RECHAZADO" ? pago.estado : "PENDIENTE") : "SIN_PAGO" };
-}
-
-export async function listarFuncionesHabilitadasNegocio(negocioId: string): Promise<Resultado<string[]>> {
-  const supabase = await createClient();
-  const { data: negocio, error: errNegocio } = await supabase.from("negocio").select("plan_codigo").eq("id", negocioId).single();
-  if (errNegocio) return { ok: false, error: errNegocio.message };
-  const { data, error } = await supabase.from("plan_funcion_ia").select("funcion").eq("plan_codigo", negocio.plan_codigo).eq("habilitado", true);
-  if (error) return { ok: false, error: error.message };
-  return { ok: true, data: data.map((f) => f.funcion) };
 }
 
 // ── AI Memory ────────────────────────────────────────────────────────────

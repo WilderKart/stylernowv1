@@ -43,7 +43,6 @@ export const ARGS: Record<string, (c: Ctx) => unknown[]> = {
   "app/panel/agenda/actions.ts::reasignarStaff": (c) => [c.reserva3, c.staffB, "prueba fase 1b"],
   "app/panel/agenda/actions.ts::marcarNoShow": (c) => [c.reserva1, "prueba fase 1b"],
   "app/panel/crm/actions.ts::subirFoto": (c) => [{ negocioId: c.negocio, clienteId: c.clienteB, reservaId: c.reserva2, dataUrl: PNG, consentimiento: true }],
-  "app/panel/ia/actions.ts::comprarPaqueteIa": (c) => [c.negocio, c.paquete],
   "app/panel/ia/actions.ts::guardarMemoriaIa": (c) => [c.negocio, "NEGOCIO", { nota: "prueba fase 1b" }],
   "app/panel/ia/actions.ts::restaurarVersionMemoriaIa": (c) => [c.memoriaHist ?? "11111111-1111-4111-8111-111111111111"],
   "app/panel/inventario/actions.ts::registrarMovimiento": (c) => [{ productoId: c.producto, sedeId: c.sede, tipo: "ENTRADA", cantidad: 1, motivo: "prueba fase 1b" }],

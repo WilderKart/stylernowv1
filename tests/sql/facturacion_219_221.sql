@@ -81,6 +81,8 @@ begin
 end $$;
 
 -- 12 · conceptos propios
+-- La venta de créditos de IA está retirada (222): el disparador se apaga solo en esta transacción para probar la facturación de pagos históricos de ese concepto.
+alter table public.pago disable trigger pago_sin_venta_creditos_ia;
 do $$
 declare n uuid := pg_temp.f('neg'); p uuid; c record;
 begin
