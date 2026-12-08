@@ -1,0 +1,3 @@
+-- Reversión de la 225. No deshace el relleno de monto_anticipo_base (dejarlo es inocuo: es el anticipo exigido de cada reserva).
+drop trigger if exists pago_reserva_fija_anticipo_base on public.pago_reserva;
+drop function if exists public._pago_directo_fija_anticipo_base();
