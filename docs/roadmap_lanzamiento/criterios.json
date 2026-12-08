@@ -1,0 +1,1154 @@
+{
+  "version": 1,
+  "linea_base": "auditoria_produccion_2026_12_05",
+  "criterios": [
+    {
+      "id": "CRI-001",
+      "dimension": "seguridad",
+      "area": "Seguridad",
+      "nombre": "Cabeceras y CSP",
+      "peso": 1.4286,
+      "valor": 1,
+      "evidencias": [
+        "PR-022"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-002",
+      "dimension": "seguridad",
+      "area": "Seguridad",
+      "nombre": "Secretos fuera del navegador",
+      "peso": 1.4286,
+      "valor": 1,
+      "evidencias": [
+        "PR-008"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-003",
+      "dimension": "seguridad",
+      "area": "Seguridad",
+      "nombre": "Segundo factor en administración",
+      "peso": 1.4286,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-004",
+      "dimension": "seguridad",
+      "area": "Seguridad",
+      "nombre": "Contraseñas filtradas",
+      "peso": 1.4286,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-005",
+      "dimension": "seguridad",
+      "area": "Seguridad",
+      "nombre": "Prueba de penetración",
+      "peso": 1.4286,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-006",
+      "dimension": "seguridad",
+      "area": "Seguridad",
+      "nombre": "Límite de intentos",
+      "peso": 1.4286,
+      "valor": 1,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-007",
+      "dimension": "seguridad",
+      "area": "Seguridad",
+      "nombre": "Dependencias sin avisos",
+      "peso": 1.4286,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-009"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-008",
+      "dimension": "calidad",
+      "area": "Integridad de datos",
+      "nombre": "Exclusión de solapes",
+      "peso": 1.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-012"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-009",
+      "dimension": "calidad",
+      "area": "Integridad de datos",
+      "nombre": "Claves foráneas indexadas",
+      "peso": 1.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-010",
+      "dimension": "calidad",
+      "area": "Integridad de datos",
+      "nombre": "Sin datos ficticios públicos",
+      "peso": 1.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-011",
+      "dimension": "calidad",
+      "area": "Integridad de datos",
+      "nombre": "Producción igual al repositorio",
+      "peso": 1.5,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-010"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-012",
+      "dimension": "calidad",
+      "area": "Backend",
+      "nombre": "Importes y roles en servidor",
+      "peso": 1.4,
+      "valor": 1,
+      "evidencias": [
+        "PR-013"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-013",
+      "dimension": "calidad",
+      "area": "Backend",
+      "nombre": "Compila",
+      "peso": 1.4,
+      "valor": 1,
+      "evidencias": [
+        "PR-007",
+        "PR-001"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-014",
+      "dimension": "calidad",
+      "area": "Backend",
+      "nombre": "Pruebas unitarias en verde",
+      "peso": 1.4,
+      "valor": 1,
+      "evidencias": [
+        "PR-005"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-015",
+      "dimension": "calidad",
+      "area": "Backend",
+      "nombre": "CI en verde",
+      "peso": 1.4,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-016",
+      "dimension": "calidad",
+      "area": "Backend",
+      "nombre": "Sin funciones principales rotas",
+      "peso": 1.4,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-017"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-017",
+      "dimension": "calidad",
+      "area": "Base de datos",
+      "nombre": "Se reconstruye desde cero",
+      "peso": 1.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-010"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-018",
+      "dimension": "calidad",
+      "area": "Base de datos",
+      "nombre": "Registro de migraciones al día",
+      "peso": 1.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-019",
+      "dimension": "calidad",
+      "area": "Base de datos",
+      "nombre": "Permisos reproducibles desde el repositorio",
+      "peso": 1.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-020",
+      "dimension": "calidad",
+      "area": "Base de datos",
+      "nombre": "Batería SQL en verde",
+      "peso": 1.5,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-011"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-021",
+      "dimension": "seguridad",
+      "area": "RLS y aislamiento",
+      "nombre": "RLS en todas las tablas",
+      "peso": 1.75,
+      "valor": 1,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-022",
+      "dimension": "seguridad",
+      "area": "RLS y aislamiento",
+      "nombre": "Matriz HTTP sin escrituras indebidas",
+      "peso": 1.75,
+      "valor": 1,
+      "evidencias": [
+        "PR-014"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-023",
+      "dimension": "seguridad",
+      "area": "RLS y aislamiento",
+      "nombre": "Matriz completa de Server Actions",
+      "peso": 1.75,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-016"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-024",
+      "dimension": "seguridad",
+      "area": "RLS y aislamiento",
+      "nombre": "Mínimo privilegio en permisos",
+      "peso": 1.75,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-025",
+      "dimension": "seguridad",
+      "area": "Autenticación y autorización",
+      "nombre": "Rutas protegidas",
+      "peso": 1.75,
+      "valor": 1,
+      "evidencias": [
+        "PR-003"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-026",
+      "dimension": "seguridad",
+      "area": "Autenticación y autorización",
+      "nombre": "Acciones de administración verificadas",
+      "peso": 1.75,
+      "valor": 1,
+      "evidencias": [
+        "PR-015"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-027",
+      "dimension": "seguridad",
+      "area": "Autenticación y autorización",
+      "nombre": "MFA",
+      "peso": 1.75,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-028",
+      "dimension": "seguridad",
+      "area": "Autenticación y autorización",
+      "nombre": "Configuración de Auth revisada",
+      "peso": 1.75,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-029",
+      "dimension": "financiera",
+      "area": "Pagos",
+      "nombre": "Diseño de importes y beneficiario",
+      "peso": 1.6667,
+      "valor": 1,
+      "evidencias": [
+        "PR-013"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-030",
+      "dimension": "financiera",
+      "area": "Pagos",
+      "nombre": "Entorno productivo activo y validado",
+      "peso": 1.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-031",
+      "dimension": "financiera",
+      "area": "Pagos",
+      "nombre": "Recorrido real en sandbox",
+      "peso": 1.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-032",
+      "dimension": "financiera",
+      "area": "Pagos",
+      "nombre": "Reembolso real",
+      "peso": 1.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-033",
+      "dimension": "financiera",
+      "area": "Pagos",
+      "nombre": "Conciliación frecuente",
+      "peso": 1.6667,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-034",
+      "dimension": "financiera",
+      "area": "Pagos",
+      "nombre": "Facturación de ingresos propios",
+      "peso": 1.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-035",
+      "dimension": "financiera",
+      "area": "Webhooks",
+      "nombre": "Firma e idempotencia probadas en local",
+      "peso": 1.3333,
+      "valor": 1,
+      "evidencias": [
+        "PR-013"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-036",
+      "dimension": "financiera",
+      "area": "Webhooks",
+      "nombre": "Aviso real aceptado en producción",
+      "peso": 1.3333,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-037",
+      "dimension": "financiera",
+      "area": "Webhooks",
+      "nombre": "Rechazos vigilados",
+      "peso": 1.3333,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-038",
+      "dimension": "infraestructura",
+      "area": "Infraestructura",
+      "nombre": "Despliegue, dominio y TLS",
+      "peso": 1.25,
+      "valor": 1,
+      "evidencias": [
+        "PR-022",
+        "PR-027"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-039",
+      "dimension": "infraestructura",
+      "area": "Infraestructura",
+      "nombre": "Plan apto para uso comercial confirmado",
+      "peso": 1.25,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-040",
+      "dimension": "infraestructura",
+      "area": "Infraestructura",
+      "nombre": "Entorno de pruebas en la nube",
+      "peso": 1.25,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-041",
+      "dimension": "infraestructura",
+      "area": "Infraestructura",
+      "nombre": "Variables completas",
+      "peso": 1.25,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-042",
+      "dimension": "infraestructura",
+      "area": "Rendimiento",
+      "nombre": "Tiempo de respuesta básico",
+      "peso": 1.5,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-022"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-043",
+      "dimension": "infraestructura",
+      "area": "Rendimiento",
+      "nombre": "Prueba de carga",
+      "peso": 1.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-044",
+      "dimension": "infraestructura",
+      "area": "Escalabilidad",
+      "nombre": "Arquitectura sin estado e índices",
+      "peso": 1,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-045",
+      "dimension": "infraestructura",
+      "area": "Escalabilidad",
+      "nombre": "Límites de proveedores revisados",
+      "peso": 1,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-046",
+      "dimension": "infraestructura",
+      "area": "Copias y recuperación",
+      "nombre": "Copia automática de producción",
+      "peso": 2.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-047",
+      "dimension": "infraestructura",
+      "area": "Copias y recuperación",
+      "nombre": "Restauración demostrada de producción",
+      "peso": 2.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-048",
+      "dimension": "infraestructura",
+      "area": "Copias y recuperación",
+      "nombre": "Herramientas de respaldo",
+      "peso": 2.6667,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-049",
+      "dimension": "infraestructura",
+      "area": "Monitoreo",
+      "nombre": "Disponibilidad de portada",
+      "peso": 1.3333,
+      "valor": 1,
+      "evidencias": [
+        "PR-027"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-050",
+      "dimension": "infraestructura",
+      "area": "Monitoreo",
+      "nombre": "Cron, pagos y base",
+      "peso": 1.3333,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-051",
+      "dimension": "infraestructura",
+      "area": "Monitoreo",
+      "nombre": "Canal de alertas",
+      "peso": 1.3333,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-052",
+      "dimension": "infraestructura",
+      "area": "Registros",
+      "nombre": "Errores en Sentry",
+      "peso": 0.6667,
+      "valor": 1,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-053",
+      "dimension": "infraestructura",
+      "area": "Registros",
+      "nombre": "Retención o drenaje de registros",
+      "peso": 0.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-054",
+      "dimension": "infraestructura",
+      "area": "Registros",
+      "nombre": "Auditoría de acciones en base",
+      "peso": 0.6667,
+      "valor": 1,
+      "evidencias": [
+        "PR-011"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-055",
+      "dimension": "calidad",
+      "area": "Manejo de errores",
+      "nombre": "Pantallas de error",
+      "peso": 0.6667,
+      "valor": 1,
+      "evidencias": [
+        "PR-017"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-056",
+      "dimension": "calidad",
+      "area": "Manejo de errores",
+      "nombre": "Códigos HTTP correctos",
+      "peso": 0.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-057",
+      "dimension": "calidad",
+      "area": "Manejo de errores",
+      "nombre": "Errores sin triar",
+      "peso": 0.6667,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-058",
+      "dimension": "calidad",
+      "area": "Pruebas unitarias",
+      "nombre": "En verde",
+      "peso": 1,
+      "valor": 1,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-059",
+      "dimension": "calidad",
+      "area": "Pruebas unitarias",
+      "nombre": "Umbral de cobertura cumplido",
+      "peso": 1,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-060",
+      "dimension": "calidad",
+      "area": "Pruebas unitarias",
+      "nombre": "Cobertura representativa",
+      "peso": 1,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-061",
+      "dimension": "calidad",
+      "area": "Pruebas E2E",
+      "nombre": "Suite ejecutada",
+      "peso": 1.3333,
+      "valor": 1,
+      "evidencias": [
+        "PR-017"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-062",
+      "dimension": "calidad",
+      "area": "Pruebas E2E",
+      "nombre": "Suite en verde",
+      "peso": 1.3333,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-063",
+      "dimension": "calidad",
+      "area": "Pruebas E2E",
+      "nombre": "Recorridos de reserva y pago completos",
+      "peso": 1.3333,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-064",
+      "dimension": "calidad",
+      "area": "Experiencia de usuario",
+      "nombre": "Adaptación a tres tamaños",
+      "peso": 1,
+      "valor": 1,
+      "evidencias": [
+        "PR-017"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-065",
+      "dimension": "calidad",
+      "area": "Experiencia de usuario",
+      "nombre": "Accesibilidad básica",
+      "peso": 1,
+      "valor": 1,
+      "evidencias": [
+        "PR-017"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-066",
+      "dimension": "calidad",
+      "area": "Experiencia de usuario",
+      "nombre": "Prueba con usuarios",
+      "peso": 1,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-067",
+      "dimension": "cumplimiento",
+      "area": "Documentación",
+      "nombre": "Existe",
+      "peso": 0.6667,
+      "valor": 1,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-068",
+      "dimension": "cumplimiento",
+      "area": "Documentación",
+      "nombre": "Vigente y sin contradicciones",
+      "peso": 0.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-069",
+      "dimension": "cumplimiento",
+      "area": "Documentación",
+      "nombre": "Guion de incidentes",
+      "peso": 0.6667,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-070",
+      "dimension": "cumplimiento",
+      "area": "Legal y privacidad",
+      "nombre": "Textos publicados con identificación",
+      "peso": 1,
+      "valor": 1,
+      "evidencias": [
+        "PR-029",
+        "PR-004"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-071",
+      "dimension": "cumplimiento",
+      "area": "Legal y privacidad",
+      "nombre": "Revisión de abogado",
+      "peso": 1,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-072",
+      "dimension": "cumplimiento",
+      "area": "Legal y privacidad",
+      "nombre": "Flujos de datos y eliminación",
+      "peso": 1,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-073",
+      "dimension": "cumplimiento",
+      "area": "Operación y soporte",
+      "nombre": "Canal de soporte y PQRS",
+      "peso": 1,
+      "valor": 1,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-074",
+      "dimension": "cumplimiento",
+      "area": "Operación y soporte",
+      "nombre": "Guardia, procedimientos y responsables",
+      "peso": 1,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-075",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "RLS en todas las tablas",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-076",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Aislamiento entre negocios probado",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-014"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-077",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Server Actions de administración",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-015"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-078",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Resto de Server Actions (matriz completa)",
+      "peso": 0.5,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-016"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-079",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Funciones privilegiadas con search_path",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-080",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Mínimo privilegio de ejecución y tablas",
+      "peso": 0.5,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-023"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-081",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Secretos fuera del cliente",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-008"
+      ],
+      "hallazgos": [],
+      "nota": null,
+      "duplicado_de": "CRI-002"
+    },
+    {
+      "id": "CRI-082",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Cabeceras y CSP",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-022"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-083",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Webhook firmado e idempotente",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-013",
+        "PR-028"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-084",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Importes calculados en servidor",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-013"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-085",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Límite de intentos y anti-bots",
+      "peso": 0.5,
+      "valor": 1,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-086",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Subida de archivos",
+      "peso": 0.5,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-029"
+      ],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-087",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Segundo factor para SuperAdmin",
+      "peso": 0.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-088",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Contraseñas filtradas",
+      "peso": 0.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-089",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Dependencias sin avisos",
+      "peso": 0.5,
+      "valor": 0.5,
+      "evidencias": [
+        "PR-009"
+      ],
+      "hallazgos": [],
+      "nota": null,
+      "duplicado_de": "CRI-007"
+    },
+    {
+      "id": "CRI-090",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Prueba activa de inyección, XSS y SSRF",
+      "peso": 0.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-091",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Prueba de penetración independiente",
+      "peso": 0.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-092",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Alertas de seguridad",
+      "peso": 0.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-093",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Copias recuperables",
+      "peso": 0.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    },
+    {
+      "id": "CRI-094",
+      "dimension": "seguridad",
+      "area": "Controles de seguridad",
+      "nombre": "Configuración de Auth revisada",
+      "peso": 0.5,
+      "valor": 0,
+      "evidencias": [],
+      "hallazgos": [],
+      "nota": null
+    }
+  ]
+}

@@ -1,0 +1,2955 @@
+{
+  "sincronizado": "2026-12-06T03:11:29.437Z",
+  "metodo": {
+    "version": "v1",
+    "dimensiones": [
+      {
+        "id": "validacion",
+        "nombre": "Validación funcional",
+        "peso": 20,
+        "fuente": "capacidades.json (validación de cada capacidad, ponderada por el peso del módulo)"
+      },
+      {
+        "id": "seguridad",
+        "nombre": "Seguridad",
+        "peso": 20,
+        "fuente": "criterios.json · dimensión seguridad"
+      },
+      {
+        "id": "calidad",
+        "nombre": "Calidad de software",
+        "peso": 15,
+        "fuente": "criterios.json · dimensión calidad"
+      },
+      {
+        "id": "infraestructura",
+        "nombre": "Infraestructura",
+        "peso": 15,
+        "fuente": "criterios.json · dimensión infraestructura"
+      },
+      {
+        "id": "financiera",
+        "nombre": "Operación financiera",
+        "peso": 15,
+        "fuente": "criterios.json · dimensión financiera"
+      },
+      {
+        "id": "cumplimiento",
+        "nombre": "Cumplimiento legal",
+        "peso": 10,
+        "fuente": "criterios.json · dimensión cumplimiento"
+      },
+      {
+        "id": "implementacion",
+        "nombre": "Implementación funcional",
+        "peso": 5,
+        "fuente": "capacidades.json (implementación, ponderada por módulo)"
+      }
+    ],
+    "compuertas": [
+      {
+        "severidad": "P0",
+        "maximo": 49,
+        "texto": "Con un P0 abierto la preparación no puede superar 49 %."
+      },
+      {
+        "severidad": "P1",
+        "maximo": 79,
+        "texto": "Con un P1 abierto que bloquea el lanzamiento no puede superar 79 %."
+      }
+    ],
+    "reglas": [
+      "Una capacidad o criterio solo suma por encima de 0 si cita pruebas que existen; para valer 1 necesita al menos una prueba aprobada.",
+      "Las pruebas hechas por quien implementó el cambio no cuentan hasta que otro agente las verifica (campo independiente).",
+      "Las pruebas omitidas, no ejecutadas, simuladas o de solo lectura de código nunca cuentan como aprobadas.",
+      "Una capacidad pospuesta por decisión del propietario sale del cálculo solo si cita esa decisión; sigue visible y no cuenta como completa.",
+      "Un hallazgo solo pasa a Aprobado con revisor independiente distinto del implementador y una prueba posterior.",
+      "Un problema nuevo baja el porcentaje; no hay valores manuales."
+    ]
+  },
+  "resultado": {
+    "metodo": "v1",
+    "indicadores": {
+      "preparacion_lanzamiento": 44,
+      "preparacion_sin_compuertas": 44,
+      "desarrollo_funcional": 92,
+      "validacion_funcional": 58,
+      "seguridad": 43,
+      "calidad": 42,
+      "infraestructura": 27,
+      "operacion_financiera": 27,
+      "cumplimiento_legal": 45,
+      "capacidades_validadas": 27,
+      "capacidades_total": 103,
+      "modulos_terminados": 3,
+      "modulos_total": 14,
+      "hallazgos_abiertos": {
+        "P0": 1,
+        "P1": 6,
+        "P2": 17,
+        "P3": 13,
+        "total": 37
+      }
+    },
+    "compuertas_aplicadas": [
+      {
+        "severidad": "P0",
+        "maximo": 49,
+        "texto": "Con un P0 abierto la preparación no puede superar 49 %.",
+        "hallazgos": [
+          "AUD-01"
+        ]
+      },
+      {
+        "severidad": "P1",
+        "maximo": 79,
+        "texto": "Con un P1 abierto que bloquea el lanzamiento no puede superar 79 %.",
+        "hallazgos": [
+          "AUD-02",
+          "AUD-03",
+          "AUD-05",
+          "AUD-06",
+          "AUD-07"
+        ]
+      }
+    ],
+    "dimensiones": [
+      {
+        "id": "validacion",
+        "nombre": "Validación funcional",
+        "peso": 20,
+        "valor": 58,
+        "aporta": 11.7,
+        "fuente": "capacidades.json (validación de cada capacidad, ponderada por el peso del módulo)"
+      },
+      {
+        "id": "seguridad",
+        "nombre": "Seguridad",
+        "peso": 20,
+        "valor": 43,
+        "aporta": 8.5,
+        "fuente": "criterios.json · dimensión seguridad"
+      },
+      {
+        "id": "calidad",
+        "nombre": "Calidad de software",
+        "peso": 15,
+        "valor": 42,
+        "aporta": 6.3,
+        "fuente": "criterios.json · dimensión calidad"
+      },
+      {
+        "id": "infraestructura",
+        "nombre": "Infraestructura",
+        "peso": 15,
+        "valor": 27,
+        "aporta": 4,
+        "fuente": "criterios.json · dimensión infraestructura"
+      },
+      {
+        "id": "financiera",
+        "nombre": "Operación financiera",
+        "peso": 15,
+        "valor": 27,
+        "aporta": 4.1,
+        "fuente": "criterios.json · dimensión financiera"
+      },
+      {
+        "id": "cumplimiento",
+        "nombre": "Cumplimiento legal",
+        "peso": 10,
+        "valor": 45,
+        "aporta": 4.5,
+        "fuente": "criterios.json · dimensión cumplimiento"
+      },
+      {
+        "id": "implementacion",
+        "nombre": "Implementación funcional",
+        "peso": 5,
+        "valor": 92,
+        "aporta": 4.6,
+        "fuente": "capacidades.json (implementación, ponderada por módulo)"
+      }
+    ],
+    "modulos": [
+      {
+        "id": "M01",
+        "nombre": "Autenticación y usuarios",
+        "peso": 10,
+        "implementacion": 91,
+        "validacion": 55,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-05",
+          "AUD-18"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-001",
+            "nombre": "Registro con correo",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-002",
+            "nombre": "Inicio de sesión",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-003",
+            "nombre": "Recuperación",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-004",
+            "nombre": "Verificación de correo",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-005",
+            "nombre": "Ingreso con Google",
+            "estado": "Implementada",
+            "implementacion": 1,
+            "validacion": 0,
+            "evidencias": []
+          },
+          {
+            "id": "CAP-006",
+            "nombre": "Sesiones, cierre y revocación",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-007",
+            "nombre": "Protección de rutas",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-008",
+            "nombre": "Roles",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-009",
+            "nombre": "Invitaciones",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-010",
+            "nombre": "Suspensión y eliminación de cuenta",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-011",
+            "nombre": "Segundo factor para SuperAdmin",
+            "estado": "No implementada",
+            "implementacion": 0,
+            "validacion": 0,
+            "evidencias": []
+          }
+        ]
+      },
+      {
+        "id": "M02",
+        "nombre": "Multiempresa y roles",
+        "peso": 10,
+        "implementacion": 100,
+        "validacion": 75,
+        "terminado": true,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-12"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-012",
+            "nombre": "Negocios y propietarios",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-013",
+            "nombre": "Sedes",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-014",
+            "nombre": "Administradores y guardianes",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-015",
+            "nombre": "Profesionales y personal",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-016",
+            "nombre": "SuperAdmin",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-017",
+            "nombre": "Aislamiento por RLS",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-018",
+            "nombre": "Permisos de funciones SQL",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-019",
+            "nombre": "Autorización de Server Actions (admin completa, resto sin completar)",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-014",
+              "PR-015",
+              "PR-016",
+              "PR-011"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M03",
+        "nombre": "Reservas y agenda",
+        "peso": 16,
+        "implementacion": 96,
+        "validacion": 68,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-14"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-020",
+            "nombre": "Disponibilidad",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-021",
+            "nombre": "Horarios y excepciones",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-022",
+            "nombre": "Festivos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-023",
+            "nombre": "Duración y profesional",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-024",
+            "nombre": "Reserva individual",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-025",
+            "nombre": "Reprogramación",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-026",
+            "nombre": "Cancelación y política",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-027",
+            "nombre": "Pago pendiente y expiración",
+            "estado": "Validación parcial",
+            "implementacion": 0.5,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-028",
+            "nombre": "Reserva manual",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-029",
+            "nombre": "Concurrencia y bloqueo",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-030",
+            "nombre": "Avisos de cita",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-031",
+            "nombre": "Historial",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-032",
+            "nombre": "Inasistencia y llegada",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-033",
+            "nombre": "Lista de espera",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-012",
+              "PR-011",
+              "PR-017"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M04",
+        "nombre": "Servicios y catálogo",
+        "peso": 5,
+        "implementacion": 100,
+        "validacion": 40,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [],
+        "capacidades": [
+          {
+            "id": "CAP-034",
+            "nombre": "Alta y edición",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-035",
+            "nombre": "Combos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-036",
+            "nombre": "Servicios por sede",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 0,
+            "evidencias": [
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-037",
+            "nombre": "Imágenes",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-038",
+            "nombre": "Categorías",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-017"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M05",
+        "nombre": "Planes y suscripciones",
+        "peso": 9,
+        "implementacion": 82,
+        "validacion": 55,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-12",
+          "AUD-21",
+          "AUD-30"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-039",
+            "nombre": "Planes y precios",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-040",
+            "nombre": "Signature por ventas",
+            "estado": "Validación parcial",
+            "implementacion": 0.5,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-041",
+            "nombre": "Prueba de 14 días",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-042",
+            "nombre": "Renovación con pago manual",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-043",
+            "nombre": "Cobro automático recurrente",
+            "estado": "No implementada",
+            "implementacion": 0,
+            "validacion": 0,
+            "evidencias": []
+          },
+          {
+            "id": "CAP-044",
+            "nombre": "Cambios de plan",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-045",
+            "nombre": "Restricciones validadas en backend",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-046",
+            "nombre": "Adicionales de personal y sede",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-047",
+            "nombre": "Descuento fundador",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-048",
+            "nombre": "Bloqueo por falta de pago",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-049",
+            "nombre": "Activación de funciones por plan",
+            "estado": "Validación parcial",
+            "implementacion": 0.5,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012",
+              "PR-029"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M06",
+        "nombre": "Pagos y finanzas",
+        "peso": 14,
+        "implementacion": 88,
+        "validacion": 50,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-02",
+          "AUD-03",
+          "AUD-06",
+          "AUD-16",
+          "AUD-17"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-050",
+            "nombre": "Preferencia de cobro",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-051",
+            "nombre": "Conexión de la cuenta del negocio",
+            "estado": "Implementada",
+            "implementacion": 1,
+            "validacion": 0,
+            "evidencias": []
+          },
+          {
+            "id": "CAP-052",
+            "nombre": "Webhook: firma e idempotencia",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-053",
+            "nombre": "Rechazados, pendientes, tardíos y duplicados",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-054",
+            "nombre": "Reembolsos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-055",
+            "nombre": "Contracargos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-056",
+            "nombre": "Conciliación frecuente",
+            "estado": "Validación parcial",
+            "implementacion": 0.5,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-057",
+            "nombre": "Libro y caja",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-058",
+            "nombre": "Ganancias del personal",
+            "estado": "Fallida",
+            "implementacion": 1,
+            "validacion": 0,
+            "evidencias": []
+          },
+          {
+            "id": "CAP-059",
+            "nombre": "Pago directo con comprobante",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-060",
+            "nombre": "Separación plataforma / barbería",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-013",
+              "PR-011",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-061",
+            "nombre": "Validación con Mercado Pago real",
+            "estado": "No implementada",
+            "implementacion": 0,
+            "validacion": 0,
+            "evidencias": []
+          }
+        ]
+      },
+      {
+        "id": "M07",
+        "nombre": "CRM",
+        "peso": 5,
+        "implementacion": 92,
+        "validacion": 42,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-13"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-062",
+            "nombre": "Lista y ficha",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-063",
+            "nombre": "Segmentos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-064",
+            "nombre": "Notas e historial",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-065",
+            "nombre": "Fotos de resultados",
+            "estado": "Fallida",
+            "implementacion": 0.5,
+            "validacion": 0,
+            "evidencias": []
+          },
+          {
+            "id": "CAP-066",
+            "nombre": "Exportación",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-011"
+            ]
+          },
+          {
+            "id": "CAP-067",
+            "nombre": "Privacidad y consentimientos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-011"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M08",
+        "nombre": "WhatsApp y notificaciones",
+        "peso": 6,
+        "implementacion": 100,
+        "validacion": 75,
+        "terminado": true,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-20",
+          "AUD-23"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-068",
+            "nombre": "WhatsApp manual (wa.me)",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-029",
+              "PR-018"
+            ]
+          },
+          {
+            "id": "CAP-069",
+            "nombre": "Plantillas por negocio",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-029",
+              "PR-018"
+            ]
+          },
+          {
+            "id": "CAP-070",
+            "nombre": "Correo transaccional",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-029",
+              "PR-018"
+            ]
+          },
+          {
+            "id": "CAP-071",
+            "nombre": "Push web",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-029",
+              "PR-018"
+            ]
+          },
+          {
+            "id": "CAP-072",
+            "nombre": "Bandeja y cola de avisos",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-029",
+              "PR-018"
+            ]
+          },
+          {
+            "id": "CAP-073",
+            "nombre": "Recordatorios programados",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-029",
+              "PR-018"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M09",
+        "nombre": "IA",
+        "peso": 2,
+        "implementacion": 72,
+        "validacion": 33,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-04"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-074",
+            "nombre": "Proveedor con respaldo",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-075",
+            "nombre": "Compra y medición de créditos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-076",
+            "nombre": "Funciones ofrecidas por plan (2 de 13 acciones)",
+            "estado": "Implementada",
+            "implementacion": 0.15,
+            "validacion": 0,
+            "evidencias": []
+          }
+        ]
+      },
+      {
+        "id": "M10",
+        "nombre": "Tienda e inventario",
+        "peso": 6,
+        "implementacion": 100,
+        "validacion": 50,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [],
+        "capacidades": [
+          {
+            "id": "CAP-077",
+            "nombre": "Productos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-078",
+            "nombre": "Existencias y consumo",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-079",
+            "nombre": "Venta en caja",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-017"
+            ]
+          },
+          {
+            "id": "CAP-080",
+            "nombre": "Cierre de caja",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-017"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M11",
+        "nombre": "Galerías e imágenes",
+        "peso": 4,
+        "implementacion": 100,
+        "validacion": 50,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-13"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-081",
+            "nombre": "Subida y validación",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-082",
+            "nombre": "Perfil público y portadas",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-083",
+            "nombre": "Publicación del personal con consentimiento",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-084",
+            "nombre": "Galería del cliente",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-029"
+            ]
+          },
+          {
+            "id": "CAP-085",
+            "nombre": "Borrado y permisos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-005",
+              "PR-029"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M12",
+        "nombre": "Paneles y experiencia",
+        "peso": 7,
+        "implementacion": 94,
+        "validacion": 88,
+        "terminado": true,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-23",
+          "AUD-28"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-086",
+            "nombre": "Panel del negocio",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          },
+          {
+            "id": "CAP-087",
+            "nombre": "Panel del profesional",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          },
+          {
+            "id": "CAP-088",
+            "nombre": "Vista del cliente",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          },
+          {
+            "id": "CAP-089",
+            "nombre": "SuperAdmin",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          },
+          {
+            "id": "CAP-090",
+            "nombre": "Adaptación a 390/768/1440",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          },
+          {
+            "id": "CAP-091",
+            "nombre": "Accesibilidad básica",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          },
+          {
+            "id": "CAP-092",
+            "nombre": "Estados de carga y error",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          },
+          {
+            "id": "CAP-093",
+            "nombre": "Códigos HTTP de error",
+            "estado": "Validación parcial",
+            "implementacion": 0.5,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-017",
+              "PR-007"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M13",
+        "nombre": "Fidelización y comercio",
+        "peso": 3,
+        "implementacion": 100,
+        "validacion": 50,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-15",
+          "AUD-21"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-094",
+            "nombre": "Puntos y sellos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-095",
+            "nombre": "Gift cards",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-096",
+            "nombre": "Membresías",
+            "estado": "Implementada",
+            "implementacion": 1,
+            "validacion": 0,
+            "evidencias": []
+          },
+          {
+            "id": "CAP-097",
+            "nombre": "Promociones",
+            "estado": "Validada",
+            "implementacion": 1,
+            "validacion": 1,
+            "evidencias": [
+              "PR-011",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-098",
+            "nombre": "Publicidad",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-005"
+            ]
+          },
+          {
+            "id": "CAP-099",
+            "nombre": "Referidos",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-005"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "M14",
+        "nombre": "Facturación propia",
+        "peso": 3,
+        "implementacion": 50,
+        "validacion": 25,
+        "terminado": false,
+        "pospuestas": 0,
+        "hallazgos": [
+          "AUD-06",
+          "AUD-17",
+          "AUD-25"
+        ],
+        "capacidades": [
+          {
+            "id": "CAP-100",
+            "nombre": "Adaptadores de proveedor",
+            "estado": "Validación parcial",
+            "implementacion": 0.5,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012"
+            ]
+          },
+          {
+            "id": "CAP-101",
+            "nombre": "Administración",
+            "estado": "Validación parcial",
+            "implementacion": 1,
+            "validacion": 0.5,
+            "evidencias": [
+              "PR-011",
+              "PR-012"
+            ]
+          },
+          {
+            "id": "CAP-102",
+            "nombre": "Emisión real",
+            "estado": "No implementada",
+            "implementacion": 0,
+            "validacion": 0,
+            "evidencias": []
+          },
+          {
+            "id": "CAP-103",
+            "nombre": "Entrega al cliente",
+            "estado": "Implementada",
+            "implementacion": 0.5,
+            "validacion": 0,
+            "evidencias": []
+          }
+        ]
+      }
+    ],
+    "criterios": [
+      {
+        "id": "CRI-001",
+        "dimension": "seguridad",
+        "area": "Seguridad",
+        "nombre": "Cabeceras y CSP",
+        "peso": 1.4286,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-022"
+        ]
+      },
+      {
+        "id": "CRI-002",
+        "dimension": "seguridad",
+        "area": "Seguridad",
+        "nombre": "Secretos fuera del navegador",
+        "peso": 1.4286,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-008"
+        ]
+      },
+      {
+        "id": "CRI-003",
+        "dimension": "seguridad",
+        "area": "Seguridad",
+        "nombre": "Segundo factor en administración",
+        "peso": 1.4286,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-004",
+        "dimension": "seguridad",
+        "area": "Seguridad",
+        "nombre": "Contraseñas filtradas",
+        "peso": 1.4286,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-005",
+        "dimension": "seguridad",
+        "area": "Seguridad",
+        "nombre": "Prueba de penetración",
+        "peso": 1.4286,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-006",
+        "dimension": "seguridad",
+        "area": "Seguridad",
+        "nombre": "Límite de intentos",
+        "peso": 1.4286,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-007",
+        "dimension": "seguridad",
+        "area": "Seguridad",
+        "nombre": "Dependencias sin avisos",
+        "peso": 1.4286,
+        "valor": 0,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-009"
+        ]
+      },
+      {
+        "id": "CRI-008",
+        "dimension": "calidad",
+        "area": "Integridad de datos",
+        "nombre": "Exclusión de solapes",
+        "peso": 1.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-012"
+        ]
+      },
+      {
+        "id": "CRI-009",
+        "dimension": "calidad",
+        "area": "Integridad de datos",
+        "nombre": "Claves foráneas indexadas",
+        "peso": 1.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-010",
+        "dimension": "calidad",
+        "area": "Integridad de datos",
+        "nombre": "Sin datos ficticios públicos",
+        "peso": 1.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-011",
+        "dimension": "calidad",
+        "area": "Integridad de datos",
+        "nombre": "Producción igual al repositorio",
+        "peso": 1.5,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-010"
+        ]
+      },
+      {
+        "id": "CRI-012",
+        "dimension": "calidad",
+        "area": "Backend",
+        "nombre": "Importes y roles en servidor",
+        "peso": 1.4,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-013"
+        ]
+      },
+      {
+        "id": "CRI-013",
+        "dimension": "calidad",
+        "area": "Backend",
+        "nombre": "Compila",
+        "peso": 1.4,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-007",
+          "PR-001"
+        ]
+      },
+      {
+        "id": "CRI-014",
+        "dimension": "calidad",
+        "area": "Backend",
+        "nombre": "Pruebas unitarias en verde",
+        "peso": 1.4,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-005"
+        ]
+      },
+      {
+        "id": "CRI-015",
+        "dimension": "calidad",
+        "area": "Backend",
+        "nombre": "CI en verde",
+        "peso": 1.4,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-016",
+        "dimension": "calidad",
+        "area": "Backend",
+        "nombre": "Sin funciones principales rotas",
+        "peso": 1.4,
+        "valor": 0,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-017"
+        ]
+      },
+      {
+        "id": "CRI-017",
+        "dimension": "calidad",
+        "area": "Base de datos",
+        "nombre": "Se reconstruye desde cero",
+        "peso": 1.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-010"
+        ]
+      },
+      {
+        "id": "CRI-018",
+        "dimension": "calidad",
+        "area": "Base de datos",
+        "nombre": "Registro de migraciones al día",
+        "peso": 1.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-019",
+        "dimension": "calidad",
+        "area": "Base de datos",
+        "nombre": "Permisos reproducibles desde el repositorio",
+        "peso": 1.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-020",
+        "dimension": "calidad",
+        "area": "Base de datos",
+        "nombre": "Batería SQL en verde",
+        "peso": 1.5,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-011"
+        ]
+      },
+      {
+        "id": "CRI-021",
+        "dimension": "seguridad",
+        "area": "RLS y aislamiento",
+        "nombre": "RLS en todas las tablas",
+        "peso": 1.75,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-022",
+        "dimension": "seguridad",
+        "area": "RLS y aislamiento",
+        "nombre": "Matriz HTTP sin escrituras indebidas",
+        "peso": 1.75,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-014"
+        ]
+      },
+      {
+        "id": "CRI-023",
+        "dimension": "seguridad",
+        "area": "RLS y aislamiento",
+        "nombre": "Matriz completa de Server Actions",
+        "peso": 1.75,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-016"
+        ]
+      },
+      {
+        "id": "CRI-024",
+        "dimension": "seguridad",
+        "area": "RLS y aislamiento",
+        "nombre": "Mínimo privilegio en permisos",
+        "peso": 1.75,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-025",
+        "dimension": "seguridad",
+        "area": "Autenticación y autorización",
+        "nombre": "Rutas protegidas",
+        "peso": 1.75,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-003"
+        ]
+      },
+      {
+        "id": "CRI-026",
+        "dimension": "seguridad",
+        "area": "Autenticación y autorización",
+        "nombre": "Acciones de administración verificadas",
+        "peso": 1.75,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-015"
+        ]
+      },
+      {
+        "id": "CRI-027",
+        "dimension": "seguridad",
+        "area": "Autenticación y autorización",
+        "nombre": "MFA",
+        "peso": 1.75,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-028",
+        "dimension": "seguridad",
+        "area": "Autenticación y autorización",
+        "nombre": "Configuración de Auth revisada",
+        "peso": 1.75,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-029",
+        "dimension": "financiera",
+        "area": "Pagos",
+        "nombre": "Diseño de importes y beneficiario",
+        "peso": 1.6667,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-013"
+        ]
+      },
+      {
+        "id": "CRI-030",
+        "dimension": "financiera",
+        "area": "Pagos",
+        "nombre": "Entorno productivo activo y validado",
+        "peso": 1.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-031",
+        "dimension": "financiera",
+        "area": "Pagos",
+        "nombre": "Recorrido real en sandbox",
+        "peso": 1.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-032",
+        "dimension": "financiera",
+        "area": "Pagos",
+        "nombre": "Reembolso real",
+        "peso": 1.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-033",
+        "dimension": "financiera",
+        "area": "Pagos",
+        "nombre": "Conciliación frecuente",
+        "peso": 1.6667,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-034",
+        "dimension": "financiera",
+        "area": "Pagos",
+        "nombre": "Facturación de ingresos propios",
+        "peso": 1.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-035",
+        "dimension": "financiera",
+        "area": "Webhooks",
+        "nombre": "Firma e idempotencia probadas en local",
+        "peso": 1.3333,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-013"
+        ]
+      },
+      {
+        "id": "CRI-036",
+        "dimension": "financiera",
+        "area": "Webhooks",
+        "nombre": "Aviso real aceptado en producción",
+        "peso": 1.3333,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-037",
+        "dimension": "financiera",
+        "area": "Webhooks",
+        "nombre": "Rechazos vigilados",
+        "peso": 1.3333,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-038",
+        "dimension": "infraestructura",
+        "area": "Infraestructura",
+        "nombre": "Despliegue, dominio y TLS",
+        "peso": 1.25,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-022",
+          "PR-027"
+        ]
+      },
+      {
+        "id": "CRI-039",
+        "dimension": "infraestructura",
+        "area": "Infraestructura",
+        "nombre": "Plan apto para uso comercial confirmado",
+        "peso": 1.25,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-040",
+        "dimension": "infraestructura",
+        "area": "Infraestructura",
+        "nombre": "Entorno de pruebas en la nube",
+        "peso": 1.25,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-041",
+        "dimension": "infraestructura",
+        "area": "Infraestructura",
+        "nombre": "Variables completas",
+        "peso": 1.25,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-042",
+        "dimension": "infraestructura",
+        "area": "Rendimiento",
+        "nombre": "Tiempo de respuesta básico",
+        "peso": 1.5,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-022"
+        ]
+      },
+      {
+        "id": "CRI-043",
+        "dimension": "infraestructura",
+        "area": "Rendimiento",
+        "nombre": "Prueba de carga",
+        "peso": 1.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-044",
+        "dimension": "infraestructura",
+        "area": "Escalabilidad",
+        "nombre": "Arquitectura sin estado e índices",
+        "peso": 1,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-045",
+        "dimension": "infraestructura",
+        "area": "Escalabilidad",
+        "nombre": "Límites de proveedores revisados",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-046",
+        "dimension": "infraestructura",
+        "area": "Copias y recuperación",
+        "nombre": "Copia automática de producción",
+        "peso": 2.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-047",
+        "dimension": "infraestructura",
+        "area": "Copias y recuperación",
+        "nombre": "Restauración demostrada de producción",
+        "peso": 2.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-048",
+        "dimension": "infraestructura",
+        "area": "Copias y recuperación",
+        "nombre": "Herramientas de respaldo",
+        "peso": 2.6667,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-049",
+        "dimension": "infraestructura",
+        "area": "Monitoreo",
+        "nombre": "Disponibilidad de portada",
+        "peso": 1.3333,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-027"
+        ]
+      },
+      {
+        "id": "CRI-050",
+        "dimension": "infraestructura",
+        "area": "Monitoreo",
+        "nombre": "Cron, pagos y base",
+        "peso": 1.3333,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-051",
+        "dimension": "infraestructura",
+        "area": "Monitoreo",
+        "nombre": "Canal de alertas",
+        "peso": 1.3333,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-052",
+        "dimension": "infraestructura",
+        "area": "Registros",
+        "nombre": "Errores en Sentry",
+        "peso": 0.6667,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-053",
+        "dimension": "infraestructura",
+        "area": "Registros",
+        "nombre": "Retención o drenaje de registros",
+        "peso": 0.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-054",
+        "dimension": "infraestructura",
+        "area": "Registros",
+        "nombre": "Auditoría de acciones en base",
+        "peso": 0.6667,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-011"
+        ]
+      },
+      {
+        "id": "CRI-055",
+        "dimension": "calidad",
+        "area": "Manejo de errores",
+        "nombre": "Pantallas de error",
+        "peso": 0.6667,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-017"
+        ]
+      },
+      {
+        "id": "CRI-056",
+        "dimension": "calidad",
+        "area": "Manejo de errores",
+        "nombre": "Códigos HTTP correctos",
+        "peso": 0.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-057",
+        "dimension": "calidad",
+        "area": "Manejo de errores",
+        "nombre": "Errores sin triar",
+        "peso": 0.6667,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-058",
+        "dimension": "calidad",
+        "area": "Pruebas unitarias",
+        "nombre": "En verde",
+        "peso": 1,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-059",
+        "dimension": "calidad",
+        "area": "Pruebas unitarias",
+        "nombre": "Umbral de cobertura cumplido",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-060",
+        "dimension": "calidad",
+        "area": "Pruebas unitarias",
+        "nombre": "Cobertura representativa",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-061",
+        "dimension": "calidad",
+        "area": "Pruebas E2E",
+        "nombre": "Suite ejecutada",
+        "peso": 1.3333,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-017"
+        ]
+      },
+      {
+        "id": "CRI-062",
+        "dimension": "calidad",
+        "area": "Pruebas E2E",
+        "nombre": "Suite en verde",
+        "peso": 1.3333,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-063",
+        "dimension": "calidad",
+        "area": "Pruebas E2E",
+        "nombre": "Recorridos de reserva y pago completos",
+        "peso": 1.3333,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-064",
+        "dimension": "calidad",
+        "area": "Experiencia de usuario",
+        "nombre": "Adaptación a tres tamaños",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-017"
+        ]
+      },
+      {
+        "id": "CRI-065",
+        "dimension": "calidad",
+        "area": "Experiencia de usuario",
+        "nombre": "Accesibilidad básica",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-017"
+        ]
+      },
+      {
+        "id": "CRI-066",
+        "dimension": "calidad",
+        "area": "Experiencia de usuario",
+        "nombre": "Prueba con usuarios",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-067",
+        "dimension": "cumplimiento",
+        "area": "Documentación",
+        "nombre": "Existe",
+        "peso": 0.6667,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-068",
+        "dimension": "cumplimiento",
+        "area": "Documentación",
+        "nombre": "Vigente y sin contradicciones",
+        "peso": 0.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-069",
+        "dimension": "cumplimiento",
+        "area": "Documentación",
+        "nombre": "Guion de incidentes",
+        "peso": 0.6667,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-070",
+        "dimension": "cumplimiento",
+        "area": "Legal y privacidad",
+        "nombre": "Textos publicados con identificación",
+        "peso": 1,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-029",
+          "PR-004"
+        ]
+      },
+      {
+        "id": "CRI-071",
+        "dimension": "cumplimiento",
+        "area": "Legal y privacidad",
+        "nombre": "Revisión de abogado",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-072",
+        "dimension": "cumplimiento",
+        "area": "Legal y privacidad",
+        "nombre": "Flujos de datos y eliminación",
+        "peso": 1,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-073",
+        "dimension": "cumplimiento",
+        "area": "Operación y soporte",
+        "nombre": "Canal de soporte y PQRS",
+        "peso": 1,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-074",
+        "dimension": "cumplimiento",
+        "area": "Operación y soporte",
+        "nombre": "Guardia, procedimientos y responsables",
+        "peso": 1,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-075",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "RLS en todas las tablas",
+        "peso": 0.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-076",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Aislamiento entre negocios probado",
+        "peso": 0.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-014"
+        ]
+      },
+      {
+        "id": "CRI-077",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Server Actions de administración",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 1,
+        "evidencias": [
+          "PR-015"
+        ]
+      },
+      {
+        "id": "CRI-078",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Resto de Server Actions (matriz completa)",
+        "peso": 0.5,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-016"
+        ]
+      },
+      {
+        "id": "CRI-079",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Funciones privilegiadas con search_path",
+        "peso": 0.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-080",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Mínimo privilegio de ejecución y tablas",
+        "peso": 0.5,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-023"
+        ]
+      },
+      {
+        "id": "CRI-082",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Cabeceras y CSP",
+        "peso": 0.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-022"
+        ]
+      },
+      {
+        "id": "CRI-083",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Webhook firmado e idempotente",
+        "peso": 0.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-013",
+          "PR-028"
+        ]
+      },
+      {
+        "id": "CRI-084",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Importes calculados en servidor",
+        "peso": 0.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-013"
+        ]
+      },
+      {
+        "id": "CRI-085",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Límite de intentos y anti-bots",
+        "peso": 0.5,
+        "valor": 1,
+        "declarado": 1,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-086",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Subida de archivos",
+        "peso": 0.5,
+        "valor": 0.5,
+        "declarado": 0.5,
+        "evidencias": [
+          "PR-029"
+        ]
+      },
+      {
+        "id": "CRI-087",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Segundo factor para SuperAdmin",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-088",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Contraseñas filtradas",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-090",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Prueba activa de inyección, XSS y SSRF",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-091",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Prueba de penetración independiente",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-092",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Alertas de seguridad",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-093",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Copias recuperables",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      },
+      {
+        "id": "CRI-094",
+        "dimension": "seguridad",
+        "area": "Controles de seguridad",
+        "nombre": "Configuración de Auth revisada",
+        "peso": 0.5,
+        "valor": 0,
+        "declarado": 0,
+        "evidencias": []
+      }
+    ],
+    "fases": [
+      {
+        "id": 0,
+        "nombre": "Contención y diagnóstico",
+        "total": 14,
+        "aprobadas": 0,
+        "en_curso": 9,
+        "bloqueadas": 5,
+        "pospuestas": 0,
+        "pendientes": 0,
+        "avance": 0,
+        "dependencias": [
+          "D-05",
+          "D-11",
+          "D-07",
+          "D-06",
+          "D-14"
+        ],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "coordinador-remediacion",
+          "Dueño"
+        ]
+      },
+      {
+        "id": 1,
+        "nombre": "Estabilidad del núcleo",
+        "total": 10,
+        "aprobadas": 0,
+        "en_curso": 0,
+        "bloqueadas": 0,
+        "pospuestas": 0,
+        "pendientes": 10,
+        "avance": 0,
+        "dependencias": [],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "Dev",
+          "Dev + QA"
+        ]
+      },
+      {
+        "id": 2,
+        "nombre": "Integridad financiera",
+        "total": 10,
+        "aprobadas": 0,
+        "en_curso": 0,
+        "bloqueadas": 2,
+        "pospuestas": 0,
+        "pendientes": 8,
+        "avance": 0,
+        "dependencias": [
+          "AUD-03",
+          "Cuentas de prueba de Mercado Pago",
+          "Contador",
+          "Proveedor o emisión manual",
+          "AUD-08",
+          "D-09",
+          "D-08"
+        ],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "Dueño + Dev",
+          "Dev + QA",
+          "Contador + Dueño + Dev",
+          "Dev",
+          "Dev + revisor",
+          "coordinador-remediacion",
+          "Contador + Dueño"
+        ]
+      },
+      {
+        "id": 3,
+        "nombre": "Seguridad y cumplimiento",
+        "total": 8,
+        "aprobadas": 0,
+        "en_curso": 0,
+        "bloqueadas": 2,
+        "pospuestas": 2,
+        "pendientes": 4,
+        "avance": 0,
+        "dependencias": [
+          "Supabase Pro (D-01)",
+          "Abogado",
+          "D-03"
+        ],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "Dev + Dueño",
+          "Dueño",
+          "Abogado + Dueño",
+          "Dev",
+          "coordinador-remediacion"
+        ]
+      },
+      {
+        "id": 4,
+        "nombre": "Funcionalidades comerciales",
+        "total": 3,
+        "aprobadas": 0,
+        "en_curso": 0,
+        "bloqueadas": 0,
+        "pospuestas": 0,
+        "pendientes": 3,
+        "avance": 0,
+        "dependencias": [
+          "T-F0-12"
+        ],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "Dueño",
+          "Dev",
+          "coordinador-remediacion"
+        ]
+      },
+      {
+        "id": 5,
+        "nombre": "Infraestructura",
+        "total": 7,
+        "aprobadas": 0,
+        "en_curso": 0,
+        "bloqueadas": 1,
+        "pospuestas": 1,
+        "pendientes": 5,
+        "avance": 0,
+        "dependencias": [
+          "Confirmar el plan en el panel de Vercel",
+          "D-02",
+          "D-01"
+        ],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "Dueño",
+          "Dev + Dueño",
+          "Dueño + Dev",
+          "Dev"
+        ]
+      },
+      {
+        "id": 6,
+        "nombre": "Validación integral",
+        "total": 2,
+        "aprobadas": 0,
+        "en_curso": 0,
+        "bloqueadas": 0,
+        "pospuestas": 0,
+        "pendientes": 2,
+        "avance": 0,
+        "dependencias": [],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "coordinador-remediacion"
+        ]
+      },
+      {
+        "id": 7,
+        "nombre": "Lanzamiento controlado",
+        "total": 2,
+        "aprobadas": 0,
+        "en_curso": 0,
+        "bloqueadas": 0,
+        "pospuestas": 0,
+        "pendientes": 2,
+        "avance": 0,
+        "dependencias": [],
+        "actualizado": "2026-12-05",
+        "responsables": [
+          "coordinador-remediacion"
+        ]
+      }
+    ],
+    "categorias_pruebas": [
+      {
+        "id": "unitaria",
+        "nombre": "Unitarias",
+        "estado": "aprobada",
+        "pruebas": [
+          "PR-005",
+          "PR-103"
+        ],
+        "aprobadas": 2,
+        "fallidas": 0,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 0,
+        "omitidas": 0,
+        "sin_verificar": 1
+      },
+      {
+        "id": "integracion",
+        "nombre": "Integración",
+        "estado": "parcial",
+        "pruebas": [
+          "PR-013",
+          "PR-024",
+          "PR-026"
+        ],
+        "aprobadas": 1,
+        "fallidas": 0,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 2,
+        "omitidas": 0,
+        "sin_verificar": 0
+      },
+      {
+        "id": "sql",
+        "nombre": "SQL",
+        "estado": "parcial",
+        "pruebas": [
+          "PR-010",
+          "PR-011",
+          "PR-012",
+          "PR-102",
+          "PR-104"
+        ],
+        "aprobadas": 3,
+        "fallidas": 1,
+        "inestables": 0,
+        "parciales": 1,
+        "no_ejecutadas": 0,
+        "omitidas": 0,
+        "sin_verificar": 2
+      },
+      {
+        "id": "e2e",
+        "nombre": "E2E",
+        "estado": "fallida",
+        "pruebas": [
+          "PR-017",
+          "PR-018",
+          "PR-030"
+        ],
+        "aprobadas": 0,
+        "fallidas": 1,
+        "inestables": 1,
+        "parciales": 0,
+        "no_ejecutadas": 1,
+        "omitidas": 0,
+        "sin_verificar": 0
+      },
+      {
+        "id": "autorizacion",
+        "nombre": "Autorización",
+        "estado": "inestable",
+        "pruebas": [
+          "PR-003",
+          "PR-015",
+          "PR-016"
+        ],
+        "aprobadas": 1,
+        "fallidas": 0,
+        "inestables": 1,
+        "parciales": 1,
+        "no_ejecutadas": 0,
+        "omitidas": 0,
+        "sin_verificar": 0
+      },
+      {
+        "id": "aislamiento",
+        "nombre": "Aislamiento multiempresa",
+        "estado": "aprobada",
+        "pruebas": [
+          "PR-014"
+        ],
+        "aprobadas": 1,
+        "fallidas": 0,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 0,
+        "omitidas": 0,
+        "sin_verificar": 0
+      },
+      {
+        "id": "seguridad",
+        "nombre": "Seguridad",
+        "estado": "parcial",
+        "pruebas": [
+          "PR-008",
+          "PR-009",
+          "PR-022",
+          "PR-023",
+          "PR-025",
+          "PR-027",
+          "PR-028",
+          "PR-029"
+        ],
+        "aprobadas": 5,
+        "fallidas": 2,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 1,
+        "omitidas": 0,
+        "sin_verificar": 0
+      },
+      {
+        "id": "build",
+        "nombre": "Build",
+        "estado": "aprobada",
+        "pruebas": [
+          "PR-001",
+          "PR-002",
+          "PR-004",
+          "PR-007",
+          "PR-106"
+        ],
+        "aprobadas": 5,
+        "fallidas": 0,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 0,
+        "omitidas": 0,
+        "sin_verificar": 1
+      },
+      {
+        "id": "ci",
+        "nombre": "CI",
+        "estado": "fallida",
+        "pruebas": [
+          "PR-006",
+          "PR-019",
+          "PR-105"
+        ],
+        "aprobadas": 0,
+        "fallidas": 2,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 1,
+        "omitidas": 0,
+        "sin_verificar": 1
+      },
+      {
+        "id": "carga",
+        "nombre": "Carga",
+        "estado": "no_ejecutada",
+        "pruebas": [
+          "PR-020"
+        ],
+        "aprobadas": 0,
+        "fallidas": 0,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 1,
+        "omitidas": 0,
+        "sin_verificar": 0
+      },
+      {
+        "id": "recuperacion",
+        "nombre": "Recuperación",
+        "estado": "aprobada",
+        "pruebas": [
+          "PR-101"
+        ],
+        "aprobadas": 1,
+        "fallidas": 0,
+        "inestables": 0,
+        "parciales": 0,
+        "no_ejecutadas": 0,
+        "omitidas": 0,
+        "sin_verificar": 1
+      }
+    ],
+    "advertencias": [
+      "CAP-036 «Servicios por sede»: validación 1 sin prueba independiente suficiente; cuenta 0",
+      "PR-019: marcada independiente sin verificador distinto del ejecutor; no cuenta",
+      "PR-020: marcada independiente sin verificador distinto del ejecutor; no cuenta",
+      "PR-024: marcada independiente sin verificador distinto del ejecutor; no cuenta",
+      "PR-025: marcada independiente sin verificador distinto del ejecutor; no cuenta",
+      "PR-026: marcada independiente sin verificador distinto del ejecutor; no cuenta",
+      "PR-030: marcada independiente sin verificador distinto del ejecutor; no cuenta",
+      "CRI-002 «Secretos fuera del navegador»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "CRI-007 «Dependencias sin avisos»: valor 0.5 sin prueba independiente suficiente; cuenta 0",
+      "CRI-016 «Sin funciones principales rotas»: valor 0.5 sin prueba independiente suficiente; cuenta 0",
+      "CRI-026 «Acciones de administración verificadas»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "CRI-054 «Auditoría de acciones en base»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "CRI-055 «Pantallas de error»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "CRI-061 «Suite ejecutada»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "CRI-064 «Adaptación a tres tamaños»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "CRI-065 «Accesibilidad básica»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "CRI-077 «Server Actions de administración»: valor 1 sin prueba independiente suficiente; cuenta 0",
+      "AUD-04 (P1) exento de la compuerta por la decisión D-04 del propietario"
+    ]
+  },
+  "resumen": {
+    "tareas": 56,
+    "hallazgos": 37,
+    "pruebas": 35,
+    "decisiones_abiertas": 14
+  },
+  "aviso": "Archivo generado por herramientas/sincronizar.mjs. No editar a mano: cambia los JSON fuente y vuelve a sincronizar."
+}

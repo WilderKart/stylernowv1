@@ -1,0 +1,77 @@
+{
+  "fecha": "2026-12-06T02:49:51.982Z",
+  "archivo": "backup-2026-12-05T23-41-24-240Z.sql.enc",
+  "imagen": "public.ecr.aws/supabase/postgres:17.6.1.134",
+  "red": "none",
+  "integridad": {
+    "sha256": "7cabbee6deae98b8782c0cbff1b250264379b5a917aff415df14362c2a9b0c60",
+    "bytes": 896419,
+    "coincide": true,
+    "creado_en": "2026-12-05T23:41:24.242Z"
+  },
+  "descifrado": {
+    "cifrado": "AES-256-GCM con gzip",
+    "bytes_texto_plano": 4939817
+  },
+  "tiempos_segundos": {
+    "descifrado_y_arranque": 11.7,
+    "carga": 8.1,
+    "total": 19.8
+  },
+  "errores_de_carga": [],
+  "datos": {
+    "tablas_con_bloque_copy": 227,
+    "filas_en_volcado": 5530,
+    "tablas_con_diferencias": []
+  },
+  "huella_restaurada": {
+    "filas_auth_identities": "23",
+    "filas_auth_users": "22",
+    "filas_public_total": "5014",
+    "filas_storage_objects": "11",
+    "funciones_public": "956",
+    "hash_columnas": "5f28dee1d1da1aed73e1aa09d04e0a5c",
+    "hash_funciones": "bc60e8eb6da79f2b61fd669f8a7c62b0",
+    "hash_politicas": "db5db353f179f0dbbd41586df47b48b5",
+    "hash_privilegios_tabla": "101055591b96ef615fb0a937a3343293",
+    "politicas_public": "277",
+    "politicas_storage": "18",
+    "tablas_public": "191",
+    "triggers_public": "225"
+  },
+  "sustituto_pg_cron": true,
+  "migraciones_reaplicadas": [
+    {
+      "archivo": "218_aviso_push_chat_de_la_cita.sql",
+      "errores": []
+    },
+    {
+      "archivo": "219_pagos_plataforma_intentos_y_revision.sql",
+      "errores": []
+    },
+    {
+      "archivo": "220_facturacion_electronica_esquema.sql",
+      "errores": []
+    },
+    {
+      "archivo": "221_facturacion_electronica_funciones.sql",
+      "errores": []
+    }
+  ],
+  "huella_tras_migraciones": {
+    "filas_auth_identities": "23",
+    "filas_auth_users": "22",
+    "filas_public_total": "5036",
+    "filas_storage_objects": "11",
+    "funciones_public": "1009",
+    "hash_columnas": "bee4c5b0cd9283c6749cd627fc26981b",
+    "hash_funciones": "d331c188b481ce33d06d02ae20343eef",
+    "hash_politicas": "d2ecaa927e27717b7062ee158a5c0fb6",
+    "hash_privilegios_tabla": "8417837ae443a17ed5f9b372a091a7bb",
+    "politicas_public": "293",
+    "politicas_storage": "18",
+    "tablas_public": "205",
+    "triggers_public": "234"
+  },
+  "contenedor_eliminado": true
+}

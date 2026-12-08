@@ -1,0 +1,979 @@
+{
+  "version": 1,
+  "fases": [
+    {
+      "id": 0,
+      "nombre": "Contención y diagnóstico"
+    },
+    {
+      "id": 1,
+      "nombre": "Estabilidad del núcleo"
+    },
+    {
+      "id": 2,
+      "nombre": "Integridad financiera"
+    },
+    {
+      "id": 3,
+      "nombre": "Seguridad y cumplimiento"
+    },
+    {
+      "id": 4,
+      "nombre": "Funcionalidades comerciales"
+    },
+    {
+      "id": 5,
+      "nombre": "Infraestructura"
+    },
+    {
+      "id": 6,
+      "nombre": "Validación integral"
+    },
+    {
+      "id": 7,
+      "nombre": "Lanzamiento controlado"
+    }
+  ],
+  "tareas": [
+    {
+      "id": "T-F0-01",
+      "fase": 0,
+      "titulo": "Verificar el estado real del respaldo y las opciones del plan Free de Supabase",
+      "estado": "En auditoría",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-01"
+      ],
+      "dependencias": [],
+      "evidencia": [
+        "PR-101"
+      ],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "Free no incluye copias de Supabase; el respaldo externo con la CLI funciona."
+    },
+    {
+      "id": "T-F0-02",
+      "fase": 0,
+      "titulo": "Preparar y validar respaldo cifrado y restauración",
+      "estado": "En auditoría",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-01",
+        "AUD-37"
+      ],
+      "dependencias": [],
+      "evidencia": [
+        "PR-101"
+      ],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "Restauración demostrada con el respaldo existente; falta uno fresco (T-F0-13)."
+    },
+    {
+      "id": "T-F0-03",
+      "fase": 0,
+      "titulo": "Demostrar si se puede proteger los datos sin contratar Pro, con costos",
+      "estado": "En auditoría",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-01"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "docs/roadmap_lanzamiento/procedimientos/respaldo_y_recuperacion.md"
+    },
+    {
+      "id": "T-F0-04",
+      "fase": 0,
+      "titulo": "Retirar la venta de créditos de IA (servidor, base y pantallas)",
+      "estado": "En auditoría",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-04"
+      ],
+      "dependencias": [],
+      "evidencia": [
+        "PR-102",
+        "PR-103"
+      ],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "Rama fase0/retiro-creditos-ia, sin commit ni despliegue."
+    },
+    {
+      "id": "T-F0-05",
+      "fase": 0,
+      "titulo": "Revisar documentos legales y comerciales para retirar la oferta de créditos IA",
+      "estado": "En auditoría",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-04",
+        "AUD-20"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "docs/roadmap_lanzamiento/borradores/retiro_creditos_ia_textos.md; nada publicado."
+    },
+    {
+      "id": "T-F0-06",
+      "fase": 0,
+      "titulo": "Identificar los negocios demo y su impacto",
+      "estado": "En auditoría",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-19"
+      ],
+      "dependencias": [],
+      "evidencia": [
+        "PR-029"
+      ],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F0-07",
+      "fase": 0,
+      "titulo": "Ocultar los negocios demo en producción",
+      "estado": "Bloqueado",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-19"
+      ],
+      "dependencias": [
+        "D-05"
+      ],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "Procedimiento listo; requiere autorización de escritura en producción."
+    },
+    {
+      "id": "T-F0-08",
+      "fase": 0,
+      "titulo": "Mecanismo reproducible para crear negocios de prueba",
+      "estado": "En análisis",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-19",
+        "AUD-09"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "Existe `npm run e2e:preparar` y scripts/entorno-local para la base local; no hay entorno de pruebas en la nube (AUD-09)."
+    },
+    {
+      "id": "T-F0-09",
+      "fase": 0,
+      "titulo": "Identificar riesgos de infraestructura y servicios externos",
+      "estado": "En auditoría",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-07",
+        "AUD-08",
+        "AUD-09"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "docs/roadmap_lanzamiento/procedimientos/infraestructura_y_planes.md"
+    },
+    {
+      "id": "T-F0-10",
+      "fase": 0,
+      "titulo": "Crear el artefacto de seguimiento y su fuente de datos",
+      "estado": "En validación",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "dashboard.html, sincronizar.mjs y los JSON de esta carpeta."
+    },
+    {
+      "id": "T-F0-11",
+      "fase": 0,
+      "titulo": "Confirmar el plan de Vercel contratado (lo hace el propietario en el panel)",
+      "estado": "Bloqueado",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-07"
+      ],
+      "dependencias": [
+        "D-11"
+      ],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F0-12",
+      "fase": 0,
+      "titulo": "Aplicar la migración 222 a producción y desplegar el retiro de créditos IA",
+      "estado": "Bloqueado",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-04"
+      ],
+      "dependencias": [
+        "D-07"
+      ],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "Base primero, código después; ensayo de reversión incluido."
+    },
+    {
+      "id": "T-F0-13",
+      "fase": 0,
+      "titulo": "Respaldo cifrado fresco de producción, copia fuera de este equipo y clave separada",
+      "estado": "Bloqueado",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-01",
+        "AUD-37"
+      ],
+      "dependencias": [
+        "D-06"
+      ],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F0-14",
+      "fase": 0,
+      "titulo": "Apartar archivos basura y el script destructivo del árbol de trabajo",
+      "estado": "Bloqueado",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-22"
+      ],
+      "dependencias": [
+        "D-14"
+      ],
+      "evidencia": [],
+      "ejecutor": "coordinador-remediacion",
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-02",
+      "fase": 2,
+      "titulo": "Resolver AUD-02: Pagos en modo de prueba (MERCADOPAGO_ENTORNO sin definir)",
+      "estado": "Pendiente",
+      "responsable": "Dueño + Dev",
+      "hallazgos": [
+        "AUD-02"
+      ],
+      "dependencias": [
+        "AUD-03"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-03",
+      "fase": 2,
+      "titulo": "Resolver AUD-03: Cobro nunca validado de punta a punta con Mercado Pago",
+      "estado": "Pendiente",
+      "responsable": "Dev + QA",
+      "hallazgos": [
+        "AUD-03"
+      ],
+      "dependencias": [
+        "Cuentas de prueba de Mercado Pago"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-AUD-05",
+      "fase": 3,
+      "titulo": "Resolver AUD-05: SuperAdmin sin segundo factor",
+      "estado": "Pospuesto",
+      "responsable": "Dev + Dueño",
+      "hallazgos": [
+        "AUD-05"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-06",
+      "fase": 2,
+      "titulo": "Resolver AUD-06: Ingresos propios sin facturación electrónica operativa",
+      "estado": "Bloqueado",
+      "responsable": "Contador + Dueño + Dev",
+      "hallazgos": [
+        "AUD-06"
+      ],
+      "dependencias": [
+        "Contador",
+        "Proveedor o emisión manual"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F5-AUD-07",
+      "fase": 5,
+      "titulo": "Resolver AUD-07: Plan de alojamiento (Vercel) por confirmar para uso comercial",
+      "estado": "Bloqueado",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-07"
+      ],
+      "dependencias": [
+        "Confirmar el plan en el panel de Vercel"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F5-AUD-08",
+      "fase": 5,
+      "titulo": "Resolver AUD-08: Observabilidad insuficiente (sin alertas de cron, pagos ni base)",
+      "estado": "Pendiente",
+      "responsable": "Dev + Dueño",
+      "hallazgos": [
+        "AUD-08"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F5-AUD-09",
+      "fase": 5,
+      "titulo": "Resolver AUD-09: No existe entorno de pruebas en la nube",
+      "estado": "Pendiente",
+      "responsable": "Dueño + Dev",
+      "hallazgos": [
+        "AUD-09"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-10",
+      "fase": 1,
+      "titulo": "Resolver AUD-10: CI en rojo y cobertura no representativa",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-10"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-11",
+      "fase": 1,
+      "titulo": "Resolver AUD-11: La batería SQL no sirve como control de entrega (12 suites nunca pasaron)",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-11"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-12",
+      "fase": 1,
+      "titulo": "Resolver AUD-12: crear_grupo_familiar de producción no coincide con el repositorio",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-12"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-13",
+      "fase": 1,
+      "titulo": "Resolver AUD-13: Las fotos de resultados del CRM no se muestran",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-13"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-14",
+      "fase": 1,
+      "titulo": "Resolver AUD-14: Una reserva sin pagar puede retener el horario más de 10 minutos",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-14"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-15",
+      "fase": 2,
+      "titulo": "Resolver AUD-15: Gift cards corporativas activas sin pago y con PIN débil",
+      "estado": "Pendiente",
+      "responsable": "Dueño + Dev",
+      "hallazgos": [
+        "AUD-15"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-16",
+      "fase": 2,
+      "titulo": "Resolver AUD-16: Procesos de dinero una sola vez al día",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-16"
+      ],
+      "dependencias": [
+        "AUD-08"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-17",
+      "fase": 2,
+      "titulo": "Resolver AUD-17: Correcciones de dinero desplegadas sin revisión posterior al rechazo",
+      "estado": "Pendiente",
+      "responsable": "Dev + revisor",
+      "hallazgos": [
+        "AUD-17"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-AUD-18",
+      "fase": 3,
+      "titulo": "Resolver AUD-18: Protección contra contraseñas filtradas desactivada",
+      "estado": "Bloqueado",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-18"
+      ],
+      "dependencias": [
+        "Supabase Pro (D-01)"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-AUD-20",
+      "fase": 3,
+      "titulo": "Resolver AUD-20: Privacidad y revisión jurídica pendientes",
+      "estado": "Bloqueado",
+      "responsable": "Abogado + Dueño",
+      "hallazgos": [
+        "AUD-20"
+      ],
+      "dependencias": [
+        "Abogado"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F4-AUD-21",
+      "fase": 4,
+      "titulo": "Resolver AUD-21: La oferta de planes promete más de lo demostrado",
+      "estado": "Pendiente",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-21"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-23",
+      "fase": 1,
+      "titulo": "Resolver AUD-23: WhatsApp: Escape no cierra el diálogo y pruebas inestables",
+      "estado": "Pendiente",
+      "responsable": "Dev + QA",
+      "hallazgos": [
+        "AUD-23"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-24",
+      "fase": 2,
+      "titulo": "Resolver AUD-24: Error de consulta ignorado en el repaso de rechazados",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-24"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-AUD-25",
+      "fase": 2,
+      "titulo": "Resolver AUD-25: Posible correo fiscal duplicado",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-25"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-AUD-26",
+      "fase": 3,
+      "titulo": "Resolver AUD-26: Dependencias con avisos (npm audit)",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-26"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F5-AUD-27",
+      "fase": 5,
+      "titulo": "Resolver AUD-27: DMARC con p=none",
+      "estado": "Pendiente",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-27"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-28",
+      "fase": 1,
+      "titulo": "Resolver AUD-28: 404 y 403 respondidos con HTTP 200",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-28"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-AUD-29",
+      "fase": 3,
+      "titulo": "Resolver AUD-29: Permisos amplios en la base (defensa en profundidad)",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-29"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F4-AUD-30",
+      "fase": 4,
+      "titulo": "Resolver AUD-30: Banderas de plan activas para funciones inexistentes",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-30"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F5-AUD-31",
+      "fase": 5,
+      "titulo": "Resolver AUD-31: Errores sin triar en Sentry",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-31"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-AUD-32",
+      "fase": 3,
+      "titulo": "Resolver AUD-32: El control de secretos del bundle no distingue claves",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-32"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-AUD-33",
+      "fase": 3,
+      "titulo": "Resolver AUD-33: Límites con valores permisivos",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-33"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-34",
+      "fase": 1,
+      "titulo": "Resolver AUD-34: Documentación contradictoria",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-34"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-35",
+      "fase": 1,
+      "titulo": "Resolver AUD-35: Dos migraciones con la versión 210: la CLI de Supabase no reconstruye la base desde cero",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-35"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F1-AUD-36",
+      "fase": 1,
+      "titulo": "Resolver AUD-36: .env.example está ignorado por git y una prueba lo exige: falla en clones limpios y en CI",
+      "estado": "Pendiente",
+      "responsable": "Dev",
+      "hallazgos": [
+        "AUD-36"
+      ],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F3-MFA",
+      "fase": 3,
+      "titulo": "Implementar TOTP y exigir aal2 en servidor y base para el SuperAdmin, con recuperación probada",
+      "estado": "Pospuesto",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-05"
+      ],
+      "dependencias": [
+        "D-03"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": "No se toca la cuenta SuperAdmin hasta la fase previa al lanzamiento."
+    },
+    {
+      "id": "T-F5-VERCEL",
+      "fase": 5,
+      "titulo": "Pasar a un plan de Vercel que permita uso comercial y comprobar variables, dominios, cron y despliegues",
+      "estado": "Pospuesto",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-07"
+      ],
+      "dependencias": [
+        "D-02"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F5-SUPA",
+      "fase": 5,
+      "titulo": "Decidir con evidencia si hace falta Supabase Pro (respaldos diarios de plataforma, PITR, contraseñas filtradas)",
+      "estado": "Pendiente",
+      "responsable": "Dueño",
+      "hallazgos": [
+        "AUD-01",
+        "AUD-18"
+      ],
+      "dependencias": [
+        "D-01"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-MP",
+      "fase": 2,
+      "titulo": "Ejecutar el guion de Mercado Pago sandbox real (conectar negocio, cobrar, devolver, contracargo, conciliación)",
+      "estado": "Pendiente",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-03"
+      ],
+      "dependencias": [
+        "D-09"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F2-FACT",
+      "fase": 2,
+      "titulo": "Definir con el contador la facturación de los ingresos de TAWILSTACK (emisión manual inicial si es viable)",
+      "estado": "Bloqueado",
+      "responsable": "Contador + Dueño",
+      "hallazgos": [
+        "AUD-06"
+      ],
+      "dependencias": [
+        "D-08"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F6-REC",
+      "fase": 6,
+      "titulo": "Recorridos reales por perfil (visitante, cliente, propietario, administrador, profesional, SuperAdmin)",
+      "estado": "Pendiente",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F6-CARGA",
+      "fase": 6,
+      "titulo": "Pruebas de carga, recuperación, accesibilidad, PWA, correo, push y webhooks",
+      "estado": "Pendiente",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F7-PILOTO",
+      "fase": 7,
+      "titulo": "Piloto con 3 a 5 barberías, dos semanas, revisión diaria del libro y plan de reversión ensayado",
+      "estado": "Pendiente",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F7-AUD",
+      "fase": 7,
+      "titulo": "Nueva auditoría independiente con dictamen favorable",
+      "estado": "Pendiente",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [],
+      "dependencias": [],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    },
+    {
+      "id": "T-F4-IAOFERTA",
+      "fase": 4,
+      "titulo": "Confirmar que ningún plan, página, panel ni documento ofrece créditos de IA tras desplegar la 222",
+      "estado": "Pendiente",
+      "responsable": "coordinador-remediacion",
+      "hallazgos": [
+        "AUD-04",
+        "AUD-21"
+      ],
+      "dependencias": [
+        "T-F0-12"
+      ],
+      "evidencia": [],
+      "ejecutor": null,
+      "verificador": null,
+      "actualizado": "2026-12-05",
+      "nota": ""
+    }
+  ]
+}

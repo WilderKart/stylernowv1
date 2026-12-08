@@ -1,0 +1,1592 @@
+{
+  "version": 1,
+  "linea_base": "auditoria_produccion_2026_12_05",
+  "modulos": [
+    {
+      "id": "M01",
+      "nombre": "Autenticación y usuarios",
+      "peso": 10,
+      "hallazgos": [
+        "AUD-05",
+        "AUD-18"
+      ]
+    },
+    {
+      "id": "M02",
+      "nombre": "Multiempresa y roles",
+      "peso": 10,
+      "hallazgos": [
+        "AUD-12"
+      ]
+    },
+    {
+      "id": "M03",
+      "nombre": "Reservas y agenda",
+      "peso": 16,
+      "hallazgos": [
+        "AUD-14"
+      ]
+    },
+    {
+      "id": "M04",
+      "nombre": "Servicios y catálogo",
+      "peso": 5,
+      "hallazgos": []
+    },
+    {
+      "id": "M05",
+      "nombre": "Planes y suscripciones",
+      "peso": 9,
+      "hallazgos": [
+        "AUD-12",
+        "AUD-21",
+        "AUD-30"
+      ]
+    },
+    {
+      "id": "M06",
+      "nombre": "Pagos y finanzas",
+      "peso": 14,
+      "hallazgos": [
+        "AUD-02",
+        "AUD-03",
+        "AUD-06",
+        "AUD-16",
+        "AUD-17"
+      ]
+    },
+    {
+      "id": "M07",
+      "nombre": "CRM",
+      "peso": 5,
+      "hallazgos": [
+        "AUD-13"
+      ]
+    },
+    {
+      "id": "M08",
+      "nombre": "WhatsApp y notificaciones",
+      "peso": 6,
+      "hallazgos": [
+        "AUD-20",
+        "AUD-23"
+      ]
+    },
+    {
+      "id": "M09",
+      "nombre": "IA",
+      "peso": 2,
+      "hallazgos": [
+        "AUD-04"
+      ]
+    },
+    {
+      "id": "M10",
+      "nombre": "Tienda e inventario",
+      "peso": 6,
+      "hallazgos": []
+    },
+    {
+      "id": "M11",
+      "nombre": "Galerías e imágenes",
+      "peso": 4,
+      "hallazgos": [
+        "AUD-13"
+      ]
+    },
+    {
+      "id": "M12",
+      "nombre": "Paneles y experiencia",
+      "peso": 7,
+      "hallazgos": [
+        "AUD-23",
+        "AUD-28"
+      ]
+    },
+    {
+      "id": "M13",
+      "nombre": "Fidelización y comercio",
+      "peso": 3,
+      "hallazgos": [
+        "AUD-15",
+        "AUD-21"
+      ]
+    },
+    {
+      "id": "M14",
+      "nombre": "Facturación propia",
+      "peso": 3,
+      "hallazgos": [
+        "AUD-06",
+        "AUD-17",
+        "AUD-25"
+      ]
+    }
+  ],
+  "capacidades": [
+    {
+      "id": "CAP-001",
+      "modulo": "M01",
+      "nombre": "Registro con correo",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-002",
+      "modulo": "M01",
+      "nombre": "Inicio de sesión",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-003",
+      "modulo": "M01",
+      "nombre": "Recuperación",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-004",
+      "modulo": "M01",
+      "nombre": "Verificación de correo",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-005",
+      "modulo": "M01",
+      "nombre": "Ingreso con Google",
+      "implementacion": 1,
+      "validacion": 0,
+      "estado": "Implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-006",
+      "modulo": "M01",
+      "nombre": "Sesiones, cierre y revocación",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-007",
+      "modulo": "M01",
+      "nombre": "Protección de rutas",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-008",
+      "modulo": "M01",
+      "nombre": "Roles",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-009",
+      "modulo": "M01",
+      "nombre": "Invitaciones",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-010",
+      "modulo": "M01",
+      "nombre": "Suspensión y eliminación de cuenta",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-011",
+      "modulo": "M01",
+      "nombre": "Segundo factor para SuperAdmin",
+      "implementacion": 0,
+      "validacion": 0,
+      "estado": "No implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-012",
+      "modulo": "M02",
+      "nombre": "Negocios y propietarios",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-013",
+      "modulo": "M02",
+      "nombre": "Sedes",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-014",
+      "modulo": "M02",
+      "nombre": "Administradores y guardianes",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-015",
+      "modulo": "M02",
+      "nombre": "Profesionales y personal",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-016",
+      "modulo": "M02",
+      "nombre": "SuperAdmin",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-017",
+      "modulo": "M02",
+      "nombre": "Aislamiento por RLS",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-018",
+      "modulo": "M02",
+      "nombre": "Permisos de funciones SQL",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-019",
+      "modulo": "M02",
+      "nombre": "Autorización de Server Actions (admin completa, resto sin completar)",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-014",
+        "PR-015",
+        "PR-016",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-020",
+      "modulo": "M03",
+      "nombre": "Disponibilidad",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-021",
+      "modulo": "M03",
+      "nombre": "Horarios y excepciones",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-022",
+      "modulo": "M03",
+      "nombre": "Festivos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-023",
+      "modulo": "M03",
+      "nombre": "Duración y profesional",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-024",
+      "modulo": "M03",
+      "nombre": "Reserva individual",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-025",
+      "modulo": "M03",
+      "nombre": "Reprogramación",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-026",
+      "modulo": "M03",
+      "nombre": "Cancelación y política",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-027",
+      "modulo": "M03",
+      "nombre": "Pago pendiente y expiración",
+      "implementacion": 0.5,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-028",
+      "modulo": "M03",
+      "nombre": "Reserva manual",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-029",
+      "modulo": "M03",
+      "nombre": "Concurrencia y bloqueo",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-030",
+      "modulo": "M03",
+      "nombre": "Avisos de cita",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-031",
+      "modulo": "M03",
+      "nombre": "Historial",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-032",
+      "modulo": "M03",
+      "nombre": "Inasistencia y llegada",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-033",
+      "modulo": "M03",
+      "nombre": "Lista de espera",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-012",
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-034",
+      "modulo": "M04",
+      "nombre": "Alta y edición",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-035",
+      "modulo": "M04",
+      "nombre": "Combos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-036",
+      "modulo": "M04",
+      "nombre": "Servicios por sede",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-037",
+      "modulo": "M04",
+      "nombre": "Imágenes",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-038",
+      "modulo": "M04",
+      "nombre": "Categorías",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-039",
+      "modulo": "M05",
+      "nombre": "Planes y precios",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-040",
+      "modulo": "M05",
+      "nombre": "Signature por ventas",
+      "implementacion": 0.5,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-041",
+      "modulo": "M05",
+      "nombre": "Prueba de 14 días",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-042",
+      "modulo": "M05",
+      "nombre": "Renovación con pago manual",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-043",
+      "modulo": "M05",
+      "nombre": "Cobro automático recurrente",
+      "implementacion": 0,
+      "validacion": 0,
+      "estado": "No implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-044",
+      "modulo": "M05",
+      "nombre": "Cambios de plan",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-045",
+      "modulo": "M05",
+      "nombre": "Restricciones validadas en backend",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-046",
+      "modulo": "M05",
+      "nombre": "Adicionales de personal y sede",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-047",
+      "modulo": "M05",
+      "nombre": "Descuento fundador",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-048",
+      "modulo": "M05",
+      "nombre": "Bloqueo por falta de pago",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-049",
+      "modulo": "M05",
+      "nombre": "Activación de funciones por plan",
+      "implementacion": 0.5,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-050",
+      "modulo": "M06",
+      "nombre": "Preferencia de cobro",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-051",
+      "modulo": "M06",
+      "nombre": "Conexión de la cuenta del negocio",
+      "implementacion": 1,
+      "validacion": 0,
+      "estado": "Implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-052",
+      "modulo": "M06",
+      "nombre": "Webhook: firma e idempotencia",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-053",
+      "modulo": "M06",
+      "nombre": "Rechazados, pendientes, tardíos y duplicados",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-054",
+      "modulo": "M06",
+      "nombre": "Reembolsos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-055",
+      "modulo": "M06",
+      "nombre": "Contracargos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-056",
+      "modulo": "M06",
+      "nombre": "Conciliación frecuente",
+      "implementacion": 0.5,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-057",
+      "modulo": "M06",
+      "nombre": "Libro y caja",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-058",
+      "modulo": "M06",
+      "nombre": "Ganancias del personal",
+      "implementacion": 1,
+      "validacion": 0,
+      "estado": "Fallida",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-059",
+      "modulo": "M06",
+      "nombre": "Pago directo con comprobante",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-060",
+      "modulo": "M06",
+      "nombre": "Separación plataforma / barbería",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-013",
+        "PR-011",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-061",
+      "modulo": "M06",
+      "nombre": "Validación con Mercado Pago real",
+      "implementacion": 0,
+      "validacion": 0,
+      "estado": "No implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-062",
+      "modulo": "M07",
+      "nombre": "Lista y ficha",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-063",
+      "modulo": "M07",
+      "nombre": "Segmentos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-064",
+      "modulo": "M07",
+      "nombre": "Notas e historial",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-065",
+      "modulo": "M07",
+      "nombre": "Fotos de resultados",
+      "implementacion": 0.5,
+      "validacion": 0,
+      "estado": "Fallida",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-066",
+      "modulo": "M07",
+      "nombre": "Exportación",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-067",
+      "modulo": "M07",
+      "nombre": "Privacidad y consentimientos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-011"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-068",
+      "modulo": "M08",
+      "nombre": "WhatsApp manual (wa.me)",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-029",
+        "PR-018"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-069",
+      "modulo": "M08",
+      "nombre": "Plantillas por negocio",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-029",
+        "PR-018"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-070",
+      "modulo": "M08",
+      "nombre": "Correo transaccional",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-029",
+        "PR-018"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-071",
+      "modulo": "M08",
+      "nombre": "Push web",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-029",
+        "PR-018"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-072",
+      "modulo": "M08",
+      "nombre": "Bandeja y cola de avisos",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-029",
+        "PR-018"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-073",
+      "modulo": "M08",
+      "nombre": "Recordatorios programados",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-029",
+        "PR-018"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-074",
+      "modulo": "M09",
+      "nombre": "Proveedor con respaldo",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-075",
+      "modulo": "M09",
+      "nombre": "Compra y medición de créditos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-076",
+      "modulo": "M09",
+      "nombre": "Funciones ofrecidas por plan (2 de 13 acciones)",
+      "implementacion": 0.15,
+      "validacion": 0,
+      "estado": "Implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-077",
+      "modulo": "M10",
+      "nombre": "Productos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-078",
+      "modulo": "M10",
+      "nombre": "Existencias y consumo",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-079",
+      "modulo": "M10",
+      "nombre": "Venta en caja",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-080",
+      "modulo": "M10",
+      "nombre": "Cierre de caja",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-017"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-081",
+      "modulo": "M11",
+      "nombre": "Subida y validación",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-082",
+      "modulo": "M11",
+      "nombre": "Perfil público y portadas",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-083",
+      "modulo": "M11",
+      "nombre": "Publicación del personal con consentimiento",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-084",
+      "modulo": "M11",
+      "nombre": "Galería del cliente",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-085",
+      "modulo": "M11",
+      "nombre": "Borrado y permisos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-005",
+        "PR-029"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-086",
+      "modulo": "M12",
+      "nombre": "Panel del negocio",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-087",
+      "modulo": "M12",
+      "nombre": "Panel del profesional",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-088",
+      "modulo": "M12",
+      "nombre": "Vista del cliente",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-089",
+      "modulo": "M12",
+      "nombre": "SuperAdmin",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-090",
+      "modulo": "M12",
+      "nombre": "Adaptación a 390/768/1440",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-091",
+      "modulo": "M12",
+      "nombre": "Accesibilidad básica",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-092",
+      "modulo": "M12",
+      "nombre": "Estados de carga y error",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-093",
+      "modulo": "M12",
+      "nombre": "Códigos HTTP de error",
+      "implementacion": 0.5,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-017",
+        "PR-007"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-094",
+      "modulo": "M13",
+      "nombre": "Puntos y sellos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-095",
+      "modulo": "M13",
+      "nombre": "Gift cards",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-096",
+      "modulo": "M13",
+      "nombre": "Membresías",
+      "implementacion": 1,
+      "validacion": 0,
+      "estado": "Implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-097",
+      "modulo": "M13",
+      "nombre": "Promociones",
+      "implementacion": 1,
+      "validacion": 1,
+      "estado": "Validada",
+      "evidencias": [
+        "PR-011",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-098",
+      "modulo": "M13",
+      "nombre": "Publicidad",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-099",
+      "modulo": "M13",
+      "nombre": "Referidos",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-005"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-100",
+      "modulo": "M14",
+      "nombre": "Adaptadores de proveedor",
+      "implementacion": 0.5,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-101",
+      "modulo": "M14",
+      "nombre": "Administración",
+      "implementacion": 1,
+      "validacion": 0.5,
+      "estado": "Validación parcial",
+      "evidencias": [
+        "PR-011",
+        "PR-012"
+      ],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-102",
+      "modulo": "M14",
+      "nombre": "Emisión real",
+      "implementacion": 0,
+      "validacion": 0,
+      "estado": "No implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    },
+    {
+      "id": "CAP-103",
+      "modulo": "M14",
+      "nombre": "Entrega al cliente",
+      "implementacion": 0.5,
+      "validacion": 0,
+      "estado": "Implementada",
+      "evidencias": [],
+      "pospuesta": null,
+      "nota": null
+    }
+  ]
+}

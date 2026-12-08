@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StylerNow · Hoja de ruta al lanzamiento</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2333;--ink2:#566176;--line:#e4e8f1;--azul:#3b6fd8;--verde:#2b9a66;--ambar:#b87a0a;--rojo:#d6453d;--gris:#8a94a7;--r:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px 28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 12px}h3{font-size:13px;margin:0 0 6px;color:var(--ink2);font-weight:600}
+.sync{color:var(--ink2);font-size:12px}button,select,input{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;color:var(--ink)}button{cursor:pointer}button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:0 28px 8px}main{padding:0 28px 40px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px rgba(20,30,60,.06)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.kpi .v{font-size:28px;font-weight:700}.kpi .s{color:var(--ink2);font-size:12px}
+.barra{height:10px;border-radius:6px;background:#e9edf5;overflow:hidden}.barra>i{display:block;height:100%;border-radius:6px}
+.pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--verde);border-color:var(--verde)}.warn{color:var(--ambar);border-color:var(--ambar)}.bad{color:var(--rojo);border-color:var(--rojo)}.neu{color:var(--gris);border-color:var(--gris)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600;position:sticky;top:0;background:#fff}
+.scroll{max-height:460px;overflow:auto}.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:6px 0}.leyenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}
+#tip{position:fixed;pointer-events:none;background:#1b2333;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;display:none;max-width:280px;z-index:9}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600}.mini{font-size:12px;color:var(--ink2)}
+@media (max-width:640px){header,nav,main{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>StylerNow · Hoja de ruta al lanzamiento</h1><div class="sync" id="sync"></div></div>
+  <div><button id="refrescar" title="Vuelve a calcular desde los JSON (solo con el servidor local)">Actualizar</button> <button id="vistaTabla">Ver como tabla</button></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="tip"></div>
+<script>
+const D = /*__DATOS__*/null;
+const R = D.resultado, I = R.indicadores;
+const $ = (s, e = document) => e.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const col = (p) => (p >= 70 ? "var(--verde)" : p >= 40 ? "var(--ambar)" : "var(--rojo)");
+const cls = (p) => (p >= 70 ? "ok" : p >= 40 ? "warn" : "bad");
+const icono = (p) => (p >= 70 ? "✔" : p >= 40 ? "▲" : "✖");
+const barra = (p, c) => `<div class="barra" role="img" aria-label="${p} %"><i style="width:${p}%;background:${c ?? col(p)}"></i></div>`;
+const fecha = (iso) => (iso ? new Date(iso).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" }) : "—");
+$("#sync").textContent = `Última sincronización: ${fecha(D.sincronizado)} · método ${D.metodo.version} · los números se derivan de los datos; nadie los escribe`;
+let soloTabla = false;
+const SEC = [["A", "Estado general"], ["B", "Fases"], ["C", "Módulos"], ["D", "Bloqueos"], ["E", "Pruebas"], ["F", "Decisiones"], ["G", "Línea de tiempo"], ["H", "Cálculo"]];
+let sec = "A";
+$("#nav").innerHTML = SEC.map(([k, n]) => `<button data-s="${k}">${k} · ${n}</button>`).join("");
+$("#nav").onclick = (e) => { const b = e.target.closest("button"); if (b) { sec = b.dataset.s; pintar(); } };
+$("#vistaTabla").onclick = () => { soloTabla = !soloTabla; $("#vistaTabla").classList.toggle("on", soloTabla); pintar(); };
+$("#refrescar").onclick = async () => { try { const r = await fetch("/refrescar"); if (!r.ok) throw 0; location.reload(); } catch { alert("Para actualizar ejecuta: node docs/roadmap_lanzamiento/herramientas/sincronizar.mjs (o con --servir para tener este botón)."); } };
+const tip = $("#tip");
+document.addEventListener("mousemove", (e) => { const t = e.target.closest("[data-tip]"); if (!t) { tip.style.display = "none"; return; } tip.textContent = t.dataset.tip; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 300) + "px"; tip.style.top = e.clientY + 14 + "px"; });
+
+const kpi = (t, v, s, p) => `<div class="card kpi"><h3>${t}</h3><div class="v" style="color:${p == null ? "var(--ink)" : col(p)}">${v}</div>${p != null ? barra(p) : ""}<div class="s">${s ?? ""}</div></div>`;
+
+function A() {
+  const h = I.hallazgos_abiertos;
+  const dims = R.dimensiones;
+  const filas = dims.map((d) => `<tr><td>${esc(d.nombre)}</td><td>${d.peso}</td><td>${d.valor} %</td><td>${d.aporta}</td></tr>`).join("");
+  return `<div class="grid">
+    ${kpi("Preparación para lanzar", I.preparacion_lanzamiento + " %", I.preparacion_sin_compuertas !== I.preparacion_lanzamiento ? `sin compuertas ${I.preparacion_sin_compuertas} % · limitada por P0/P1` : R.compuertas_aplicadas.length ? "compuerta " + R.compuertas_aplicadas.map((c) => c.severidad + " ≤ " + c.maximo + " %").join(", ") + " activa (aún no limita)" : "sin compuertas activas", I.preparacion_lanzamiento)}
+    ${kpi("Desarrollo funcional", I.desarrollo_funcional + " %", "cuánto está construido", I.desarrollo_funcional)}
+    ${kpi("Validación funcional", I.validacion_funcional + " %", `${I.capacidades_validadas} de ${I.capacidades_total} capacidades validadas`, I.validacion_funcional)}
+    ${kpi("Seguridad", I.seguridad + " %", "controles con prueba independiente", I.seguridad)}
+    ${kpi("Calidad", I.calidad + " %", "pruebas, build, errores", I.calidad)}
+    ${kpi("Infraestructura", I.infraestructura + " %", "respaldos, monitoreo, carga", I.infraestructura)}
+    ${kpi("Operación financiera", I.operacion_financiera + " %", "pagos, webhooks, conciliación", I.operacion_financiera)}
+    ${kpi("Cumplimiento legal", I.cumplimiento_legal + " %", "textos, privacidad, soporte", I.cumplimiento_legal)}
+    ${kpi("Módulos terminados", I.modulos_terminados + " / " + I.modulos_total, "implementado ≥ 90 % y validado ≥ 70 %")}
+    <div class="card kpi"><h3>Hallazgos abiertos</h3><div class="v">${h.total}</div><div class="s"><span class="pill bad">P0 ${h.P0}</span> <span class="pill bad">P1 ${h.P1}</span> <span class="pill warn">P2 ${h.P2}</span> <span class="pill neu">P3 ${h.P3}</span></div></div>
+  </div>
+  <div class="card"><h2>Por dimensión</h2>${soloTabla ? "" : dims.map((d) => `<div data-tip="${esc(d.nombre)}: ${d.valor} % de cumplimiento, peso ${d.peso} → aporta ${d.aporta} puntos" style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${icono(d.valor)} ${esc(d.nombre)} <span class="mini">(peso ${d.peso})</span></span><b>${d.valor} %</b></div>${barra(d.valor)}</div>`).join("")}
+  <details ${soloTabla ? "open" : ""}><summary>Tabla</summary><table><tr><th>Dimensión</th><th>Peso</th><th>Cumplimiento</th><th>Aporta</th></tr>${filas}</table></details></div>
+  <div class="card"><h2>Compuertas</h2>${R.compuertas_aplicadas.length ? R.compuertas_aplicadas.map((c) => `<p><span class="pill bad">✖ Activa</span> ${esc(c.texto)} Hallazgos: ${c.hallazgos.join(", ")}</p>`).join("") : "<p>Ninguna activa.</p>"}
+  <p class="mini">Importante: StylerNow <b>no</b> se declara listo para producción sin una nueva auditoría independiente sin P0/P1.</p></div>`;
+}
+
+function B() {
+  return `<div class="g2">${D.fases.map((f) => { const p = Math.round(f.avance * 100); return `<div class="card"><h2>Fase ${f.id} · ${esc(f.nombre)}</h2>${barra(p)}<p><b>${p} %</b> · ${f.aprobadas}/${f.total} aprobadas · ${f.en_curso} en curso · <span class="${f.bloqueadas ? "bad" : ""}">${f.bloqueadas} bloqueadas</span> · ${f.pospuestas} pospuestas · ${f.pendientes} pendientes</p>
+  <p class="mini">Responsables: ${esc(f.responsables.join(", "))}<br>Dependencias: ${esc(f.dependencias.slice(0, 8).join(", ") || "—")}<br>Última actualización: ${esc(f.actualizado ?? "—")}</p>
+  <details><summary>Tareas (${f.total})</summary><table>${D.tareas.filter((t) => t.fase === f.id).map((t) => `<tr><td>${t.id}</td><td>${esc(t.titulo)}</td><td>${esc(t.estado)}</td></tr>`).join("")}</table></details></div>`; }).join("")}</div>`;
+}
+
+function C() {
+  return `<div class="card"><div class="scroll"><table><tr><th>Módulo</th><th>Implementación</th><th>Validación</th><th>Estado operativo</th><th>Riesgos (hallazgos)</th><th>Pruebas</th><th>Capacidades</th></tr>${R.modulos.map((m) => {
+    const ev = [...new Set(m.capacidades.flatMap((c) => c.evidencias ?? []))];
+    const est = m.terminado ? `<span class="pill ok">✔ Terminado</span>` : m.implementacion >= 90 ? `<span class="pill warn">▲ Por validar</span>` : `<span class="pill bad">✖ En construcción</span>`;
+    return `<tr><td><b>${m.id}</b> ${esc(m.nombre)}</td><td>${m.implementacion} %${soloTabla ? "" : barra(m.implementacion, "var(--azul)")}</td><td>${m.validacion} %${soloTabla ? "" : barra(m.validacion)}</td><td>${est}</td><td>${esc(m.hallazgos.join(", ") || "—")}</td><td class="mini">${ev.length} (${esc(ev.slice(0, 5).join(", "))})</td><td><details><summary>${m.capacidades.length}${m.pospuestas ? ` (+${m.pospuestas} pospuestas)` : ""}</summary><div class="mini">${m.capacidades.map((c) => `${esc(c.nombre)} · impl ${Math.round(c.implementacion * 100)} % · val ${Math.round(c.validacion * 100)} %`).join("<br>")}</div></details></td></tr>`;
+  }).join("")}</table></div><p class="mini">Última verificación de cada módulo: la fecha de la prueba más reciente que lo respalda (ver sección E).</p></div>`;
+}
+
+let fSev = "", fFase = "", fEst = "abiertos";
+function D_() {
+  const lista = D.hallazgos.filter((h) => (!fSev || h.severidad === fSev) && (fFase === "" || String(h.fase) === fFase) && (fEst === "todos" || (fEst === "abiertos" ? !["Aprobado", "No aplica"].includes(h.estado) : h.estado === fEst)));
+  const opt = (xs, v) => xs.map((x) => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("");
+  return `<div class="card"><div class="filtros">
+    <label>Severidad <select id="fs"><option value="">Todas</option>${opt(["P0", "P1", "P2", "P3"], fSev)}</select></label>
+    <label>Fase <select id="ff"><option value="">Todas</option>${D.fases.map((f) => `<option value="${f.id}" ${String(f.id) === fFase ? "selected" : ""}>${f.id} · ${esc(f.nombre)}</option>`).join("")}</select></label>
+    <label>Estado <select id="fe">${opt(["abiertos", "todos", "Pendiente", "En desarrollo", "En validación", "En auditoría", "Bloqueado", "Pospuesto", "Aprobado"], fEst)}</select></label>
+    <span class="mini">${lista.length} resultado(s)</span></div>
+  <div class="scroll"><table><tr><th>ID</th><th>Sev.</th><th>Hallazgo</th><th>Estado</th><th>Responsable</th><th>Detectado / resuelto</th><th>Evidencia</th><th>Dependencias</th><th>Revisor indep.</th><th>Por qué sigue abierto</th></tr>${lista.map((h) => `<tr><td><b>${h.id}</b></td><td><span class="pill ${h.severidad === "P0" || h.severidad === "P1" ? "bad" : h.severidad === "P2" ? "warn" : "neu"}">${h.severidad}</span></td><td>${esc(h.titulo)}<div class="mini">${esc(h.clasificacion)}</div></td><td>${esc(h.estado)}</td><td>${esc(h.responsable)}</td><td class="mini">${esc(h.fecha_deteccion)}<br>${esc(h.fecha_resolucion ?? "—")}</td><td class="mini">${esc(h.evidencia.join(", ") || "—")}</td><td class="mini">${esc((h.dependencias ?? []).join(", ") || "—")}</td><td>${esc(h.revisor_independiente ?? "pendiente")}</td><td class="mini">${esc(h.motivo_abierto ?? "")}</td></tr>`).join("")}</table></div></div>`;
+}
+
+const RES = { aprobada: ["ok", "✔ Aprobado"], fallida: ["bad", "✖ Fallido"], parcial: ["warn", "▲ Parcial"], inestable: ["warn", "▲ Inestable"], no_ejecutada: ["neu", "– No ejecutado"], omitida: ["neu", "– Omitido"] };
+function E() {
+  return `<div class="grid">${R.categorias_pruebas.map((c) => { const [k, t] = RES[c.estado]; return `<div class="card kpi" data-tip="${c.aprobadas} aprobadas, ${c.fallidas} fallidas, ${c.parciales} parciales, ${c.inestables} inestables, ${c.no_ejecutadas} no ejecutadas, ${c.omitidas} omitidas; ${c.sin_verificar} sin verificar por un tercero"><h3>${esc(c.nombre)}</h3><span class="pill ${k}">${t}</span><div class="s">${c.pruebas.length} prueba(s) · ${c.sin_verificar} sin verificación independiente</div></div>`; }).join("")}</div>
+  <div class="card"><h2>Todas las pruebas</h2><div class="scroll"><table><tr><th>ID</th><th>Prueba</th><th>Categoría</th><th>Resultado</th><th>Fecha</th><th>Independiente</th><th>Resumen</th></tr>${D.pruebas.map((p) => { const [k, t] = RES[p.resultado]; return `<tr><td>${p.id}</td><td>${esc(p.nombre)}</td><td>${esc(p.categoria)}</td><td><span class="pill ${k}">${t}</span></td><td>${esc(p.fecha)}</td><td>${p.independiente ? "sí" : "no"}</td><td class="mini">${esc(p.resumen)}</td></tr>`; }).join("")}</table></div></div>`;
+}
+
+const TIPO = { bloqueante_actual: "Bloqueante actual", bloqueante_previo_lanzamiento: "Bloqueante previo al lanzamiento", pospuesto: "Pospuesto deliberadamente", decision_propietario: "Decisión del propietario", tercero: "Dependencia de terceros" };
+function F() {
+  return `<div class="card"><div class="scroll"><table><tr><th>ID</th><th>Asunto</th><th>Tipo</th><th>Estado</th><th>Detalle</th><th>Relacionadas</th></tr>${D.decisiones.map((x) => `<tr><td><b>${x.id}</b></td><td>${esc(x.titulo)}</td><td><span class="pill ${x.tipo.startsWith("bloqueante") ? "bad" : x.tipo === "pospuesto" ? "neu" : "warn"}">${esc(TIPO[x.tipo] ?? x.tipo)}</span></td><td>${esc(x.estado)}</td><td class="mini">${esc(x.detalle)}</td><td class="mini">${esc((x.relacionadas ?? []).join(", "))}</td></tr>`).join("")}</table></div></div>`;
+}
+
+function G() {
+  return `<div class="card"><div class="scroll">${[...D.historial].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((e) => `<div style="border-left:3px solid var(--azul);padding:2px 12px;margin:10px 0"><b>${esc(e.fecha)}</b> · <span class="mini">${esc(e.tipo)}</span><br><b>${esc(e.titulo)}</b><div class="mini">${esc(e.detalle)}${e.evidencia?.length ? `<br>Evidencia: ${esc(e.evidencia.join(", "))}` : ""}</div></div>`).join("")}</div></div>`;
+}
+
+function H() {
+  const filas = R.dimensiones.map((d) => `<tr><td>${esc(d.nombre)}</td><td>${d.peso}</td><td>${d.valor} %</td><td><b>${d.aporta}</b></td><td class="mini">${esc(d.fuente)}</td></tr>`).join("");
+  const suma = R.dimensiones.reduce((s, d) => s + d.aporta, 0).toFixed(1);
+  return `<div class="card"><h2>Cómo se calcula ${I.preparacion_lanzamiento} %</h2><table><tr><th>Dimensión</th><th>Peso</th><th>Cumplimiento</th><th>Aporta</th><th>Fuente</th></tr>${filas}<tr><td><b>Suma</b></td><td>100</td><td></td><td><b>${suma}</b></td><td class="mini">antes de compuertas</td></tr></table>
+  <p>Compuertas: ${R.compuertas_aplicadas.length ? R.compuertas_aplicadas.map((c) => esc(c.texto)).join(" ") : "ninguna"} Resultado final: <b>${I.preparacion_lanzamiento} %</b>.</p>
+  <h3>Reglas</h3><ul>${D.metodo.reglas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+  <div class="card"><h2>Criterios (${R.criterios.length})</h2><div class="scroll"><table><tr><th>ID</th><th>Dimensión</th><th>Criterio</th><th>Declarado</th><th>Cuenta</th><th>Evidencia</th></tr>${R.criterios.map((k) => `<tr><td>${k.id}</td><td>${esc(k.dimension)}</td><td>${esc(k.nombre)}</td><td>${k.declarado}</td><td>${k.valor}${k.declarado !== k.valor ? ' <span class="pill warn">sin prueba independiente</span>' : ""}</td><td class="mini">${esc((k.evidencias ?? []).join(", ") || "—")}</td></tr>`).join("")}</table></div></div>
+  <div class="card"><h2>Advertencias de evidencia (${R.advertencias.length})</h2><div class="mini">${R.advertencias.map(esc).join("<br>") || "Ninguna."}</div></div>`;
+}
+
+const VISTAS = { A, B, C, D: D_, E, F, G, H };
+function pintar() {
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.s === sec));
+  $("#main").innerHTML = VISTAS[sec]();
+  const s = (id, f) => { const e = $(id); if (e) e.onchange = () => { f(e.value); pintar(); }; };
+  s("#fs", (v) => (fSev = v)); s("#ff", (v) => (fFase = v)); s("#fe", (v) => (fEst = v));
+}
+pintar();
+</script>
+</body>
+</html>

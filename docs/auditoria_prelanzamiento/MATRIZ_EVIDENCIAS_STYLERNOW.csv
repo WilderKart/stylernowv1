@@ -1,0 +1,31 @@
+ID,Área,Requisito/evidencia,Qué debe demostrar,Estado actual,Evidencia encontrada/ruta,Evidencia pendiente,Responsable sugerido,Prioridad,Requiere validación profesional (sí/no)
+EV-001,WhatsApp,Botón del cliente hacia la barbería,Enlace wa.me al número del negocio desde perfil y reserva,NO CUMPLE,src/lib/whatsapp-manual/enlace.ts (solo panel/staff),Componente en perfil público y reserva + prueba,Desarrollo,P1,no
+EV-002,WhatsApp,Sin API ni contenido de chats,Que no se guarden mensajes ni tokens,CUMPLE (código),src/lib/whatsapp/modo.ts; migración 217,Revisión de datos en producción (no verificable aquí),Desarrollo,P2,no
+EV-003,WhatsApp,Avisos y autorización de datos,Base y finalidad del vínculo directo,PARCIAL,src/app/privacidad/vista-privacidad.tsx,Revisión jurídica de avisos y roles,Abogado,P1,sí
+EV-004,Pagos directos,Medios de pago del negocio,Titularidad del medio y quién lo edita,PARCIAL,migración 194 negocio_medio_pago_directo,Declaración/verificación de titularidad y lista de dominios,Desarrollo + Propietario,P2,no
+EV-005,Pagos directos,Reserva no se confirma por subir imagen,Estado pendiente de verificación hasta validar,NO CUMPLE,194 registrar_pago_directo_reserva,Cambio de flujo y prueba SQL,Desarrollo,P1,no
+EV-006,Pagos directos,Validación solo por usuarios del negocio,Autorización por negocio sin acceso cruzado,CUMPLE (código),194 verificar_pago_reserva; 216 trigger,Ejecutar suites SQL de aislamiento,QA,P2,no
+EV-007,Pagos directos,Bitácora de cambios,Actor fecha estado motivo,CUMPLE,194 _auditar_pago; evento_auditoria,Muestra de registros en base local,QA,P3,no
+EV-008,Pagos directos,Comprobante seguro,MIME real hash y objeto verificados en servidor,PARCIAL,194 bucket privado 2 MB; pago-directo.tsx,Validación servidor de hash/objeto; escaneo; retención,Desarrollo,P2,no
+EV-009,Pagos directos,Estados y devoluciones,Estado de devolución gestionada y plazo de validación,PARCIAL,estados REPORTADO/VERIFICADO/RECHAZADO; migración 207,Estado de devolución y vencimiento,Desarrollo + Propietario,P2,no
+EV-010,Pagos directos,Sin recaudo por StylerNow,Sin código activo que cobre o reembolse reservas,NO CUMPLE (código),src/lib/pagos/cobro.ts; webhooks Mercado Pago,Decisión de alcance y bloqueo en servidor; variables de producción,Propietario + Desarrollo,P1,sí
+EV-011,Reservas,Doble reserva,Exclusión de solapes bajo concurrencia,CUMPLE (diseño),003/008 exclude gist; 205,Prueba de concurrencia real,QA,P2,no
+EV-012,IA,IA suspendida,Sin compra ni consumo por ninguna vía,NO CUMPLE en main,src/lib/ia/ai-provider.ts; panel/ia/actions.ts,Aplicar migración 222 corregida y reauditar,Desarrollo + Auditor independiente,P1,no
+EV-013,Mensajería,WhatsApp API apagada,Acciones y jobs sin envío,PARCIAL,modo.ts; cron diario whatsapp_otorgar_lotes_plan_mes,Apagar el job y probar,Desarrollo,P2,no
+EV-014,Mensajería,Correo/push automáticos,Decisión sobre recordatorios,PARCIAL,migraciones 212/213; outbox Resend,Decisión del propietario,Propietario,P2,no
+EV-015,Facturación,Módulo de facturación propia,Implementado y probado,CUMPLE (local),docs/facturacion/ENTREGA_FINAL_2026_12_05.md; migraciones 219-221,Prueba real con proveedor,Desarrollo,P2,no
+EV-016,Facturación,Separación del servicio de la barbería,SENA/SALDO excluidos de facturación StylerNow,CUMPLE (local),tests/sql/facturacion_219_221.sql,Validación contable,Contador,P2,sí
+EV-017,Facturación,Adaptador MATIAS,Operaciones y ambientes,PARCIAL,src/lib/facturacion/proveedores/matias.ts,Credenciales sandbox y prueba real,Proveedor,P2,no
+EV-018,Facturación,Decisiones tributarias,IVA momento de emisión retención,PENDIENTE,docs/facturacion/OPERACION_Y_DESPLIEGUE.md,Dictamen del contador,Contador,P1,sí
+EV-019,Seguridad,Aislamiento multiempresa,RLS y RPC por negocio,CUMPLE (código),docs/plan_cierre/evidencias/matriz_aislamiento.json,Reejecutar suites en base limpia,QA,P2,no
+EV-020,Nube,Autoservicio bajo demanda,Alta y activación sin intervención,PARCIAL,src/app/registro; src/app/onboarding,Flujo documentado con capturas,Responsable técnico,P2,sí
+EV-021,Nube,Acceso amplio a la red,Acceso por varios clientes,PARCIAL,Aplicación web HTTPS,Evidencia de acceso multi-dispositivo,Responsable técnico,P3,sí
+EV-022,Nube,Recursos compartidos,Multi-tenant documentado,PARCIAL,RLS por negocio,Documento de arquitectura multi-tenant,Responsable técnico,P2,sí
+EV-023,Nube,Elasticidad rápida,Escalado automático y pruebas,NO VERIFICABLE,Vercel/Supabase (consola),Configuración y métricas del proveedor; prueba de carga,Proveedor + QA,P2,sí
+EV-024,Nube,Servicio medible,Métricas de uso y consumo,PARCIAL,Sentry; métricas por negocio,Reportes de consumo del proveedor,Responsable técnico,P3,sí
+EV-025,Nube,Modelo SaaS,Matriz de funcionalidades y términos,PARCIAL,src/app/legal,Matriz de funcionalidades,Responsable técnico + Abogado,P2,sí
+EV-026,Nube,Modelo de implementación,Contratos con proveedores cloud,NO VERIFICABLE,—,Contratos y soportes de Vercel/Supabase,Propietario + Proveedor,P2,sí
+EV-027,Nube,Diagrama e inventario de servicios,Arquitectura y servicios cloud,PENDIENTE,docs/architecture (solo decisiones IA/WhatsApp),Diagrama e inventario,Responsable técnico,P2,sí
+EV-028,Contabilidad,Trazabilidad mínima,Reconstruir quién hizo qué y cuándo,PARCIAL,evento_auditoria; cliente_saldo_movimiento,Campos fiscales de negocios y clientes,Contador + Desarrollo,P2,sí
+EV-029,Calidad,Pruebas locales,tsc y vitest,CUMPLE,tsc sin errores; vitest 495 pasan/30 omitidas (2026-12-06),Suites SQL y E2E no ejecutadas,QA,P2,no
+EV-030,Operación,Respaldo de producción,Copia restaurable y programada,PARCIAL,docs/roadmap_lanzamiento/procedimientos/respaldo_y_recuperacion.md,Respaldo programado y clave separada,Propietario + Desarrollo,P0,no
