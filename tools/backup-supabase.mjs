@@ -97,9 +97,17 @@ function extraerJson(salida) {
   return JSON.parse(coincidencia[0]);
 }
 
+// La CLI de Supabase v2.10x devuelve { rows: [...] }; versiones anteriores devolvían el arreglo directo.
+export function filasDeConsulta(salida) {
+  if (Array.isArray(salida)) return salida;
+  if (salida && Array.isArray(salida.rows)) return salida.rows;
+  return [];
+}
+
 async function consultarConteos(dbUrl) {
   const sql = "select (select count(*) from supabase_migrations.schema_migrations) as migraciones, (select count(*) from auth.users) as usuarios, (select count(*) from public.texto_legal) as textos_legales, (select coalesce(max(version), '0') from supabase_migrations.schema_migrations) as ultima_migracion";
-  const filas = extraerJson(ejecutarSupabase(["db", "query", "--db-url", dbUrl, "--output", "json", sql]));
+  const filas = filasDeConsulta(extraerJson(ejecutarSupabase(["db", "query", "--db-url", dbUrl, "--output", "json", sql])));
+  if (!filas[0]) throw new Error("CONTEOS_NO_DISPONIBLES");
   return filas[0];
 }
 

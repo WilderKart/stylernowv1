@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { leerVariable } from "./backup-supabase.mjs";
+import { filasDeConsulta, leerVariable } from "./backup-supabase.mjs";
 
 const CLAVES_HUELLA = ["columnas", "indices", "politicas", "restricciones", "disparadores", "funciones"];
 
@@ -41,7 +41,7 @@ function extraerJson(salida) {
 }
 
 function consultar(objetivo, sql) {
-  return extraerJson(ejecutarSupabase(["db", "query", ...objetivo, "--output", "json", sql]));
+  return filasDeConsulta(extraerJson(ejecutarSupabase(["db", "query", ...objetivo, "--output", "json", sql])));
 }
 
 function consultarVersiones(objetivo) {
