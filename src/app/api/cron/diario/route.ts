@@ -1,3 +1,4 @@
+import { funcionHabilitada } from "@/lib/alcance/fuera-de-alcance";
 import { procesarNotificacionesCumplimiento } from "@/lib/cumplimiento/notificaciones";
 import { ejecutarFacturacion } from "@/lib/facturacion/ejecutar";
 import { procesarOutbox } from "@/lib/notificaciones/worker";
@@ -115,6 +116,8 @@ export async function GET(request: NextRequest) {
     return data;
   });
   resultado.whatsapp_lotes_plan = await ejecutarTarea("whatsapp_lotes_plan", async () => {
+    // Fuera del alcance del lanzamiento: no se otorgan lotes de conversaciones hasta reactivarlo.
+    if (!funcionHabilitada("WHATSAPP_LOTES")) return "OMITIDO_FUERA_DE_ALCANCE";
     const { data, error } = await (admin as unknown as RpcSinTipos).rpc("whatsapp_otorgar_lotes_plan_mes");
     if (error) throw new Error(error.message);
     return data;

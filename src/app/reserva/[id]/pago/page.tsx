@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { PantallaPago } from "./pantalla-pago";
 import { RecuperarReserva, type SituacionRecuperacion } from "./recuperar-reserva";
 import { obtenerT } from "@/lib/i18n/servidor";
+import { funcionHabilitada } from "@/lib/alcance/fuera-de-alcance";
 
 export async function generateMetadata() {
   const t = await obtenerT();
@@ -118,7 +119,8 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
         politica: negocio ? resumenPoliticaCompacta(negocio) : [],
         // Solo para mostrar el botón; la base lo vuelve a verificar al confirmar.
         anticipoOpcional: negocio?.anticipo_modo === "OPCIONAL",
-        cobraEnLinea: cobraEnLinea !== false,
+        // Cobro de reservas por Mercado Pago fuera del alcance del lanzamiento: el servidor también lo rechaza (lib/pagos/cobro).
+        cobraEnLinea: cobraEnLinea !== false && funcionHabilitada("COBRO_RESERVAS_MERCADOPAGO"),
         negocioId: reserva.negocio_id,
         saldoPendiente: Number(medios?.saldo_pendiente ?? 0),
         directo: medios?.activo

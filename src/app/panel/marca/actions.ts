@@ -1,5 +1,6 @@
 "use server";
 
+import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { resolverContexto } from "@/lib/auth/resolver-contexto";
 import { exigirOperativo } from "@/lib/suscripcion/estado-operativo";
 import { createClient } from "@/lib/supabase/server";
@@ -106,6 +107,7 @@ export async function subirLogoMarca(dataUrl: string): Promise<Resultado<{ url: 
  * (o reutiliza) el cobro pendiente (migración 199); al aprobarse activa o extiende un mes. Nada de esto lo decide el navegador.
  */
 export async function iniciarPagoMiMarca(): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string }>> {
+  if (!funcionHabilitada("ADICIONALES")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     const { supabase, negocioId } = await contextoBarberia();
     const operativo = await exigirOperativo(negocioId);
@@ -137,6 +139,7 @@ const ASUNTO_ACTIVACION = "Activar Mi Marca";
 
 /** Crea un ticket de soporte "Activar Mi Marca" (evita duplicar si ya hay uno sin resolver). */
 export async function solicitarActivacionMarca(): Promise<Resultado<{ yaExistia: boolean }>> {
+  if (!funcionHabilitada("ADICIONALES")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     const { supabase, negocioId } = await contextoBarberia();
 

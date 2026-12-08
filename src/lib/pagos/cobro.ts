@@ -1,5 +1,6 @@
 import "server-only";
 
+import { funcionDeCobro, funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ConexionNoDisponible, cuentaDePago } from "./conexiones";
 import { entornoPagos, tiposExcluidosCobroNegocio } from "./entorno";
@@ -36,11 +37,21 @@ export async function crearPreferenciaDePago(d: DatosCobro): Promise<Preferencia
     };
   })
     .from("pago")
-    .select("id, monto, estado, entorno")
+    .select("id, monto, estado, entorno, tipo, metadata")
     .eq("id", d.pagoId)
     .single();
-  const pago = data as { id: string; monto: number; estado: string; entorno: string | null } | null;
+  const pago = data as {
+    id: string;
+    monto: number;
+    estado: string;
+    entorno: string | null;
+    tipo: string;
+    metadata: { concepto?: string } | null;
+  } | null;
   if (!pago) throw new CobroNoDisponible("PAGO_NO_ENCONTRADO");
+  // Cobros de funciones fuera del alcance del lanzamiento (reservas por Mercado Pago, adicionales, publicidad).
+  const fueraDeAlcance = funcionDeCobro(pago.tipo, pago.metadata?.concepto);
+  if (fueraDeAlcance && !funcionHabilitada(fueraDeAlcance)) throw new CobroNoDisponible(MENSAJE_NO_DISPONIBLE);
   if (pago.estado !== "PENDIENTE") throw new CobroNoDisponible("PAGO_YA_PROCESADO");
   // Antes de cobrar algo de StylerNow se pueden exigir los datos fiscales (ajuste de la consola; apagado por defecto).
   const permitido = await (admin as unknown as { rpc?: (n: string, a: object) => Promise<{ data: unknown }> }).rpc?.call(admin, "fiscal_pago_puede_cobrarse", { p_pago_id: pago.id });

@@ -1,5 +1,6 @@
 "use server";
 
+import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
 import { MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
 import { createClient } from "@/lib/supabase/server";
@@ -279,6 +280,7 @@ export async function obtenerOfertaSedeExtra(negocioId: string): Promise<OfertaS
  * StylerNow. Precio, tope y negocio los decide la base; la sede extra solo se activa cuando el pago se aprueba.
  */
 export async function iniciarPagoSedeExtra(negocioId: string, modo: "AGREGAR" | "RENOVAR"): Promise<{ ok: true; url: string; preferenciaId: string; pagoId: string } | { ok: false; error: string }> {
+  if (!funcionHabilitada("ADICIONALES")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     const supabase = await createClient();
     const {

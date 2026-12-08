@@ -1,5 +1,6 @@
 "use server";
 
+import { funcionHabilitada } from "@/lib/alcance/fuera-de-alcance";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -262,6 +263,7 @@ const esquemaComision = z
 export async function programarComision(entrada: z.input<typeof esquemaComision>): Promise<Resultado> {
   try {
     const d = esquemaComision.parse(entrada);
+    if (d.pct > 0 && !funcionHabilitada("COMISION_RESERVAS")) return { ok: false, error: "La comisión por reserva está desactivada: solo se permite 0 %." };
     const supabase = await sesionSuperSU();
     const { error } = await (supabase as unknown as RpcSinTipos).rpc("admin_programar_comision", {
       p_negocio_id: d.negocioId,
@@ -296,6 +298,7 @@ export async function anularComisionProgramada(id: string, motivoTexto: string):
 /** Default para negocios NUEVOS; los existentes cambian solo con un cambio programado. */
 export async function guardarComisionDefault(pct: number): Promise<Resultado> {
   try {
+    if (pct > 0 && !funcionHabilitada("COMISION_RESERVAS")) return { ok: false, error: "La comisión por reserva está desactivada: solo se permite 0 %." };
     const p = z.number().min(0).max(15).parse(pct);
     const supabase = await sesionSuperSU();
     const { error } = await supabase.rpc("actualizar_comision_plataforma_global", { p_pct: p });

@@ -1,5 +1,6 @@
 "use server";
 
+import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
 import { sincronizarPago } from "@/lib/pagos/sincronizar";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -55,6 +56,7 @@ export async function obtenerPanelAdicionales(negocioId: string): Promise<Result
 }
 
 export async function cotizarAdicionales(negocioId: string, cantidad: number): Promise<Resultado<Cotizacion>> {
+  if (!funcionHabilitada("ADICIONALES")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     if (!idSchema.safeParse(negocioId).success || !cantidadSchema.safeParse(cantidad).success) return { ok: false, error: "Datos inválidos." };
     const { rpc } = await sesion();
@@ -95,6 +97,7 @@ async function crearCheckout(pagoId: string, loteId: string, usuarioId: string, 
  * total que ELLA calcula → aquí se crea la preferencia de Checkout Pro reutilizando el flujo de pago del plan.
  */
 export async function contratarAdicionales(datos: { negocioId: string; cantidad: number; totalEsperado: number }): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string; loteId: string }>> {
+  if (!funcionHabilitada("ADICIONALES")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     const p = z.object({ negocioId: idSchema, cantidad: cantidadSchema, totalEsperado: z.number().positive() }).safeParse(datos);
     if (!p.success) return { ok: false, error: "Datos inválidos." };
@@ -112,6 +115,7 @@ export async function contratarAdicionales(datos: { negocioId: string; cantidad:
 
 /** Renovar un grupo (vencido, en gracia, suspendido o dentro de la ventana de renovación): nuevo periodo al precio congelado del lote. */
 export async function renovarAdicional(loteId: string): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string }>> {
+  if (!funcionHabilitada("ADICIONALES")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     if (!idSchema.safeParse(loteId).success) return { ok: false, error: "Datos inválidos." };
     const { rpc, user } = await sesion();

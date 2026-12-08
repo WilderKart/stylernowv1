@@ -1,5 +1,6 @@
 "use server";
 
+import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
 import { sincronizarPago } from "@/lib/pagos/sincronizar";
 import { traducirErrorPagos } from "@/lib/pagos-directos/errores";
@@ -29,6 +30,7 @@ export async function iniciarPagoSena(
   reservaId: string,
   aceptaPolitica: boolean
 ): Promise<ResultadoInicioPago> {
+  if (!funcionHabilitada("COBRO_RESERVAS_MERCADOPAGO")) return { ok: false, mensaje: MENSAJE_NO_DISPONIBLE };
   const supabase = await createClient();
 
   const {

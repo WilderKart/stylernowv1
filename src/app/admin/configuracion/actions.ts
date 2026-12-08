@@ -1,5 +1,6 @@
 "use server";
 
+import { funcionHabilitada } from "@/lib/alcance/fuera-de-alcance";
 import { autorizarSuperSU } from "@/lib/auth/autorizar-supersu";
 import { revalidatePath } from "next/cache";
 
@@ -100,6 +101,7 @@ export async function obtenerMetricasAdsPlataforma(): Promise<Resultado<Metricas
 
 export async function actualizarComisionGlobal(pct: number): Promise<Resultado> {
   try {
+    if (pct > 0 && !funcionHabilitada("COMISION_RESERVAS")) return { ok: false, error: "La comisión por reserva está desactivada: solo se permite 0 %." };
     const { supabase } = await usuarioActual();
     const { error } = await supabase.rpc("actualizar_comision_plataforma_global", { p_pct: pct });
     if (error) return { ok: false, error: traducirError(error.message) };

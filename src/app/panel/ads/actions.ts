@@ -1,5 +1,6 @@
 "use server";
 
+import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { resolverContexto } from "@/lib/auth/resolver-contexto";
 import { exigirOperativo, MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
 import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
@@ -107,6 +108,7 @@ export async function obtenerSaldoPublicitario(negocioId: string): Promise<Resul
  * el cobro pendiente; el saldo solo se acredita cuando el pago se aprueba (webhook o conciliación), nunca desde el navegador.
  */
 export async function iniciarRecargaAds(negocioId: string, paqueteId: string): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string }>> {
+  if (!funcionHabilitada("PUBLICIDAD")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     const ids = z.object({ n: z.string().uuid(), p: z.string().uuid() }).safeParse({ n: negocioId, p: paqueteId });
     if (!ids.success) return { ok: false, error: "Datos inválidos." };
@@ -186,6 +188,7 @@ export async function crearCampana(datos: {
   presupuestoTotal: number;
   fechaFin: string | null;
 }): Promise<Resultado<{ id: string }>> {
+  if (!funcionHabilitada("PUBLICIDAD")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   try {
     const parse = ESQUEMA_CREAR_CAMPANA.safeParse(datos);
     if (!parse.success) return { ok: false, error: parse.error.issues[0]?.message ?? "Datos inválidos." };
@@ -225,6 +228,7 @@ async function mutarCampana(campanaId: string, rpc: "activar_campana" | "pausar_
 }
 
 export async function activarCampana(campanaId: string): Promise<Resultado> {
+  if (!funcionHabilitada("PUBLICIDAD")) return { ok: false, error: MENSAJE_NO_DISPONIBLE };
   return mutarCampana(campanaId, "activar_campana");
 }
 
