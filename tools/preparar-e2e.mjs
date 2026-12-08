@@ -109,8 +109,13 @@ async function main() {
     delete from public.evento_auditoria
     where negocio_id = '${NEGOCIO_ID}'::uuid
        or negocio_id in (select id from public.negocio where slug = '${SLUG}' or owner_user_id in (${idsRoles}));
+    -- Citas que siembran las pruebas (p. ej. whatsapp-manual): sin borrarlas, el negocio E2E no se puede recrear.
+    delete from public.contacto_cliente_manual where negocio_id = '${NEGOCIO_ID}'::uuid;
+    delete from public.reserva_servicio where reserva_id in (select id from public.reserva where negocio_id = '${NEGOCIO_ID}'::uuid);
+    delete from public.reserva where negocio_id = '${NEGOCIO_ID}'::uuid;
+    -- El negocio E2E fijo se reutiliza (puede tener movimientos contables inmutables); solo se borran otros con su slug o dueño.
     delete from public.negocio
-    where slug = '${SLUG}' or owner_user_id in (${idsRoles});
+    where (slug = '${SLUG}' or owner_user_id in (${idsRoles})) and id <> '${NEGOCIO_ID}'::uuid;
   `);
 
   const valoresPerfil = Object.entries(ids)
@@ -139,13 +144,16 @@ async function main() {
     on conflict (usuario_id) do update set onboarding_completo = true;
 
     insert into public.negocio (id, owner_user_id, nombre, slug, ciudad, pais_codigo, estado, onboarding_completo)
-    values ('${NEGOCIO_ID}'::uuid,'${ids.dueno}'::uuid,'Barbería E2E','${SLUG}','Cali','CO','ACTIVO',true);
+    values ('${NEGOCIO_ID}'::uuid,'${ids.dueno}'::uuid,'Barbería E2E','${SLUG}','Cali','CO','ACTIVO',true)
+    on conflict (id) do update set owner_user_id = excluded.owner_user_id, nombre = excluded.nombre, slug = excluded.slug,
+      ciudad = excluded.ciudad, pais_codigo = excluded.pais_codigo, estado = excluded.estado, onboarding_completo = true;
 
     insert into public.suscripcion (negocio_id, plan_codigo, estado, fecha_inicio_ciclo, fecha_proximo_cobro, pais_codigo)
     values ('${NEGOCIO_ID}'::uuid,'STUDIO','ACTIVA',now(),now() + interval '30 days','CO');
 
     insert into public.sede (id, negocio_id, nombre, direccion, ciudad)
-    values ('${SEDE_ID}'::uuid,'${NEGOCIO_ID}'::uuid,'Sede E2E','Calle 1 # 2-3','Cali');
+    values ('${SEDE_ID}'::uuid,'${NEGOCIO_ID}'::uuid,'Sede E2E','Calle 1 # 2-3','Cali')
+    on conflict (id) do update set negocio_id = excluded.negocio_id, nombre = excluded.nombre, direccion = excluded.direccion, ciudad = excluded.ciudad;
 
     -- Servicio fijo que usan las pruebas de WhatsApp manual (tests/e2e/whatsapp-manual.spec.ts) para sembrar sus citas.
     insert into public.servicio (id, negocio_id, nombre, descripcion, duracion_minutos, precio_base, categoria_puntaje, estado)
@@ -158,10 +166,14 @@ async function main() {
       ('${ids.guardian}'::uuid,'Guardián E2E','Barbería')
     on conflict (usuario_id) do update set nombre = excluded.nombre, especialidad = excluded.especialidad;
 
+    -- Vínculos idempotentes: si el negocio E2E ya existía, se reactivan los del staff y el guardián en lugar de duplicarlos.
+    update public.vinculo_staff_negocio set negocio_id = '${NEGOCIO_ID}'::uuid, sede_activa_id = '${SEDE_ID}'::uuid, estado = 'ACTIVO',
+           es_guardian = (staff_id = '${ids.guardian}'::uuid)
+     where staff_id in ('${ids.staff}'::uuid, '${ids.guardian}'::uuid) and estado <> 'RETIRADO';
     insert into public.vinculo_staff_negocio (staff_id, negocio_id, sede_activa_id, estado, es_guardian)
-    values
-      ('${ids.staff}'::uuid,'${NEGOCIO_ID}'::uuid,'${SEDE_ID}'::uuid,'ACTIVO',false),
-      ('${ids.guardian}'::uuid,'${NEGOCIO_ID}'::uuid,'${SEDE_ID}'::uuid,'ACTIVO',true);
+    select v.staff_id, '${NEGOCIO_ID}'::uuid, '${SEDE_ID}'::uuid, 'ACTIVO', v.es_guardian
+      from (values ('${ids.staff}'::uuid, false), ('${ids.guardian}'::uuid, true)) as v(staff_id, es_guardian)
+     where not exists (select 1 from public.vinculo_staff_negocio x where x.staff_id = v.staff_id and x.estado <> 'RETIRADO');
 
     insert into public.aceptacion_legal (usuario_id, texto_legal_id)
     select u.id, t.id

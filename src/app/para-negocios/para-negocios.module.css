@@ -687,19 +687,30 @@ details[open] > summary .signo::after {
 .puntos {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 0;
   margin-top: 4px;
 }
+/* Objetivo táctil de 24×24 px (WCAG 2.5.8); el punto visible sigue midiendo 13 px. */
 .puntos button {
-  width: 13px;
-  height: 13px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 999px !important;
-  background: #bdbdbd;
+  background: transparent;
   cursor: pointer;
 }
-.puntos button[aria-current="true"] {
+.puntos button::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #bdbdbd;
+}
+.puntos button[aria-current="true"]::before {
   background: var(--naranja);
 }
 .nota {

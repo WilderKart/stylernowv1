@@ -17,8 +17,11 @@ const NEGOCIO_E2E = "10000000-0000-4000-8000-000000000010";
 // Cada prueba SIEMBRA sus propios datos con fechas relativas al día en que corre (mañana, en hora de Bogotá), y parte sin registros de contacto ni
 // contadores de intentos de login. Solo la base LOCAL de pruebas: son datos de la propia prueba.
 const SEMILLA_SQL = `
-  insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
-  values ('10000000-0000-4000-8000-0000000000a9','00000000-0000-0000-0000-000000000000','authenticated','authenticated','e2e-sintel@stylernow.test','x', now(), now(), now(), '{"provider":"email","providers":["email"]}','{}')
+  -- Las columnas de token en '' (no NULL): con NULL, auth.admin.listUsers de GoTrue falla y rompe tools/preparar-e2e.mjs.
+  insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data,
+                          confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
+  values ('10000000-0000-4000-8000-0000000000a9','00000000-0000-0000-0000-000000000000','authenticated','authenticated','e2e-sintel@stylernow.test','x', now(), now(), now(), '{"provider":"email","providers":["email"]}','{}',
+          '', '', '', '', '', '', '', '')
   on conflict (id) do nothing;
   insert into public.perfil (id, nombre, email, telefono, pais, consentimiento_datos_at, consentimiento_marketing, es_supersu)
   values ('10000000-0000-4000-8000-0000000000a9','María Sintel','e2e-sintel@stylernow.test',null,'CO',now(),false,false)
@@ -203,8 +206,15 @@ test("profesional: solo ve y usa WhatsApp en sus propias citas", async ({ page }
   await bloquearWaMe(page);
   await iniciarSesion(page, STAFF, "/staff");
   await page.goto("/staff/agenda").catch(() => undefined); // una redirección del cliente puede interrumpir la navegación (ERR_ABORTED)
+  // Un clic antes de la hidratación no cambia el día: se espera la carga y se comprueba que la fecha avanzó.
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await descartarAvisos(page);
-  await page.getByRole("button", { name: /Siguiente/ }).click();
+  const fecha = page.getByRole("main").getByRole("paragraph").first();
+  const hoy = await fecha.textContent();
+  await expect(async () => {
+    if ((await fecha.textContent()) === hoy) await page.getByRole("button", { name: /Siguiente/ }).click();
+    await expect(fecha).not.toHaveText(hoy ?? "", { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.getByText("E2E cliente").first()).toBeVisible({ timeout: 20_000 });
   // La cita sin profesional asignado no es suya: no debe aparecer.
   await expect(page.getByText("María Sintel")).toHaveCount(0);
@@ -286,7 +296,10 @@ test("dueño: Escape cierra solo la capa de arriba y «Quitar la marca» aplica 
   await page.getByRole("button", { name: "Sí, registrar" }).click();
   await page.getByRole("button", { name: "Quitar la marca de hoy" }).click();
   await page.getByRole("button", { name: "Quitar", exact: true }).click();
-  await expect(page.getByText(/Registro guardado: /)).toBeVisible({ timeout: 20_000 });
+  // El aviso del registro anterior ya decía «Registro guardado: …»: se espera el de ESTE registro y que la confirmación se cierre,
+  // si no Escape llega mientras la confirmación sigue abierta (guardando) y cierra solo esa capa, que es lo correcto.
+  await expect(page.getByText("Registro guardado: Pendiente de contacto.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Quitar", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Quitar la marca de hoy" })).toHaveCount(0);
 
   await page.keyboard.press("Escape");

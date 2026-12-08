@@ -172,7 +172,9 @@ for (const c of PROHIBIDAS) {
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
     await page.waitForTimeout(1500);
     const ruta = new URL(page.url()).pathname;
-    const bloqueado = !c.patronProhibido.test(ruta) || (respuesta?.status() ?? 200) >= 400 || respuesta === null;
+    // Con streaming (loading.tsx) el 403 de forbidden() puede llegar con HTTP 200: cuenta como bloqueo si se muestra la página 403.
+    const pagina403 = await page.getByRole("heading", { name: "No tienes acceso a esta sección" }).isVisible().catch(() => false);
+    const bloqueado = !c.patronProhibido.test(ruta) || (respuesta?.status() ?? 200) >= 400 || respuesta === null || pagina403;
     expect(bloqueado, `${c.rol} llegó a ${ruta} (HTTP ${respuesta?.status()})`).toBe(true);
   });
 }
