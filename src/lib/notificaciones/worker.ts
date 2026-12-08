@@ -2,7 +2,6 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { entornoConVapid } from "./claves-vapid";
 import { seleccionarAdaptador, type AdaptadorCanal } from "./adaptadores";
-import { recordatorioRetenido } from "@/lib/alcance/fuera-de-alcance";
 import { armarMensaje, type FilaOutbox } from "./mensaje";
 
 /**
@@ -72,10 +71,7 @@ export async function procesarOutbox(limite = 100, opciones: { programadas?: boo
     try {
       const adaptador = fila.canal === "EMAIL" || fila.canal === "PUSH" ? adaptadores[fila.canal] : null;
       const msg = armarMensaje(fila, base);
-      if (recordatorioRetenido(fila.evento)) {
-        // Punto 8: recordatorios por correo/push apagados hasta que el propietario los active (no se reintentan).
-        codigo = "RECORDATORIOS_DESACTIVADOS";
-      } else if (!adaptador || !adaptador.habilitado) {
+      if (!adaptador || !adaptador.habilitado) {
         codigo = "CANAL_NO_HABILITADO";
       } else if (!msg) {
         codigo = "PLANTILLA_NO_ENCONTRADA";
