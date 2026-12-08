@@ -3,13 +3,10 @@
 import { confirmar } from "@/components/ui/confirmar";
 import { Badge, Card } from "@/components/ui/card";
 import { formatCOP } from "@/lib/utils";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   aprobarMemoriaIa,
-  comprarPaqueteIa,
-  consultarEstadoCompraIa,
   crearPromptIa,
   guardarMemoriaIa,
   historialMemoriaIa,
@@ -17,7 +14,6 @@ import {
   restaurarVersionMemoriaIa,
   type ConsumoIa,
   type MemoriaIa,
-  type PaqueteDisponibleIa,
   type PromptIa,
   type RoiIa,
 } from "./actions";
@@ -38,37 +34,17 @@ const CATEGORIAS_MEMORIA_IA = [
 
 export function VistaAiWorkspace({
   negocioId,
-  saldoInicial,
   consumoInicial,
-  paquetesIniciales,
   memoriaInicial,
   promptsIniciales,
   roiInicial,
-  funcionesHabilitadas,
 }: {
   negocioId: string;
-  saldoInicial: number;
   consumoInicial: ConsumoIa[];
-  paquetesIniciales: PaqueteDisponibleIa[];
   memoriaInicial: MemoriaIa[];
   promptsIniciales: PromptIa[];
   roiInicial: RoiIa | null;
-  funcionesHabilitadas: string[];
 }) {
-  const [saldo] = useState(saldoInicial);
-  const [cobro, setCobro] = useState<CobroModal | null>(null);
-  const ultimaCompra = useRef<string | null>(null);
-  const [comprando, setComprando] = useState<string | null>(null);
-
-  async function onComprar(paqueteId: string) {
-    setComprando(paqueteId);
-    const res = await comprarPaqueteIa(negocioId, paqueteId);
-    setComprando(null);
-    if (!res.ok) { toast.error(res.mensaje); return; }
-    ultimaCompra.current = paqueteId;
-    setCobro({ pagoId: res.pagoId, preferenciaId: res.preferenciaId, url: res.url, titulo: "Paquete de créditos de IA" });
-  }
-
   function exportarConsumoCsv() {
     const encabezado = "Fecha,Función,Nivel,Créditos consumidos,Saldo restante\n";
     const filas = consumoInicial
@@ -85,69 +61,17 @@ export function VistaAiWorkspace({
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-10">
-      <ModalPagoMercadoPago
-        key={cobro?.pagoId ?? "sin-cobro"}
-        cobro={cobro}
-        onCerrar={() => setCobro(null)}
-        onAprobado={() => window.location.reload()}
-        onReintentar={() => {
-          setCobro(null);
-          if (ultimaCompra.current) void onComprar(ultimaCompra.current);
-        }}
-      />
       <h1 className="font-display mb-1 text-[22px] font-bold uppercase text-text">IA</h1>
       <p className="mb-6 text-[12px] text-text-faint">
-        Créditos, memoria y prompts de IA de tu Negocio — nunca compartidos con otra Barbería.
+        Memoria y prompts de IA de tu negocio — nunca compartidos con otro negocio.
       </p>
-
-      <section className="mb-8">
-        <div className="grid grid-cols-2 gap-3">
-          <Card className="text-center">
-            <p className="text-[22px] font-bold text-text">{saldo}</p>
-            <p className="text-[10.5px] font-bold uppercase tracking-wide text-text-faint">Créditos disponibles</p>
-          </Card>
-          <Card className="text-center">
-            <p className="text-[22px] font-bold text-text">{funcionesHabilitadas.length}</p>
-            <p className="text-[10.5px] font-bold uppercase tracking-wide text-text-faint">Funciones de IA en tu Plan</p>
-          </Card>
-        </div>
-        {funcionesHabilitadas.length > 0 ? (
-          <p className="mt-2 text-[11px] text-text-faint">{funcionesHabilitadas.join(" · ")}</p>
-        ) : null}
-      </section>
-
-      <section className="mb-8">
-        <h2 className="font-display mb-3 text-[13px] font-bold uppercase text-text">Comprar créditos</h2>
-        {paquetesIniciales.length === 0 ? (
-          <p className="text-[12px] text-text-faint">No hay paquetes disponibles en este momento.</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {paquetesIniciales.map((p) => (
-              <Card key={p.id} className="flex flex-col items-center gap-1 text-center">
-                <p className="text-[18px] font-bold text-text">{p.creditos}</p>
-                <p className="text-[10px] text-text-faint">créditos</p>
-                <p className="mb-2 text-[13px] font-semibold text-text">{formatCOP(p.precioCop)}</p>
-                <button
-                  type="button"
-                  disabled={comprando === p.id || !!cobro}
-                  onClick={() => onComprar(p.id)}
-                  className="w-full rounded-lg bg-accent px-3 py-1.5 text-[11px] font-bold uppercase text-ink disabled:opacity-50"
-                >
-                  {comprando === p.id ? "Abriendo..." : cobro ? "Esperando pago..." : "Comprar"}
-                </button>
-              </Card>
-            ))}
-          </div>
-        )}
-        <p className="mt-2 text-[10.5px] text-text-faint">Para paquetes Enterprise, contacta a soporte — se cotizan manualmente.</p>
-      </section>
 
       <SeccionMemoria negocioId={negocioId} memoriaInicial={memoriaInicial} />
       <SeccionPrompts negocioId={negocioId} promptsIniciales={promptsIniciales} />
 
       <section className="mb-8">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-[13px] font-bold uppercase text-text">Historial de consumo</h2>
+          <h2 className="font-display text-[13px] font-bold uppercase text-text">Historial de uso de IA</h2>
           {consumoInicial.length > 0 ? (
             <div className="flex items-center gap-3">
               <button type="button" onClick={exportarConsumoCsv} className="text-[10.5px] font-bold uppercase text-accent">
@@ -170,7 +94,7 @@ export function VistaAiWorkspace({
         </div>
         {consumoInicial.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-border px-4 py-10 text-center text-[12.5px] text-text-faint">
-            Todavía no consumiste créditos de IA.
+            Todavía no hay uso de IA registrado.
           </p>
         ) : (
           <ul className="flex flex-col gap-1.5">
@@ -180,7 +104,7 @@ export function VistaAiWorkspace({
                   <p className="font-semibold text-text">{c.funcion}</p>
                   <p className="text-[10.5px] text-text-faint">{new Date(c.createdAt).toLocaleString("es-CO", { timeZone: "America/Bogota" })}</p>
                 </div>
-                <span className="font-bold text-danger">-{c.creditosConsumidos}</span>
+                <span className="font-bold text-text-muted">{c.creditosConsumidos}</span>
               </li>
             ))}
           </ul>

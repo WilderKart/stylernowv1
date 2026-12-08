@@ -1,0 +1,29 @@
+-- Reversión manual de la 222. Solo para reactivar la venta con aprobación expresa.
+begin;
+drop trigger if exists pago_sin_venta_creditos_ia on public.pago;
+drop function if exists public.trg_pago_sin_venta_creditos_ia();
+alter table public.ai_paquete_creditos drop constraint if exists ai_paquete_creditos_venta_retirada;
+alter table public.ai_paquete_creditos alter column activo set default true;
+grant execute on function public.comprar_paquete_creditos_ia(uuid, uuid) to authenticated;
+grant execute on function public.actualizar_paquete_creditos_ia(uuid, numeric, boolean) to authenticated;
+-- Cuerpo original de la función (migración 067); la guardia operativa de la 167 se reinstala con la propia 167.
+create or replace function public.comprar_paquete_creditos_ia(p_negocio_id uuid, p_paquete_id uuid)
+returns public.pago
+language plpgsql security definer set search_path = public as $fn$
+declare
+  v_paquete public.ai_paquete_creditos;
+  v_pago public.pago;
+begin
+  perform public._exigir_operativo(p_negocio_id);
+  if not public.is_barberia_de(p_negocio_id) then raise exception 'NO_AUTORIZADO'; end if;
+  select * into v_paquete from public.ai_paquete_creditos where id = p_paquete_id and activo = true;
+  if not found or v_paquete.precio_cop is null then raise exception 'PAQUETE_NO_DISPONIBLE_AUTOSERVICIO'; end if;
+  insert into public.pago (negocio_id, tipo, monto, estado, pasarela, metadata)
+  values (p_negocio_id, 'PAQUETE_CREDITOS_IA', v_paquete.precio_cop, 'PENDIENTE', 'MERCADOPAGO', jsonb_build_object('paquete_id', p_paquete_id, 'creditos', v_paquete.creditos))
+  returning * into v_pago;
+  return v_pago;
+end;
+$fn$;
+revoke execute on function public.comprar_paquete_creditos_ia(uuid, uuid) from public, anon;
+-- Los pagos que la 222 pasó a RECHAZADO no se restauran solos; los paquetes se reactivan uno por uno con aprobación.
+commit;

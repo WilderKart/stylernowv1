@@ -36,11 +36,13 @@ export async function crearPreferenciaDePago(d: DatosCobro): Promise<Preferencia
     };
   })
     .from("pago")
-    .select("id, monto, estado, entorno")
+    .select("id, monto, estado, entorno, tipo")
     .eq("id", d.pagoId)
     .single();
-  const pago = data as { id: string; monto: number; estado: string; entorno: string | null } | null;
+  const pago = data as { id: string; monto: number; estado: string; entorno: string | null; tipo?: string | null } | null;
   if (!pago) throw new CobroNoDisponible("PAGO_NO_ENCONTRADO");
+  // La venta de créditos de IA está retirada de la oferta (migración 222).
+  if (pago.tipo === "PAQUETE_CREDITOS_IA") throw new CobroNoDisponible("La compra de créditos de IA no está disponible.");
   if (pago.estado !== "PENDIENTE") throw new CobroNoDisponible("PAGO_YA_PROCESADO");
   // Antes de cobrar algo de StylerNow se pueden exigir los datos fiscales (ajuste de la consola; apagado por defecto).
   const permitido = await (admin as unknown as { rpc?: (n: string, a: object) => Promise<{ data: unknown }> }).rpc?.call(admin, "fiscal_pago_puede_cobrarse", { p_pago_id: pago.id });
