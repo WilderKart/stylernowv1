@@ -1,0 +1,21 @@
+NOTICE:  INFO (dueño A): inserciones frenadas por un trigger, no por RLS/privilegio:
+NOTICE:  OK aislamiento (dueño A): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+NOTICE:  INFO (staff guardián A): inserciones frenadas por un trigger, no por RLS/privilegio:
+NOTICE:  OK aislamiento (staff guardián A): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+NOTICE:  INFO (cliente A): inserciones frenadas por un trigger, no por RLS/privilegio:
+NOTICE:  OK aislamiento (cliente A): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+NOTICE:  INFO (autenticado sin relación): inserciones frenadas por un trigger, no por RLS/privilegio:
+NOTICE:  OK aislamiento (autenticado sin relación): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+NOTICE:  INFO (anon): inserciones frenadas por un trigger, no por RLS/privilegio:
+NOTICE:  OK aislamiento (anon): 31 lecturas, 67 escrituras, 30 inserciones y 95 RPC sobre B rechazadas
+NOTICE:  OK 125: autorización NULL de iniciar/finalizar_atencion_reserva cerrada
+NOTICE:  OK 125: perfil.email inmutable por la API; invitaciones ajenas inaccesibles
+NOTICE:  OK 125: estado del negocio protegido en UPDATE
+NOTICE:  OK 125: alta por la API nace PENDIENTE_APROBACION / ESSENTIAL
+NOTICE:  OK 125: buffers de reserva y líneas de servicio solo por funciones
+NOTICE:  OK 125: el guardián edita su sede pero no la cambia de negocio
+NOTICE:  OK legítimo: el dueño A lee y edita lo suyo
+NOTICE:  OK legítimo: el staff A atiende su reserva y el guardián ve el resumen de su sede
+NOTICE:  OK legítimo: el cliente A ve lo suyo
+NOTICE:  OK legítimo: el dueño B ve sus fotos CRM, adjuntos y reembolsos
+NOTICE:  TODAS LAS PRUEBAS DE AISLAMIENTO MULTIEMPRESA PASARON

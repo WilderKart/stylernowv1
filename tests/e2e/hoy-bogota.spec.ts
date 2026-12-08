@@ -12,7 +12,7 @@ const SEDE = "10000000-0000-4000-8000-000000000011";
 const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
 const nocheBogota = new Date(`${hoy}T23:30:00-05:00`);
 
-const sql = (sentencia: string) => execFileSync("docker", ["exec", "-i", "supabase_db_stylernow", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-c", sentencia], { stdio: "pipe" });
+const sql = (sentencia: string) => execFileSync("docker", ["exec", "-i", process.env.E2E_DB_CONTAINER || "supabase_db_stylernow", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-c", sentencia], { stdio: "pipe" });
 
 const SEMILLA = `
   delete from public.limite_tasa_evento where clave like 'login-ip:%';

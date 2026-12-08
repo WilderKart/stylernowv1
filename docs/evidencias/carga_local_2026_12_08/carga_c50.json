@@ -1,0 +1,73 @@
+{
+  "fecha": "2026-12-08T19:19:30.860Z",
+  "destino": "http://127.0.0.1:3100",
+  "concurrencia": 50,
+  "segundos": 30.4,
+  "total": {
+    "peticiones": 1019,
+    "por_segundo": 33.5,
+    "errores": 0,
+    "tasa_error": 0,
+    "p50_ms": 1535,
+    "p95_ms": 2256,
+    "p99_ms": 2428,
+    "max_ms": 2710,
+    "por_estado": {
+      "200": 1019
+    }
+  },
+  "rutas": {
+    "/": {
+      "peticiones": 255,
+      "por_segundo": 8.4,
+      "errores": 0,
+      "tasa_error": 0,
+      "p50_ms": 1463,
+      "p95_ms": 2004,
+      "p99_ms": 2332,
+      "max_ms": 2442,
+      "por_estado": {
+        "200": 255
+      }
+    },
+    "/negocio/e2e-barberia": {
+      "peticiones": 255,
+      "por_segundo": 8.4,
+      "errores": 0,
+      "tasa_error": 0,
+      "p50_ms": 1951,
+      "p95_ms": 2404,
+      "p99_ms": 2623,
+      "max_ms": 2710,
+      "por_estado": {
+        "200": 255
+      }
+    },
+    "/negocio/e2e-barberia/reservar": {
+      "peticiones": 255,
+      "por_segundo": 8.4,
+      "errores": 0,
+      "tasa_error": 0,
+      "p50_ms": 812,
+      "p95_ms": 1215,
+      "p99_ms": 1450,
+      "max_ms": 1450,
+      "por_estado": {
+        "200": 255
+      }
+    },
+    "/para-negocios": {
+      "peticiones": 254,
+      "por_segundo": 8.3,
+      "errores": 0,
+      "tasa_error": 0,
+      "p50_ms": 1647,
+      "p95_ms": 1968,
+      "p99_ms": 2099,
+      "max_ms": 2126,
+      "por_estado": {
+        "200": 254
+      }
+    }
+  }
+}

@@ -6,7 +6,11 @@ import { createClient } from "@supabase/supabase-js";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cli = process.platform === "win32" ? ["supabase"] : ["npx", "supabase"];
-const comun = { cwd: raiz, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 };
+// E2E_SUPABASE_DIR / E2E_DB_CONTAINER / E2E_SIN_START permiten reutilizar una pila local ya levantada desde otra carpeta
+// (p. ej. la de pruebas de migraciones) sin arrancar una segunda. Sin esas variables el comportamiento no cambia.
+const dirSupabase = process.env.E2E_SUPABASE_DIR ? path.resolve(process.env.E2E_SUPABASE_DIR) : raiz;
+const contenedorDb = process.env.E2E_DB_CONTAINER || "supabase_db_stylernow";
+const comun = { cwd: dirSupabase, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 };
 
 function ejecutar(comando, args, opciones = {}) {
   const r =
@@ -26,7 +30,7 @@ function ejecutar(comando, args, opciones = {}) {
 }
 
 function sqlLocal(sentencias) {
-  ejecutar("docker", ["exec", "-i", "supabase_db_stylernow", "psql", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-q"], {
+  ejecutar("docker", ["exec", "-i", contenedorDb, "psql", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-q"], {
     input: sentencias,
   });
 }
@@ -55,7 +59,7 @@ const fallo = (mensaje, error) => {
 };
 
 async function main() {
-  ejecutar(cli[0], [...cli.slice(1), "start"]);
+  if (process.env.E2E_SIN_START !== "1") ejecutar(cli[0], [...cli.slice(1), "start"]);
   const estado = estadoLocal();
 
   const admin = createClient(estado.API_URL, estado.SERVICE_ROLE_KEY, {
@@ -142,6 +146,11 @@ async function main() {
 
     insert into public.sede (id, negocio_id, nombre, direccion, ciudad)
     values ('${SEDE_ID}'::uuid,'${NEGOCIO_ID}'::uuid,'Sede E2E','Calle 1 # 2-3','Cali');
+
+    -- Servicio fijo que usan las pruebas de WhatsApp manual (tests/e2e/whatsapp-manual.spec.ts) para sembrar sus citas.
+    insert into public.servicio (id, negocio_id, nombre, descripcion, duracion_minutos, precio_base, categoria_puntaje, estado)
+    values ('7f02ca36-4e43-4468-828b-775d0a95e01a'::uuid,'${NEGOCIO_ID}'::uuid,'Corte clásico','Corte con tijera y máquina',30,28000,'ESTANDAR','ACTIVO')
+    on conflict (id) do update set negocio_id = excluded.negocio_id, estado = 'ACTIVO';
 
     insert into public.staff (usuario_id, nombre, especialidad)
     values

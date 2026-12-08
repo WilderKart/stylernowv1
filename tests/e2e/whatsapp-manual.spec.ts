@@ -41,7 +41,7 @@ const SEMILLA_SQL = `
 
 test.beforeEach(() => {
   if (!/127.0.0.1|localhost/.test(process.env.E2E_BASE_URL ?? "http://127.0.0.1:3100")) throw new Error("Solo contra la base local");
-  execFileSync("docker", ["exec", "-i", "supabase_db_stylernow", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-c", SEMILLA_SQL], { stdio: "pipe" });
+  execFileSync("docker", ["exec", "-i", process.env.E2E_DB_CONTAINER || "supabase_db_stylernow", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-c", SEMILLA_SQL], { stdio: "pipe" });
 });
 
 async function bloquearWaMe(page: Page) {
@@ -304,7 +304,7 @@ function sembrarCitaCancelable() {
         from (select (now() at time zone 'America/Bogota')::date + 2 as d) x
       returning id)
     insert into public.reserva_servicio (reserva_id, servicio_id, precio_congelado_unitario) select id, '7f02ca36-4e43-4468-828b-775d0a95e01a', 28000 from r;`;
-  execFileSync("docker", ["exec", "-i", "supabase_db_stylernow", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-c", sql], { stdio: "pipe" });
+  execFileSync("docker", ["exec", "-i", process.env.E2E_DB_CONTAINER || "supabase_db_stylernow", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-c", sql], { stdio: "pipe" });
 }
 
 test("cancelar una reserva y avisar al cliente: abrir WhatsApp no cancela nada; el mensaje dice que ya está cancelada", async ({ page }) => {

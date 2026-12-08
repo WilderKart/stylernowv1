@@ -655,6 +655,13 @@ begin
   raise notice 'OK legítimo: el dueño A lee y edita lo suyo';
 end $$;
 
+-- Desde la migración 188 el check-in solo se permite el día de la cita (_reserva_es_hoy). La reserva de la fixture empieza en
+-- +30 h (la necesitan las comprobaciones de cancelación/reprogramación anteriores); aquí se mueve a hoy, como superusuario,
+-- solo para el recorrido legítimo del staff.
+reset role;
+update public.reserva set hora_inicio = now(), hora_fin = now() + interval '1 hour'
+ where id = '00000000-0000-0000-0005-0000000004a0';
+set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0005-0000000000a2","role":"authenticated"}', true);
 do $$
 declare r public.reserva;
