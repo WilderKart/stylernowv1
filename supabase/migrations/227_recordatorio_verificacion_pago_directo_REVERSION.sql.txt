@@ -1,0 +1,14 @@
+-- Reversión de la 227 (recordatorio para verificar un pago directo). Ejecutar a mano solo si se decide retirar el aviso.
+do $$ begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron')
+     and exists (select 1 from cron.job where jobname = 'pago_directo_por_vencer') then
+    perform cron.unschedule('pago_directo_por_vencer');
+  end if;
+end $$;
+drop function if exists public.notif_pago_directo_por_vencer();
+update public.notificacion_plantilla set activa = false where codigo = 'NEGOCIO_PAGO_DIRECTO_POR_VENCER' and negocio_id is null;
+-- Vuelve a la versión 1 del aviso inicial.
+update public.notificacion_plantilla set activa = false where codigo = 'NEGOCIO_PAGO_DIRECTO_REPORTADO' and negocio_id is null and version = 2;
+update public.notificacion_plantilla set activa = true  where codigo = 'NEGOCIO_PAGO_DIRECTO_REPORTADO' and negocio_id is null and version = 1;
+update public.notificacion_evento set esencial = false where codigo = 'NEGOCIO_PAGO_DIRECTO_REPORTADO';
+-- El evento NEGOCIO_PAGO_DIRECTO_POR_VENCER se deja en el catálogo: el outbox puede tener filas que lo referencian.
