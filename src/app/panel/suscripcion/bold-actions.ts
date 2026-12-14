@@ -11,7 +11,7 @@ import { z } from "zod";
  * el estado lo decide Bold y lo confirma el servidor. Nada de esto sale del navegador.
  */
 
-export type ResultadoPagoBold = { ok: true; url: string; pagoId: string } | { ok: false; mensaje: string };
+export type ResultadoPagoBold = { ok: true; url: string; pagoId: string; enProceso?: boolean } | { ok: false; mensaje: string };
 
 const MENSAJES: Record<string, string> = {
   BOLD_NO_DISPONIBLE: "El pago con Bold no está disponible por ahora. Usa otro medio de pago.",
@@ -87,7 +87,7 @@ export async function iniciarPagoPlanBold(negocioId: string, planCodigo?: string
           urlRetorno: urlSitio().startsWith("https://") ? `${urlSitio()}/panel/suscripcion?desde=pago&pasarela=bold` : null,
           emailPagador: user.email,
         });
-        return { ok: true, url: e.url, pagoId: e.pagoId };
+        return { ok: true, url: e.url, pagoId: e.pagoId, enProceso: e.enProceso === true };
       } catch (err) {
         // El cobro anterior ya no tenía enlace vigente (vencido o rechazado): se cerró y se crea uno nuevo, una sola vez.
         if (err instanceof ErrorBold && err.codigo === "ENLACE_CERRADO" && intento === 0) continue;

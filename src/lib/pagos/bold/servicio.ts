@@ -192,6 +192,8 @@ export interface EnlacePreparado {
   pagoId: string;
   url: string;
   enlaceId: string;
+  /** El enlace existe y Bold lo marca «en proceso» (p. ej. PSE esperando al banco): no se debe volver a pagar. */
+  enProceso?: boolean;
 }
 
 /**
@@ -211,7 +213,10 @@ export async function prepararEnlaceBold(
   const existente = await registroPorPago(admin, pagoId);
   if (existente) {
     const { resultado } = await confirmarCobroBold(pagoId, { admin });
-    if (resultado.estado === "PENDIENTE") return { pagoId, url: existente.checkout_url, enlaceId: existente.payment_link };
+    if (resultado.estado === "PENDIENTE") {
+      const actual = await registroPorPago(admin, pagoId);
+      return { pagoId, url: existente.checkout_url, enlaceId: existente.payment_link, enProceso: actual?.estado_enlace === "PROCESSING" };
+    }
     throw new ErrorBold(resultado.estado === "APROBADO" ? "PAGO_YA_PROCESADO" : "ENLACE_CERRADO");
   }
 

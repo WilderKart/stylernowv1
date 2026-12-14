@@ -226,7 +226,7 @@ export function VistaSuscripcion({
     setProcesando(null);
     if (!res.ok) return avisarPago(res.mensaje, () => void onPagarPlan(planCodigo));
     ultimaAccionPago.current = () => void onPagarPlanBold(planCodigo);
-    setCobroBold({ pagoId: res.pagoId, url: res.url, titulo: `Plan ${planCodigo}` });
+    setCobroBold({ pagoId: res.pagoId, url: res.url, titulo: `Plan ${planCodigo}`, enProceso: res.enProceso });
   }
 
   function onDowngrade(planCodigo: PlanCodigo) { setDowngradePendiente(planCodigo); }

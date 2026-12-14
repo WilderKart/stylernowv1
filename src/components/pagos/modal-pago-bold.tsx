@@ -22,9 +22,11 @@ export interface CobroBold {
   pagoId: string;
   url: string;
   titulo?: string;
+  /** Bold ya tiene una transacción de este cobro esperando al banco (PSE): no se abre otra vez el checkout. */
+  enProceso?: boolean;
 }
 
-type Fase = "esperando" | "tardando" | "aprobado" | "rechazado" | "revision";
+type Fase = "esperando" | "enProceso" | "tardando" | "aprobado" | "rechazado" | "revision";
 
 export function ModalPagoBold({
   cobro,
@@ -40,12 +42,13 @@ export function ModalPagoBold({
   const [fase, setFase] = useState<Fase>("esperando");
   const pagoId = cobro?.pagoId ?? null;
   const url = cobro?.url ?? null;
+  const enProceso = cobro?.enProceso === true;
 
   useEffect(() => {
-    if (!url) return;
+    if (!url || enProceso) return;
     // El navegador puede bloquear la pestaña (se abre tras una espera): el botón «Abrir Bold» es el respaldo.
     window.open(url, "_blank", "noopener,noreferrer");
-  }, [url]);
+  }, [url, enProceso]);
 
   const [verificaciones, setVerificaciones] = useState(0);
   useEffect(() => {
@@ -96,6 +99,11 @@ export function ModalPagoBold({
       titulo: "Completa el pago en Bold",
       texto: "Abrimos el pago seguro de Bold en otra pestaña. Cuando termines, esta ventana se actualiza sola. Si cerraste la pestaña, puedes abrirla de nuevo.",
     },
+    enProceso: {
+      icono: <Clock className="size-9 text-accent-text" aria-hidden />,
+      titulo: "Tu pago está en proceso",
+      texto: "Bold está esperando la respuesta de tu banco. No pagues de nuevo: podrían cobrarte dos veces. Cuando el banco confirme, tu plan se activa solo; puede tardar unos minutos.",
+    },
     tardando: {
       icono: <Clock className="size-9 text-accent-text" aria-hidden />,
       titulo: "Seguimos esperando la confirmación",
@@ -117,7 +125,8 @@ export function ModalPagoBold({
       texto: "Bold reporta un cobro que no podemos aplicar automáticamente. No vuelvas a pagar: el equipo de StylerNow lo revisará.",
     },
   };
-  const c = contenido[fase];
+  const faseVista: Fase = fase === "esperando" && enProceso ? "enProceso" : fase;
+  const c = contenido[faseVista];
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[var(--scrim)] p-4 sm:items-center" role="presentation">
@@ -136,12 +145,12 @@ export function ModalPagoBold({
           {cobro.titulo ? <p className="m-0 text-[12px] text-text-faint">{cobro.titulo}</p> : null}
         </div>
         <div className="mt-5 flex flex-col gap-2">
-          {fase === "esperando" ? (
+          {faseVista === "esperando" ? (
             <Button type="button" variant="secondary" onClick={() => window.open(cobro.url, "_blank", "noopener,noreferrer")}>
               Abrir Bold
             </Button>
           ) : null}
-          {fase === "tardando" ? (
+          {faseVista === "enProceso" || fase === "tardando" ? (
             <Button
               type="button"
               variant="secondary"
@@ -150,7 +159,7 @@ export function ModalPagoBold({
                 setVerificaciones((v) => v + 1);
               }}
             >
-              Verificar de nuevo
+              {faseVista === "enProceso" ? "Verificar ahora" : "Verificar de nuevo"}
             </Button>
           ) : null}
           {fase === "aprobado" ? (

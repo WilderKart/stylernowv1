@@ -490,6 +490,19 @@ describe("dos clics simultáneos sobre «Pagar con Bold»", () => {
   });
 });
 
+describe("cobro con el enlace en proceso (PSE esperando al banco)", () => {
+  it("se reutiliza el enlace y se avisa enProceso para no pedir otro pago", async () => {
+    vi.resetModules();
+    const { prepararEnlaceBold } = await import("@/lib/pagos/bold/servicio");
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify({ payload: { id: String(url).split("/").pop(), status: "PROCESSING", total: 139900, is_sandbox: true, merchant_id: "M-1" } }))));
+    const fila = registro({ estado_enlace: "PROCESSING" });
+    const { admin } = fakeAdmin(fila, { pago: { id: PAGO, negocio_id: NEGOCIO, monto: 139900, estado: "PENDIENTE", pasarela: "BOLD", tipo: "SUSCRIPCION", metadata: { concepto: "PLAN" } } });
+    const r = await prepararEnlaceBold(PAGO, { descripcion: "Plan", urlRetorno: null }, admin);
+    expect(r.url).toBe(fila.checkout_url);
+    expect(r.enProceso).toBe(true);
+  });
+});
+
 describe("freno de consultas desde el navegador", () => {
   it("no se vuelve a consultar a Bold si se consultó hace menos de 3 s", () => {
     const ahora = Date.parse("2026-12-14T12:00:10Z");
