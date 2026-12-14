@@ -23,6 +23,8 @@ export const test = base.extend({
     page.on("console", (m) => {
       if (m.type() !== "error") return;
       if (m.text().includes("/_next/hmr")) return;
+      // Pila local sin el servicio Realtime (p. ej. la de pruebas de Bold): solo con la variable explícita.
+      if (process.env.E2E_SIN_REALTIME === "1" && m.text().includes("/realtime/v1/websocket")) return;
       errores.push(`console: ${m.text()}`);
     });
     page.on("response", (r) => {

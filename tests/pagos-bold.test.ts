@@ -16,7 +16,7 @@ vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
 
 import { BOLD_API_BASE, BoldNoConfigurado, ErrorBold, boldConfigurado, crearEnlaceBold, obtenerEnlaceBold, type EnlaceBold } from "@/lib/pagos/bold/cliente";
 import { firmaBold, verificarFirmaBold } from "@/lib/pagos/bold/firma";
-import { confirmarCobroBold, type AdminBold, type RegistroBold } from "@/lib/pagos/bold/servicio";
+import { confirmarCobroBold, consultadoRecientemente, type AdminBold, type RegistroBold } from "@/lib/pagos/bold/servicio";
 import { procesarWebhookBold } from "@/lib/pagos/bold/webhook";
 
 const SECRETO = "llave-secreta-de-produccion-ficticia";
@@ -34,14 +34,20 @@ function enlace(sobre: Partial<EnlaceBold> = {}): EnlaceBold {
 }
 
 type Llamada = { n: string; a: Record<string, unknown> };
-function fakeAdmin(reg: RegistroBold | null, opciones: { aplicar?: unknown; registrar?: boolean } = {}) {
+function fakeAdmin(reg: RegistroBold | null, opciones: { aplicar?: unknown; registrar?: boolean; pago?: Record<string, unknown> | null; conocido?: string | null } = {}) {
   const llamadas: Llamada[] = [];
   const vistos = new Set<string>();
   const admin: AdminBold = {
-    from: () => ({
+    from: (tabla: string) => ({
       select: () => ({
         eq: (_c: string, v: string) => ({
-          maybeSingle: async () => ({ data: reg && (v === reg.pago_id || v === reg.payment_link || v === reg.referencia) ? reg : null, error: null }),
+          maybeSingle: async () => {
+            if (tabla === "pago") {
+              const base = reg ? { id: reg.pago_id, negocio_id: reg.negocio_id, monto: reg.monto, pasarela: "BOLD", metadata: { concepto: "PLAN" } } : null;
+              return { data: opciones.pago === undefined ? base : opciones.pago, error: null };
+            }
+            return { data: reg && (v === reg.pago_id || v === reg.payment_link || v === reg.referencia) ? reg : null, error: null };
+          },
         }),
       }),
     }),
@@ -53,6 +59,7 @@ function fakeAdmin(reg: RegistroBold | null, opciones: { aplicar?: unknown; regi
         vistos.add(id);
         return { data: opciones.registrar === false ? false : nuevo, error: null };
       }
+      if (n === "bold_comercio_conocido") return { data: opciones.conocido ?? null, error: null };
       if (n === "bold_aplicar_evento") return { data: opciones.aplicar ?? { procesado: true }, error: null };
       return { data: null, error: null };
     },
@@ -231,6 +238,34 @@ describe("confirmarCobroBold (verificación contra Bold antes de activar)", () =
     f = fakeAdmin(registro(), { aplicar: { procesado: false, motivo: "YA_PROCESADO" } });
     expect((await confirmarCobroBold(PAGO, { admin: f.admin, consultar: async () => enlace() })).resultado.estado).toBe("SIN_CAMBIOS");
   });
+  it("asociación: el cobro debe ser de Bold, del mismo negocio y del mismo monto que el enlace", async () => {
+    for (const pago of [
+      { id: PAGO, negocio_id: "99999999-9999-4999-8999-999999999999", monto: 139900, pasarela: "BOLD", metadata: { concepto: "PLAN" } },
+      { id: PAGO, negocio_id: NEGOCIO, monto: 5, pasarela: "BOLD", metadata: { concepto: "PLAN" } },
+      { id: PAGO, negocio_id: NEGOCIO, monto: 139900, pasarela: "MERCADOPAGO", metadata: { concepto: "PLAN" } },
+    ]) {
+      const { admin, llamadas } = fakeAdmin(registro(), { pago });
+      const consultar = vi.fn(async () => enlace());
+      const r = await confirmarCobroBold(PAGO, { admin, consultar });
+      expect(r.resultado).toEqual({ estado: "REQUIERE_REVISION", motivo: "ASOCIACION_NO_COINCIDE" });
+      expect(aplicados(llamadas)).toHaveLength(0);
+    }
+  });
+  it("comercio: webhook y consulta con comercios distintos → revisión", async () => {
+    const { admin, llamadas } = fakeAdmin(registro());
+    const r = await confirmarCobroBold(PAGO, { admin, consultar: async () => enlace({ idComercio: "M-1" }), idComercioWebhook: "M-OTRO" });
+    expect(r.resultado).toEqual({ estado: "REQUIERE_REVISION", motivo: "COMERCIO_NO_COINCIDE" });
+    expect(aplicados(llamadas)).toHaveLength(0);
+  });
+  it("comercio: distinto del que ya cobró en ese ambiente, o ausente cuando ya hay uno conocido → revisión; igual → aprueba", async () => {
+    let f = fakeAdmin(registro(), { conocido: "M-REAL" });
+    expect((await confirmarCobroBold(PAGO, { admin: f.admin, consultar: async () => enlace({ idComercio: "M-1" }) })).resultado.estado).toBe("REQUIERE_REVISION");
+    expect(aplicados(f.llamadas)).toHaveLength(0);
+    f = fakeAdmin(registro(), { conocido: "M-1" });
+    expect((await confirmarCobroBold(PAGO, { admin: f.admin, consultar: async () => enlace({ idComercio: null }) })).resultado.estado).toBe("REQUIERE_REVISION");
+    f = fakeAdmin(registro(), { conocido: "M-1" });
+    expect((await confirmarCobroBold(PAGO, { admin: f.admin, consultar: async () => enlace({ idComercio: "M-1" }) })).resultado.estado).toBe("APROBADO");
+  });
   it("cobro sin enlace de Bold → no consulta ni aplica", async () => {
     const { admin, llamadas } = fakeAdmin(null);
     const consultar = vi.fn();
@@ -373,6 +408,96 @@ describe("webhook POST /api/webhooks/bold", () => {
     const f = fakeAdmin(registro());
     f.admin.rpc = async (n: string) => (n === "webhook_registrar" ? { data: null, error: { message: "caída" } } : { data: null, error: null });
     expect((await correr(pedido(evento("SALE_APPROVED", "LNK_TEST0001"), ""), f)).res.status).toBe(500);
+  });
+});
+
+describe("una firma de pruebas válida NO activa sin reconsultar y verificar en Bold", () => {
+  const respuesta = (payload: object, status = 200) => new Response(JSON.stringify({ payload }), { status });
+  async function correr(fetchSim: typeof fetch, extra: Partial<RegistroBold> = {}) {
+    vi.stubGlobal("fetch", vi.fn(fetchSim));
+    const f = fakeAdmin(registro(extra));
+    const pend: Promise<void>[] = [];
+    const cuerpo = evento("SALE_APPROVED", "LNK_TEST0001", { data: { payment_id: "PAY-1", merchant_id: "M-1", metadata: { reference: "LNK_TEST0001" } } });
+    const res = await procesarWebhookBold(pedido(cuerpo, ""), { admin: f.admin, despues: (t) => void pend.push(t()) });
+    await Promise.all(pend);
+    return { res, f, fetchMock: globalThis.fetch as unknown as ReturnType<typeof vi.fn> };
+  }
+  const aplicados = (l: Llamada[]) => l.filter((x) => x.n === "bold_aplicar_evento");
+  it("el webhook dice SALE_APPROVED pero Bold responde que el enlace sigue ACTIVE → no se activa", async () => {
+    const { res, f, fetchMock } = await correr(async () => respuesta({ id: "LNK_TEST0001", status: "ACTIVE", total: 139900, is_sandbox: true }));
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toBe("https://integrations.api.bold.co/online/link/v1/LNK_TEST0001");
+    expect(aplicados(f.llamadas)).toHaveLength(0);
+  });
+  it("Bold no responde → no se activa y el evento queda pendiente", async () => {
+    const { f } = await correr(async () => { throw new Error("red"); });
+    expect(aplicados(f.llamadas)).toHaveLength(0);
+    expect(f.llamadas.find((l) => l.n === "webhook_registrar_resultado")!.a.p_procesado).toBe(false);
+  });
+  it("Bold dice PAID con monto distinto → no se activa", async () => {
+    const { f } = await correr(async () => respuesta({ id: "LNK_TEST0001", status: "PAID", total: 100, is_sandbox: true, merchant_id: "M-1", transaction_id: "T" }));
+    expect(aplicados(f.llamadas)).toHaveLength(0);
+  });
+  it("Bold dice PAID pero is_sandbox=false para un registro de pruebas → no se activa", async () => {
+    const { f } = await correr(async () => respuesta({ id: "LNK_TEST0001", status: "PAID", total: 139900, is_sandbox: false, merchant_id: "M-1", transaction_id: "T" }));
+    expect(aplicados(f.llamadas)).toHaveLength(0);
+  });
+  it("Bold sin is_sandbox → no se activa (ambiente no verificable)", async () => {
+    const { f } = await correr(async () => respuesta({ id: "LNK_TEST0001", status: "PAID", total: 139900, merchant_id: "M-1", transaction_id: "T" }));
+    expect(aplicados(f.llamadas)).toHaveLength(0);
+  });
+  it("comercio del webhook distinto al de Bold → no se activa", async () => {
+    const { f } = await correr(async () => respuesta({ id: "LNK_TEST0001", status: "PAID", total: 139900, is_sandbox: true, merchant_id: "M-DISTINTO", transaction_id: "T" }));
+    expect(aplicados(f.llamadas)).toHaveLength(0);
+  });
+  it("todo coincide (enlace, monto, moneda, ambiente, comercio, negocio) → se aplica una vez", async () => {
+    const { f } = await correr(async () => respuesta({ id: "LNK_TEST0001", status: "PAID", total: 139900, currency: "COP", is_sandbox: true, merchant_id: "M-1", transaction_id: "T-9", payment_method: "PSE" }));
+    expect(aplicados(f.llamadas)).toHaveLength(1);
+    expect(aplicados(f.llamadas)[0].a).toMatchObject({ p_id_transaccion: "T-9", p_estado: "APROBADO" });
+  });
+});
+
+describe("dos clics simultáneos sobre «Pagar con Bold»", () => {
+  it("se crean dos enlaces en Bold pero solo uno se registra; ambos clics reciben el mismo enlace", async () => {
+    vi.resetModules();
+    const { prepararEnlaceBold } = await import("@/lib/pagos/bold/servicio");
+    let n = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "POST") { n += 1; return new Response(JSON.stringify({ payload: { payment_link: `LNK_CLIC000${n}`, url: `https://checkout.bold.co/payment/LNK_CLIC000${n}` } })); }
+      return new Response(JSON.stringify({ payload: { id: String(url).split("/").pop(), status: "ACTIVE", total: 139900, is_sandbox: true } }));
+    }));
+    let guardado: RegistroBold | null = null;
+    const pagoFila = { id: PAGO, monto: 139900, estado: "PENDIENTE", pasarela: "BOLD", tipo: "SUSCRIPCION" };
+    const admin: AdminBold = {
+      from: (tabla: string) => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: tabla === "pago" ? pagoFila : guardado, error: null }) }) }) }),
+      rpc: async (nombre: string, a: object) => {
+        if (nombre === "bold_registrar_enlace") {
+          await new Promise((r) => setTimeout(r, 5));
+          if (guardado) return { data: null, error: { message: "PAGO_YA_TIENE_ENLACE" } };
+          const x = a as Record<string, string | boolean>;
+          guardado = registro({ payment_link: String(x.p_payment_link), checkout_url: String(x.p_checkout_url), referencia: String(x.p_referencia) });
+          return { data: guardado, error: null };
+        }
+        return { data: null, error: null };
+      },
+    };
+    const datos = { descripcion: "Plan", urlRetorno: null };
+    const [a, b] = await Promise.all([prepararEnlaceBold(PAGO, datos, admin), prepararEnlaceBold(PAGO, datos, admin)]);
+    expect(a.url).toBe(b.url);
+    expect(n).toBe(2); // el segundo enlace queda sin usar en Bold
+    expect(guardado).not.toBeNull();
+  });
+});
+
+describe("freno de consultas desde el navegador", () => {
+  it("no se vuelve a consultar a Bold si se consultó hace menos de 3 s", () => {
+    const ahora = Date.parse("2026-12-14T12:00:10Z");
+    expect(consultadoRecientemente({ ultima_consulta_at: "2026-12-14T12:00:08Z" }, ahora)).toBe(true);
+    expect(consultadoRecientemente({ ultima_consulta_at: "2026-12-14T12:00:06Z" }, ahora)).toBe(false);
+    expect(consultadoRecientemente({ ultima_consulta_at: null }, ahora)).toBe(false);
+    expect(consultadoRecientemente({ ultima_consulta_at: "basura" }, ahora)).toBe(false);
+    expect(consultadoRecientemente({ ultima_consulta_at: "2026-12-14T12:00:20Z" }, ahora)).toBe(false); // reloj adelantado: no bloquea
   });
 });
 

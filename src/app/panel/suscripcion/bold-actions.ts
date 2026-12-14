@@ -1,7 +1,7 @@
 "use server";
 
 import { boldConfigurado, ErrorBold } from "@/lib/pagos/bold/cliente";
-import { confirmarCobroBold, prepararEnlaceBold } from "@/lib/pagos/bold/servicio";
+import { adminBold, confirmarCobroBold, consultadoRecientemente, prepararEnlaceBold, registroPorPago } from "@/lib/pagos/bold/servicio";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
@@ -119,6 +119,9 @@ export async function consultarEstadoPagoBold(pagoId: string): Promise<EstadoPag
   let enRevision = false;
   if (pago.estado === "PENDIENTE" || pago.estado === "RECHAZADO") {
     try {
+      // Freno del lado del servidor: varias pestañas o un cliente alterado no pueden martillar la API de Bold.
+      const reg = await registroPorPago(adminBold(), id.data);
+      if (reg && consultadoRecientemente(reg)) return { estado: pago.estado === "RECHAZADO" ? "RECHAZADO" : "PENDIENTE" };
       const { resultado } = await confirmarCobroBold(id.data);
       enRevision = resultado.estado === "REQUIERE_REVISION";
       pago = (await leer()) ?? pago;

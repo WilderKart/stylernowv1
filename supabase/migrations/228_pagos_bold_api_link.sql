@@ -223,6 +223,17 @@ end $$;
 revoke all on function public.bold_aplicar_evento(uuid, text, public.pago_estado, jsonb) from public, anon, authenticated;
 grant execute on function public.bold_aplicar_evento(uuid, text, public.pago_estado, jsonb) to service_role;
 
+-- Comercio de Bold que cobra para StylerNow en cada ambiente: el de la primera transacción aprobada de ese ambiente.
+-- Una transacción posterior con otro comercio no se aplica sola (queda en revisión). No hay variable de entorno para esto.
+create or replace function public.bold_comercio_conocido(p_is_sandbox boolean)
+returns text language sql stable security definer set search_path = public as $$
+  select b.merchant_id from public.pago_bold b join public.pago p on p.id = b.pago_id
+   where b.is_sandbox = p_is_sandbox and b.merchant_id is not null and p.estado in ('APROBADO', 'REEMBOLSADO_PARCIAL', 'REEMBOLSADO')
+   order by p.procesado_at nulls last, b.created_at limit 1
+$$;
+revoke all on function public.bold_comercio_conocido(boolean) from public, anon, authenticated;
+grant execute on function public.bold_comercio_conocido(boolean) to service_role;
+
 -- Cobros de Bold por conciliar (el webhook puede no llegar: en pruebas Bold no lo envía solo) y huérfanos sin enlace.
 create or replace function public.bold_pendientes_conciliar(p_limite int default 30)
 returns table (pago_id uuid) language sql stable security definer set search_path = public as $$

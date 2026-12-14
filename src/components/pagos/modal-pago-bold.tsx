@@ -12,7 +12,11 @@ import { useEffect, useState } from "react";
  * Es la misma pantalla para pruebas y producción: el ambiente solo se ve en la consola de administración.
  */
 
-const SONDEO_MS = 4000;
+/** Espera progresiva entre consultas (ms): empieza rápido y se aleja para no saturar al servidor ni a Bold. */
+const ESPERAS_MS = [4000, 4000, 4000, 6000, 8000, 10000, 15000, 20000, 30000];
+const OCULTA_MS = 30000;
+/** Pasado este tiempo se deja de preguntar sola; el plan igualmente se activa por el aviso de Bold. */
+const LIMITE_MS = 20 * 60_000;
 
 export interface CobroBold {
   pagoId: string;
@@ -20,7 +24,7 @@ export interface CobroBold {
   titulo?: string;
 }
 
-type Fase = "esperando" | "aprobado" | "rechazado" | "revision";
+type Fase = "esperando" | "tardando" | "aprobado" | "rechazado" | "revision";
 
 export function ModalPagoBold({
   cobro,
@@ -43,26 +47,39 @@ export function ModalPagoBold({
     window.open(url, "_blank", "noopener,noreferrer");
   }, [url]);
 
+  const [verificaciones, setVerificaciones] = useState(0);
   useEffect(() => {
     if (!pagoId || fase !== "esperando") return;
     let activo = true;
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    const inicio = Date.now();
+    let intento = 0;
+    const programar = (ms: number) => {
+      temporizador = setTimeout(consultar, ms);
+    };
     const consultar = async () => {
+      if (!activo) return;
+      if (Date.now() - inicio > LIMITE_MS) return setFase("tardando");
+      // Pestaña en segundo plano: no se consulta, solo se vuelve a mirar más tarde.
+      if (document.hidden) return programar(OCULTA_MS);
       try {
         const r = await consultarEstadoPagoBold(pagoId);
         if (!activo) return;
-        if (r.estado === "APROBADO") setFase("aprobado");
-        else if (r.estado === "EN_REVISION") setFase("revision");
-        else if (r.estado === "RECHAZADO") setFase("rechazado");
+        if (r.estado === "APROBADO") return setFase("aprobado");
+        if (r.estado === "EN_REVISION") return setFase("revision");
+        if (r.estado === "RECHAZADO") return setFase("rechazado");
       } catch {
-        /* un fallo de red no cambia el estado: se pregunta de nuevo en el siguiente sondeo */
+        /* un fallo de red no cambia el estado: se pregunta de nuevo con más espera */
       }
+      intento += 1;
+      programar(ESPERAS_MS[Math.min(intento, ESPERAS_MS.length - 1)]);
     };
-    const t = setInterval(consultar, SONDEO_MS);
+    programar(ESPERAS_MS[0]);
     return () => {
       activo = false;
-      clearInterval(t);
+      if (temporizador) clearTimeout(temporizador);
     };
-  }, [pagoId, fase]);
+  }, [pagoId, fase, verificaciones]);
 
   useEffect(() => {
     if (!cobro) return;
@@ -78,6 +95,11 @@ export function ModalPagoBold({
       icono: <Loader2 className="size-9 animate-spin text-accent-text" aria-hidden />,
       titulo: "Completa el pago en Bold",
       texto: "Abrimos el pago seguro de Bold en otra pestaña. Cuando termines, esta ventana se actualiza sola. Si cerraste la pestaña, puedes abrirla de nuevo.",
+    },
+    tardando: {
+      icono: <Clock className="size-9 text-accent-text" aria-hidden />,
+      titulo: "Seguimos esperando la confirmación",
+      texto: "Todavía no recibimos la confirmación de Bold. Si ya pagaste, tu plan se activa solo cuando Bold lo confirme; puedes cerrar esta ventana. También puedes verificar de nuevo ahora.",
     },
     aprobado: {
       icono: <CheckCircle2 className="size-9 text-[var(--pn-green,#166b47)]" aria-hidden />,
@@ -117,6 +139,18 @@ export function ModalPagoBold({
           {fase === "esperando" ? (
             <Button type="button" variant="secondary" onClick={() => window.open(cobro.url, "_blank", "noopener,noreferrer")}>
               Abrir Bold
+            </Button>
+          ) : null}
+          {fase === "tardando" ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setFase("esperando");
+                setVerificaciones((v) => v + 1);
+              }}
+            >
+              Verificar de nuevo
             </Button>
           ) : null}
           {fase === "aprobado" ? (

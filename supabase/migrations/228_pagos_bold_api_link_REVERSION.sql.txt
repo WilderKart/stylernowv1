@@ -122,6 +122,7 @@ grant execute on function public.aplicar_evento_pago(uuid, text, public.pago_est
 drop trigger if exists trg_libro_bold_prueba on public.libro_movimiento;
 drop function if exists public.trg_libro_bold_prueba();
 drop function if exists public.pagos_plataforma_admin_listar(text, text, text, int, int);
+drop function if exists public.bold_comercio_conocido(boolean);
 drop function if exists public.bold_cerrar_sin_enlace(int);
 drop function if exists public.bold_pendientes_conciliar(int);
 drop function if exists public.bold_aplicar_evento(uuid, text, public.pago_estado, jsonb);

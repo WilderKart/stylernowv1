@@ -78,6 +78,7 @@ begin
   perform pg_temp.ok(p2.id = p.id, 'B3 · repetir la solicitud reutiliza el mismo cobro');
   begin perform public.bold_solicitar_pago_plan(n, 'ESSENTIAL', 'MENSUAL'); e := 'sin error'; exception when others then e := sqlerrm; end;
   perform pg_temp.ok(e = 'PAGO_SUSCRIPCION_EN_PROCESO', 'B3 · otro plan con un cobro abierto se bloquea');
+  insert into _f values ('pago_bold', p.id);
   perform pg_temp.sistema();
 
   begin perform public.bold_registrar_enlace(p.id, 'LNK_AAAA1111', 'https://checkout.bold.co/payment/LNK_AAAA1111', 'SNREF1', null, 'ACTIVE', null); e := 'sin error';
@@ -113,6 +114,7 @@ begin
   r := pg_temp.aplicar_b(p.id, 'BTX-9', 'APROBADO');
   perform pg_temp.ok(r->>'motivo' = 'DOBLE_COBRO_EN_REVISION', 'B5 · segundo cobro aprobado queda en revisión');
 
+  perform pg_temp.ok(public.bold_comercio_conocido(true) = 'MERCH-1' and public.bold_comercio_conocido(false) is null, 'B5 · el comercio esperado de cada ambiente sale de la primera transacción aprobada');
   perform pg_temp.ok(exists (select 1 from public.libro_movimiento where pago_id = p.id)
       and not exists (select 1 from public.libro_movimiento where pago_id = p.id and (sentido <> 'INFORMATIVO' or estado = 'CONFIRMADO')), 'B6 · el libro de un cobro de prueba es informativo (no suma ingreso)');
   perform pg_temp.ok(not exists (select 1 from public.documento_fiscal where pago_id = p.id), 'B6 · Bold no genera documento fiscal (clasificación pendiente del contador)');
@@ -121,12 +123,14 @@ end $$;
 select pg_temp.como(pg_temp.f('dueno'));
 set local role authenticated;
 do $$
-declare e text; v_pago uuid := (select id from public.pago where pasarela = 'BOLD' limit 1);
+declare e text; v_pago uuid := pg_temp.f('pago_bold');
 begin
   begin perform public.bold_registrar_enlace(v_pago, 'LNK_X', 'https://checkout.bold.co/x', 'X', true, 'ACTIVE', null); e := 'sin error'; exception when others then e := sqlerrm; end;
   perform pg_temp.ok(e like '%permission denied%', 'B7 · authenticated no puede registrar enlaces');
   begin perform public.bold_aplicar_evento(v_pago, 'T', 'APROBADO', '{}'); e := 'sin error'; exception when others then e := sqlerrm; end;
   perform pg_temp.ok(e like '%permission denied%', 'B7 · authenticated no puede aplicar eventos de pago');
+  begin perform public.bold_comercio_conocido(true); e := 'sin error'; exception when others then e := sqlerrm; end;
+  perform pg_temp.ok(e like '%permission denied%', 'B7 · authenticated no puede leer el comercio esperado');
   begin perform public.bold_actualizar_enlace(v_pago, 'PAID'); e := 'sin error'; exception when others then e := sqlerrm; end;
   perform pg_temp.ok(e like '%permission denied%', 'B7 · authenticated no puede actualizar el enlace');
   begin insert into public.pago_bold (pago_id, negocio_id, payment_link, checkout_url, referencia, monto, is_sandbox) values (v_pago, pg_temp.f('neg'), 'LNK_Z1', 'https://checkout.bold.co/z', 'Z', 1, true); e := 'sin error'; exception when others then e := sqlerrm; end;

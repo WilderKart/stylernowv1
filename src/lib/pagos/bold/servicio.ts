@@ -32,6 +32,16 @@ export interface RegistroBold {
   is_sandbox: boolean;
   estado_enlace: string;
   transaction_id: string | null;
+  merchant_id?: string | null;
+  ultima_consulta_at?: string | null;
+}
+
+/** Mínimo entre consultas a Bold por cobro cuando las pide un navegador (el webhook y el cron no se limitan). */
+export const MIN_MS_ENTRE_CONSULTAS = 3_000;
+
+export function consultadoRecientemente(r: Pick<RegistroBold, "ultima_consulta_at">, ahora = Date.now(), ventanaMs = MIN_MS_ENTRE_CONSULTAS): boolean {
+  const t = r.ultima_consulta_at ? Date.parse(r.ultima_consulta_at) : NaN;
+  return Number.isFinite(t) && ahora - t >= 0 && ahora - t < ventanaMs;
 }
 
 export type ResultadoBold =
@@ -80,13 +90,22 @@ async function abrirRevision(admin: AdminBold, pagoId: string, tipo: string, tx:
  */
 export async function confirmarCobroBold(
   pagoId: string,
-  opciones: { idTransaccionWebhook?: string | null; admin?: AdminBold; consultar?: (id: string) => Promise<EnlaceBold> } = {}
+  opciones: { idTransaccionWebhook?: string | null; idComercioWebhook?: string | null; admin?: AdminBold; consultar?: (id: string) => Promise<EnlaceBold> } = {}
 ): Promise<{ resultado: ResultadoBold; traza: TrazaBold }> {
   const admin = opciones.admin ?? adminBold();
   const consultar = opciones.consultar ?? obtenerEnlaceBold;
   const b = await registroPorPago(admin, pagoId);
   if (!b) return { resultado: { estado: "SIN_CAMBIOS", motivo: "SIN_ENLACE_BOLD" }, traza: trazaVacia() };
   const traza: TrazaBold = { pagoId, negocioId: b.negocio_id, estadoProveedor: null, esSandbox: b.is_sandbox };
+
+  // Asociación: el cobro, el negocio y el monto guardados en `pago` deben ser los del enlace. Nada de esto viene del webhook.
+  const { data: pagoData } = await admin.from("pago").select("id, negocio_id, monto, pasarela, metadata").eq("id", pagoId).maybeSingle();
+  const pagoFila = pagoData as { negocio_id: string; monto: number | string; pasarela: string | null; metadata: { concepto?: string } | null } | null;
+  if (!pagoFila) return { resultado: { estado: "SIN_CAMBIOS", motivo: "PAGO_NO_ENCONTRADO" }, traza };
+  if (pagoFila.pasarela !== "BOLD" || pagoFila.negocio_id !== b.negocio_id || Number(pagoFila.monto) !== Number(b.monto) || pagoFila.metadata?.concepto !== "PLAN") {
+    await abrirRevision(admin, pagoId, "CUENTA_NO_COINCIDE", b.transaction_id ?? "", { motivo: "ASOCIACION_NO_COINCIDE" });
+    return { resultado: { estado: "REQUIERE_REVISION", motivo: "ASOCIACION_NO_COINCIDE" }, traza };
+  }
 
   const e = await consultar(b.payment_link);
   traza.estadoProveedor = e.estado;
@@ -129,6 +148,15 @@ export async function confirmarCobroBold(
     if (e.moneda !== null && e.moneda.toUpperCase() !== "COP") {
       await abrirRevision(admin, pagoId, "MONTO_NO_COINCIDE", idTx ?? b.payment_link, { motivo: "MONEDA_NO_COINCIDE", moneda: e.moneda });
       return { resultado: { estado: "REQUIERE_REVISION", motivo: "MONEDA_NO_COINCIDE" }, traza };
+    }
+    // Comercio: lo que informan Bold (consulta), el webhook y lo guardado deben coincidir entre sí y con el comercio que ya
+    // cobró antes en este mismo ambiente. La primera transacción aprobada de un ambiente fija el comercio esperado.
+    const vistos = new Set([b.merchant_id, e.idComercio, opciones.idComercioWebhook].filter((x): x is string => Boolean(x)));
+    const conocido = ((await admin.rpc("bold_comercio_conocido", { p_is_sandbox: b.is_sandbox })).data as string | null) ?? null;
+    const actual = [...vistos][0] ?? null;
+    if (vistos.size > 1 || (conocido && (!actual || actual !== conocido))) {
+      await abrirRevision(admin, pagoId, "CUENTA_NO_COINCIDE", idTx ?? b.payment_link, { motivo: vistos.size > 1 ? "COMERCIO_INCONSISTENTE" : "COMERCIO_NO_COINCIDE" });
+      return { resultado: { estado: "REQUIERE_REVISION", motivo: "COMERCIO_NO_COINCIDE" }, traza };
     }
     const r = await admin.rpc("bold_aplicar_evento", {
       p_pago_id: pagoId,

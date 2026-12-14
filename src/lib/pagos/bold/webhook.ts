@@ -58,6 +58,7 @@ export async function procesarWebhookBold(request: Request, opciones: OpcionesWe
   const tipo = (texto(cuerpo.type, 40) ?? "SIN_TIPO").toUpperCase();
   const referencia = texto(cuerpo.data?.metadata?.reference, 100);
   const idPago = texto(cuerpo.data?.payment_id, 80);
+  const idComercio = texto(cuerpo.data?.merchant_id, 80);
 
   const alertar = (codigo: string, detalle: DetalleAlerta = {}, severidad: "warning" | "error" = "error") =>
     enviarAlertaOperativa({ tipo: "WEBHOOK_ERROR", titulo: `Webhook Bold: ${codigo}`, detalle: { codigo, tipo, ...detalle }, severidad });
@@ -126,7 +127,7 @@ export async function procesarWebhookBold(request: Request, opciones: OpcionesWe
   const tarea = async () => {
     try {
       if (tipo === "SALE_APPROVED" || tipo === "SALE_REJECTED") {
-        const { resultado: r, traza } = await confirmar(registro.pago_id, { idTransaccionWebhook: idPago, admin });
+        const { resultado: r, traza } = await confirmar(registro.pago_id, { idTransaccionWebhook: idPago, idComercioWebhook: idComercio, admin });
         const etiqueta = "motivo" in r ? `${r.estado}:${r.motivo}` : r.estado;
         await resultado(true, etiqueta, traza);
         if (r.estado === "REQUIERE_REVISION") await alertar(`REQUIERE_REVISION:${r.motivo}`, { pago_id: registro.pago_id }, "warning");
