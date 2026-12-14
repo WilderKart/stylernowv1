@@ -37,7 +37,7 @@ export async function crearPreferenciaDePago(d: DatosCobro): Promise<Preferencia
     };
   })
     .from("pago")
-    .select("id, monto, estado, entorno, tipo, metadata")
+    .select("id, monto, estado, entorno, tipo, metadata, pasarela")
     .eq("id", d.pagoId)
     .single();
   const pago = data as {
@@ -47,8 +47,11 @@ export async function crearPreferenciaDePago(d: DatosCobro): Promise<Preferencia
     entorno: string | null;
     tipo: string;
     metadata: { concepto?: string } | null;
+    pasarela?: string | null;
   } | null;
   if (!pago) throw new CobroNoDisponible("PAGO_NO_ENCONTRADO");
+  // Un cobro de Bold nunca se envía a Mercado Pago (tiene su propio enlace y su propia confirmación).
+  if (pago.pasarela === "BOLD") throw new CobroNoDisponible("PAGO_DE_OTRO_PROVEEDOR");
   // Cobros de funciones fuera del alcance del lanzamiento (reservas por Mercado Pago, adicionales, publicidad).
   const fueraDeAlcance = funcionDeCobro(pago.tipo, pago.metadata?.concepto);
   if (fueraDeAlcance && !funcionHabilitada(fueraDeAlcance)) throw new CobroNoDisponible(MENSAJE_NO_DISPONIBLE);

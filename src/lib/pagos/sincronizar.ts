@@ -303,6 +303,18 @@ async function aplicar(pagoId: string, pagoPasarela: PagoPasarela): Promise<Resu
 
 /** Camino del retorno del checkout y del polling de la pantalla de pago. */
 export async function sincronizarPago(pagoId: string): Promise<ResultadoSincronizacion> {
+  // Cobros de Bold (API Link): su estado se confirma contra Bold, no contra Mercado Pago. Mercado Pago no se toca.
+  const { data: pasarelaDelPago } = await (createAdminClient() as unknown as {
+    from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { maybeSingle: () => Promise<{ data: { pasarela: string | null } | null }> } } };
+  })
+    .from("pago")
+    .select("pasarela")
+    .eq("id", pagoId)
+    .maybeSingle();
+  if (pasarelaDelPago?.pasarela === "BOLD") {
+    const { confirmarCobroBold } = await import("./bold/servicio");
+    return (await confirmarCobroBold(pagoId)).resultado;
+  }
   // Se consulta con el token de la cuenta en la que se cobró (negocio o plataforma).
   const cuenta = await cuentaDePago(pagoId);
   const pasarela = await buscarPagoPorReferencia(pagoId, cuenta.token);

@@ -4,6 +4,7 @@ import { useTextos } from "@/components/panel/terminologia-contexto";
 import { EmptyState, Panel, Poster, Status } from "@/components/brutal";
 import { SelectorPlanes } from "@/components/planes/selector-planes";
 import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { ModalPagoBold, type CobroBold } from "@/components/pagos/modal-pago-bold";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CatalogoPais } from "@/lib/planes/catalogo";
@@ -23,6 +24,7 @@ import {
   type PlanCatalogo,
   type PlanCodigo,
 } from "./actions";
+import { iniciarPagoPlanBold } from "./bold-actions";
 import type { FundadorActivo } from "./datos";
 import { obtenerDispositivoId, rasgosDelEquipo } from "@/lib/prueba/huella-dispositivo";
 import { iniciarPrueba } from "./prueba";
@@ -90,6 +92,7 @@ const T0 = {
   pagarIntro:
     "Pagas con Mercado Pago a StylerNow. Tu plan se activa cuando Mercado Pago confirma el pago; no guardamos datos de tu tarjeta ni hacemos cobros automáticos.",
   pagarBoton: (plan: string, monto: string) => `Pagar ${plan} · ${monto}`,
+  pagarBold: "Pagar con Bold (PSE, tarjeta, Nequi…)",
   esperando: "Esperando la confirmación de Mercado Pago…",
   historial: "Historial de pagos del plan",
   historialVacio: "Todavía no has hecho pagos de plan.",
@@ -121,6 +124,7 @@ export function VistaSuscripcion({
   fundador,
   configPrueba,
   pagos,
+  boldDisponible = false,
 }: {
   negocioId: string;
   suscripcionInicial: MiSuscripcion;
@@ -130,6 +134,7 @@ export function VistaSuscripcion({
   fundador: FundadorActivo | null;
   configPrueba: ConfigPrueba;
   pagos: PagoSuscripcion[];
+  boldDisponible?: boolean;
 }) {
   const T = useTextos(T0);
   const router = useRouter();
@@ -139,6 +144,7 @@ export function VistaSuscripcion({
   const [downgradePendiente, setDowngradePendiente] = useState<PlanCodigo | null>(null);
   const [motivoBaja, setMotivoBaja] = useState("");
   const [cobro, setCobro] = useState<CobroModal | null>(null);
+  const [cobroBold, setCobroBold] = useState<CobroBold | null>(null);
   const ultimaAccionPago = useRef<(() => void) | null>(null);
 
   const esRequierePlan = suscripcion.estado === "REQUIERE_PLAN";
@@ -173,6 +179,16 @@ export function VistaSuscripcion({
     if (!res.ok) return setError(res.mensaje);
     ultimaAccionPago.current = () => void onPagarPlan(planCodigo);
     setCobro({ pagoId: res.pagoId, preferenciaId: res.preferenciaId, url: res.url, titulo: `Plan ${planCodigo}` });
+  }
+
+  async function onPagarPlanBold(planCodigo: PlanCodigo) {
+    setProcesando("pagar-plan-bold");
+    setError(null);
+    const res = await iniciarPagoPlanBold(negocioId, planCodigo, ciclo);
+    setProcesando(null);
+    if (!res.ok) return setError(res.mensaje);
+    ultimaAccionPago.current = () => void onPagarPlanBold(planCodigo);
+    setCobroBold({ pagoId: res.pagoId, url: res.url, titulo: `Plan ${planCodigo}` });
   }
 
   function onDowngrade(planCodigo: PlanCodigo) { setDowngradePendiente(planCodigo); }
@@ -289,6 +305,16 @@ export function VistaSuscripcion({
         onAprobado={() => window.location.reload()}
         onReintentar={() => {
           setCobro(null);
+          ultimaAccionPago.current?.();
+        }}
+      />
+      <ModalPagoBold
+        key={cobroBold?.pagoId ?? "sin-cobro-bold"}
+        cobro={cobroBold}
+        onCerrar={() => setCobroBold(null)}
+        onAprobado={() => window.location.reload()}
+        onReintentar={() => {
+          setCobroBold(null);
           ultimaAccionPago.current?.();
         }}
       />
@@ -496,6 +522,11 @@ export function VistaSuscripcion({
                 <Button className="w-full" loading={procesando === "pagar-plan"} disabled={Boolean(cobro)} onClick={() => onPagarPlan(codigo)}>
                   {T.pagarBoton(p.nombre, monto)}
                 </Button>
+                {boldDisponible && (suscripcion.paisCodigo || "CO") === "CO" ? (
+                  <Button className="w-full" variant="secondary" loading={procesando === "pagar-plan-bold"} disabled={Boolean(cobro) || Boolean(cobroBold)} onClick={() => onPagarPlanBold(codigo)}>
+                    {T.pagarBold}
+                  </Button>
+                ) : null}
               </Panel>
             );
           })() : null}

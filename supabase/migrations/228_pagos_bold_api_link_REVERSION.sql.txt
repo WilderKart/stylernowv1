@@ -1,0 +1,143 @@
+-- REVERSIÓN de 228_pagos_bold_api_link.sql. Solo con autorización. No borra datos: si pago_bold tiene filas, se archiva.
+begin;
+create or replace function public.aplicar_evento_pago(p_pago_id uuid, p_id_transaccion text, p_estado public.pago_estado, p_payload jsonb default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_pago public.pago;
+  v_tx text := nullif(btrim(coalesce(p_id_transaccion, '')), '');
+  v_concepto text;
+  v_monto numeric;
+  v_live boolean;
+  v_otro uuid;
+  v_caso text;
+  v_bloqueo text;
+begin
+  select * into v_pago from public.pago where id = p_pago_id for update;
+  -- Disputa resuelta a favor: la misma transacción vuelve a aprobada. El beneficio YA se entregó (solo se disputa un cobro
+  -- aplicado), así que se restaura el estado sin pasar por la función base ni reactivar nada.
+  if found and v_pago.estado = 'EN_DISPUTA' and p_estado = 'APROBADO'
+     and (v_tx is null or v_pago.id_transaccion_pasarela is not distinct from v_tx) then
+    if v_tx is null then return jsonb_build_object('procesado', false, 'motivo', 'TRANSACCION_NO_COINCIDE', 'requiere_reembolso', false); end if;
+    update public.pago set estado = case when coalesce(monto_reembolsado, 0) > 0 then 'REEMBOLSADO_PARCIAL' else 'APROBADO' end::public.pago_estado,
+           updated_at = now() where id = p_pago_id;
+    insert into public.evento_auditoria (entidad_tipo, entidad_id, accion, actor_tipo, negocio_id, payload_antes, payload_despues)
+    values ('pago', p_pago_id, 'PAGO_DISPUTA_RESUELTA', 'SISTEMA', v_pago.negocio_id,
+            jsonb_build_object('estado', 'EN_DISPUTA'), jsonb_build_object('id_transaccion', v_tx));
+    return jsonb_build_object('procesado', false, 'motivo', 'DISPUTA_RESUELTA_SIN_REAPLICAR', 'requiere_reembolso', false,
+                              'reserva_id', v_pago.reserva_id);
+  end if;
+  if not found or not public._pago_es_ingreso_stylernow(v_pago) then
+    return public._aplicar_evento_pago_base(p_pago_id, p_id_transaccion, p_estado, p_payload);
+  end if;
+  v_concepto := coalesce(v_pago.metadata->>'concepto', '');
+
+  -- Evidencia por intento: nunca se pierde, aunque el cobro cambie de estado después.
+  if v_tx is not null then
+    begin v_monto := nullif(p_payload->>'transaction_amount', '')::numeric; exception when others then v_monto := null; end;
+    begin v_live := (p_payload->>'live_mode')::boolean; exception when others then v_live := null; end;
+    insert into public.pago_intento (pago_id, id_transaccion, estado, monto, live_mode, detalle)
+    values (p_pago_id, v_tx, p_estado, v_monto, v_live,
+            jsonb_strip_nulls(jsonb_build_object('status', p_payload->>'status', 'status_detail', p_payload->>'status_detail',
+                                                 'payment_type_id', p_payload->>'payment_type_id')))
+    on conflict (proveedor, id_transaccion) do update
+      set estado = case when public.pago_intento.estado = 'APROBADO' then public.pago_intento.estado else excluded.estado end,
+          updated_at = now();
+  end if;
+
+  -- Barberos adicionales ya trata duplicados y pagos tardíos en su propia ruta (174/175).
+  if v_concepto = 'STAFF_EXTRA' then
+    return public._aplicar_evento_pago_base(p_pago_id, p_id_transaccion, p_estado, p_payload);
+  end if;
+
+  -- Segundo cargo APROBADO distinto sobre una intención ya cobrada (en cualquier estado posterior: aprobado, reembolsado…).
+  if p_estado = 'APROBADO' and v_pago.estado not in ('PENDIENTE', 'RECHAZADO') and v_tx is not null
+     and v_pago.id_transaccion_pasarela is not null and v_pago.id_transaccion_pasarela <> v_tx then
+    perform public.pago_revision_abrir(p_pago_id, 'DOBLE_COBRO', v_tx,
+      jsonb_build_object('transaccion_aplicada', v_pago.id_transaccion_pasarela, 'transaccion_adicional', v_tx,
+                         'monto_cobro', v_pago.monto, 'monto_adicional', p_payload->>'transaction_amount'));
+    return jsonb_build_object('procesado', false, 'motivo', 'DOBLE_COBRO_EN_REVISION', 'requiere_reembolso', false);
+  end if;
+
+  if p_estado = 'APROBADO' and v_pago.estado in ('PENDIENTE', 'RECHAZADO') and v_tx is not null then
+    if v_pago.metadata ? 'cerrado_por' then
+      -- Un aviso repetido de la misma transacción no abre un segundo caso.
+      select r.tipo into v_caso from public.pago_revision r
+       where r.pago_id = p_pago_id and r.id_transaccion = v_tx and r.tipo in ('DOBLE_COBRO', 'PAGO_TARDIO_SUSTITUIDO') limit 1;
+      if v_caso is null then
+        perform public.pago_revision_abrir(p_pago_id, 'PAGO_TARDIO_SUSTITUIDO', v_tx, jsonb_build_object('motivo', 'COBRO_CERRADO'));
+      end if;
+      return jsonb_build_object('procesado', false, 'requiere_reembolso', false,
+        'motivo', case when v_caso = 'DOBLE_COBRO' then 'DOBLE_COBRO_EN_REVISION' else 'PAGO_TARDIO_EN_REVISION' end);
+    end if;
+    -- Misma obligación pagada dos veces, SIN importar el orden de llegada: hay otro cobro aprobado DESPUÉS de que este se creara
+    -- (ambos estuvieron abiertos a la vez) y alguno de los dos pasó por un rechazo. Las aprobaciones de un negocio se serializan.
+    perform pg_advisory_xact_lock(hashtextextended('cobro-stylernow:' || v_pago.negocio_id::text, 0));
+    select x.id into v_otro from public.pago x
+     where x.negocio_id = v_pago.negocio_id and x.id <> v_pago.id
+       and x.estado in ('APROBADO', 'REEMBOLSADO_PARCIAL')
+       and x.procesado_at >= v_pago.created_at
+       and public._pago_obligacion(x) = public._pago_obligacion(v_pago)
+       -- El estado del propio cobro cubre los rechazos anteriores a esta migración, que no tienen fila en pago_intento.
+       and (v_pago.estado = 'RECHAZADO'
+            or exists (select 1 from public.pago_intento i where i.pago_id in (x.id, v_pago.id) and i.estado = 'RECHAZADO'))
+     limit 1;
+    if v_otro is not null then
+      perform public.pago_revision_abrir(p_pago_id, 'DOBLE_COBRO', v_tx,
+        jsonb_build_object('otro_pago', v_otro, 'obligacion', public._pago_obligacion(v_pago), 'monto_adicional', p_payload->>'transaction_amount'));
+      -- No activa nada y queda cerrado: el dinero consta en pago_intento y decide una persona.
+      update public.pago set estado = 'RECHAZADO', procesado_at = coalesce(procesado_at, now()), updated_at = now(),
+             metadata = metadata || jsonb_build_object('cerrado_por', 'DOBLE_COBRO')
+       where id = p_pago_id;
+      return jsonb_build_object('procesado', false, 'motivo', 'DOBLE_COBRO_EN_REVISION', 'requiere_reembolso', false);
+    end if;
+    -- Rechazo y luego aprobación en la misma preferencia: la aprobación auténtica se procesa.
+    if v_pago.estado = 'RECHAZADO' then
+      -- Reabrir nunca deshace una decisión posterior (suspensión, cancelación, activación manual) ni revive cobros viejos.
+      v_bloqueo := case
+        when v_pago.created_at < now() - interval '7 days' then 'COBRO_ANTIGUO'
+        when exists (select 1 from public.negocio g where g.id = v_pago.negocio_id and g.estado <> 'ACTIVO') then 'NEGOCIO_NO_ACTIVO'
+        when public._pago_obligacion(v_pago) = 'PLAN' and exists (select 1 from public.suscripcion s where s.negocio_id = v_pago.negocio_id
+               and (s.estado = 'CANCELADA' or s.activacion_manual
+                    or (s.estado = 'SUSPENDIDA' and coalesce(s.suspendido_causa, 'IMPAGO') <> 'IMPAGO'))) then 'SUSCRIPCION_NO_ADMITE_COBRO'
+      end;
+      if v_bloqueo is not null then
+        perform public.pago_revision_abrir(p_pago_id, 'PAGO_TARDIO_SUSTITUIDO', v_tx,
+          jsonb_build_object('motivo', v_bloqueo, 'monto_adicional', p_payload->>'transaction_amount'));
+        update public.pago set metadata = metadata || jsonb_build_object('cerrado_por', 'REVISION'), updated_at = now() where id = p_pago_id;
+        return jsonb_build_object('procesado', false, 'motivo', 'PAGO_TARDIO_EN_REVISION', 'requiere_reembolso', false);
+      end if;
+      update public.pago set estado = 'PENDIENTE', procesado_at = null, updated_at = now() where id = p_pago_id;
+      insert into public.evento_auditoria (entidad_tipo, entidad_id, accion, actor_tipo, negocio_id, payload_antes, payload_despues)
+      values ('pago', p_pago_id, 'PAGO_REABIERTO_POR_APROBACION', 'SISTEMA', v_pago.negocio_id,
+              jsonb_build_object('estado', 'RECHAZADO', 'id_transaccion', v_pago.id_transaccion_pasarela),
+              jsonb_build_object('id_transaccion_aprobada', v_tx));
+    end if;
+  end if;
+
+  return public._aplicar_evento_pago_base(p_pago_id, p_id_transaccion, p_estado, p_payload);
+end $$;
+revoke all on function public.aplicar_evento_pago(uuid, text, public.pago_estado, jsonb) from public, anon, authenticated;
+grant execute on function public.aplicar_evento_pago(uuid, text, public.pago_estado, jsonb) to service_role;
+
+drop trigger if exists trg_libro_bold_prueba on public.libro_movimiento;
+drop function if exists public.trg_libro_bold_prueba();
+drop function if exists public.pagos_plataforma_admin_listar(text, text, text, int, int);
+drop function if exists public.bold_cerrar_sin_enlace(int);
+drop function if exists public.bold_pendientes_conciliar(int);
+drop function if exists public.bold_aplicar_evento(uuid, text, public.pago_estado, jsonb);
+drop function if exists public.bold_actualizar_enlace(uuid, text, text, text, text);
+drop function if exists public.bold_registrar_enlace(uuid, text, text, text, boolean, text, timestamptz);
+drop function if exists public.bold_solicitar_pago_plan(uuid, public.plan_codigo, text);
+drop function if exists public.bold_habilitado();
+drop function if exists public._pago_proveedor(public.pago);
+do $$ begin
+  if to_regclass('public.pago_bold') is not null then
+    if exists (select 1 from public.pago_bold) then
+      alter table public.pago_bold rename to pago_bold_archivo_228;
+    else
+      drop table public.pago_bold;
+    end if;
+  end if;
+end $$;
+delete from public.feature_flag where clave = 'pagos_bold';
+commit;

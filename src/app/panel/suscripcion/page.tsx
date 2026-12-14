@@ -2,6 +2,7 @@ import { EmptyState } from "@/components/brutal";
 import { PanelNav } from "@/components/panel/panel-nav";
 import { verificarAccesoPanel } from "@/lib/auth/verificar-acceso-panel";
 import { obtenerCatalogoPais } from "@/lib/planes/catalogo";
+import { boldDisponible } from "./bold-actions";
 import { listarPagosSuscripcion, obtenerCatalogoPlanes, obtenerMiSuscripcion } from "./actions";
 import { obtenerConfigPrueba } from "./config-prueba";
 import { obtenerFacturacionNegocio } from "./facturacion-actions";
@@ -17,13 +18,14 @@ export default async function SuscripcionPage() {
   const contexto = await verificarAccesoPanel(["BARBERIA"], "/panel/suscripcion");
   const negocioId = contexto.negocioId!;
 
-  const [suscripcionRes, planesRes, uso, configPrueba, pagosRes, facturacionRes] = await Promise.all([
+  const [suscripcionRes, planesRes, uso, configPrueba, pagosRes, facturacionRes, boldOk] = await Promise.all([
     obtenerMiSuscripcion(negocioId),
     obtenerCatalogoPlanes(),
     obtenerUsoNegocio(negocioId),
     obtenerConfigPrueba(),
     listarPagosSuscripcion(negocioId),
     obtenerFacturacionNegocio(negocioId),
+    boldDisponible(),
   ]);
 
   if (!suscripcionRes.ok) {
@@ -56,6 +58,7 @@ export default async function SuscripcionPage() {
         fundador={uso.fundador}
         configPrueba={configPrueba}
         pagos={pagosRes.ok ? pagosRes.data : []}
+        boldDisponible={boldOk}
       />
       {/* Solo Colombia en esta fase; si la base aún no tiene el módulo, la sección no aparece. */}
       {facturacionRes.ok && (suscripcionRes.data.paisCodigo || "CO") === "CO" ? (

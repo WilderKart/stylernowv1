@@ -4,6 +4,7 @@ import { ejecutarFacturacion } from "@/lib/facturacion/ejecutar";
 import { procesarOutbox } from "@/lib/notificaciones/worker";
 import { procesarReembolsosPendientes } from "@/lib/pagos/reembolsos";
 import { reconciliarPagosPendientes, reconciliarReintegros } from "@/lib/pagos/sincronizar";
+import { reconciliarCobrosBold } from "@/lib/pagos/bold/servicio";
 import { ejecutarCicloSuscripciones } from "@/lib/planes/ciclo-suscripciones";
 import { portadorCoincide } from "@/lib/seguridad/secreto-portador";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -128,6 +129,7 @@ export async function GET(request: NextRequest) {
     return data;
   });
   resultado.conciliacion_pagos = await ejecutarTarea("conciliacion_pagos", async () => reconciliarPagosPendientes(30));
+  resultado.conciliacion_bold = await ejecutarTarea("conciliacion_bold", async () => reconciliarCobrosBold(30));
   resultado.adicionales = await ejecutarTarea("adicionales", async () => {
     const { data, error } = await (admin as unknown as RpcSinTipos).rpc("adicional_mantenimiento_srv", {});
     if (error) throw new Error(error.message);

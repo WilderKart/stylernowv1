@@ -192,6 +192,7 @@ async function reanudarCobroPendiente(
     .eq("negocio_id", negocioId)
     .eq("tipo", "SUSCRIPCION")
     .eq("estado", "PENDIENTE")
+    .or("pasarela.is.null,pasarela.neq.BOLD")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
