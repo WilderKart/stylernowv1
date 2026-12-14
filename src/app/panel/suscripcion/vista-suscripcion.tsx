@@ -4,6 +4,7 @@ import { useTextos } from "@/components/panel/terminologia-contexto";
 import { EmptyState, Panel, Poster, Status } from "@/components/brutal";
 import { SelectorPlanes } from "@/components/planes/selector-planes";
 import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { AvisoPago, type AvisoPagoDatos } from "@/components/pagos/aviso-pago";
 import { ModalPagoBold, type CobroBold } from "@/components/pagos/modal-pago-bold";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -145,6 +146,7 @@ export function VistaSuscripcion({
   const [motivoBaja, setMotivoBaja] = useState("");
   const [cobro, setCobro] = useState<CobroModal | null>(null);
   const [cobroBold, setCobroBold] = useState<CobroBold | null>(null);
+  const [aviso, setAviso] = useState<AvisoPagoDatos | null>(null);
   const ultimaAccionPago = useRef<(() => void) | null>(null);
 
   const esRequierePlan = suscripcion.estado === "REQUIERE_PLAN";
@@ -161,12 +163,48 @@ export function VistaSuscripcion({
   const planSel = catalogo?.planes.find((p) => p.codigo === seleccion) ?? null;
   const estadoInfo = T.estados[suscripcion.estado] ?? { tono: "info" as const, texto: suscripcion.estado };
 
+  /** Un pago que no puede avanzar nunca queda en silencio: se avisa en el centro de la pantalla con el motivo y, si aplica, cómo corregirlo. */
+  function avisarPago(mensaje: string, reanudarMercadoPago?: () => void) {
+    if (/facturaci[oó]n|fiscal/i.test(mensaje)) {
+      setAviso({
+        titulo: "Ojo: faltan tus datos de facturación",
+        texto:
+          "Para poder pagar tu plan primero debes llenar y guardar tus datos de facturación (tipo de persona, documento, nombre y correo). Con ellos StylerNow te emite la factura electrónica. Cuando los guardes, vuelve a pulsar «Pagar».",
+        accion: {
+          etiqueta: "Ir a mis datos de facturación",
+          onClick: () => {
+            setAviso(null);
+            const destino = document.getElementById("datos-facturacion");
+            destino?.scrollIntoView({ behavior: "smooth", block: "start" });
+            window.setTimeout(() => destino?.querySelector<HTMLElement>("input, select")?.focus({ preventScroll: true }), 500);
+          },
+        },
+      });
+      return;
+    }
+    if (reanudarMercadoPago && /otro medio/i.test(mensaje)) {
+      setAviso({
+        titulo: "Ya tienes un pago abierto con Mercado Pago",
+        texto: "Antes de pagar con otro medio debes completar ese pago o esperar a que se cierre. Puedes retomarlo ahora mismo.",
+        accion: {
+          etiqueta: "Continuar con Mercado Pago",
+          onClick: () => {
+            setAviso(null);
+            reanudarMercadoPago();
+          },
+        },
+      });
+      return;
+    }
+    setAviso({ titulo: "No pudimos iniciar el pago", texto: mensaje });
+  }
+
   async function onUpgrade(planCodigo: PlanCodigo) {
     setProcesando(planCodigo);
     setError(null);
     const res = await iniciarUpgrade(negocioId, planCodigo);
     setProcesando(null);
-    if (!res.ok) return setError(res.mensaje);
+    if (!res.ok) return avisarPago(res.mensaje);
     ultimaAccionPago.current = () => void onUpgrade(planCodigo);
     setCobro({ pagoId: res.pagoId, preferenciaId: res.preferenciaId, url: res.url, titulo: `Upgrade a ${planCodigo}` });
   }
@@ -176,7 +214,7 @@ export function VistaSuscripcion({
     setError(null);
     const res = await iniciarPagoPlan(negocioId, planCodigo, ciclo);
     setProcesando(null);
-    if (!res.ok) return setError(res.mensaje);
+    if (!res.ok) return avisarPago(res.mensaje);
     ultimaAccionPago.current = () => void onPagarPlan(planCodigo);
     setCobro({ pagoId: res.pagoId, preferenciaId: res.preferenciaId, url: res.url, titulo: `Plan ${planCodigo}` });
   }
@@ -186,7 +224,7 @@ export function VistaSuscripcion({
     setError(null);
     const res = await iniciarPagoPlanBold(negocioId, planCodigo, ciclo);
     setProcesando(null);
-    if (!res.ok) return setError(res.mensaje);
+    if (!res.ok) return avisarPago(res.mensaje, () => void onPagarPlan(planCodigo));
     ultimaAccionPago.current = () => void onPagarPlanBold(planCodigo);
     setCobroBold({ pagoId: res.pagoId, url: res.url, titulo: `Plan ${planCodigo}` });
   }
@@ -308,6 +346,7 @@ export function VistaSuscripcion({
           ultimaAccionPago.current?.();
         }}
       />
+      <AvisoPago aviso={aviso} onCerrar={() => setAviso(null)} />
       <ModalPagoBold
         key={cobroBold?.pagoId ?? "sin-cobro-bold"}
         cobro={cobroBold}
@@ -452,7 +491,7 @@ export function VistaSuscripcion({
           className="mb-6"
         />
       ) : (
-        <section className="mb-6 flex flex-col gap-4">
+        <section id="elegir-plan" className="mb-6 flex scroll-mt-24 flex-col gap-4">
           <h2 className="section">{T.elegir}</h2>
           <SelectorPlanes
             catalogo={catalogo}

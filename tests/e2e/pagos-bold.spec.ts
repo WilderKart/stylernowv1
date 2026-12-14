@@ -145,3 +145,51 @@ test("administración: la consola muestra Bold en Prueba y filtra por proveedor 
   await page.getByRole("link", { name: "Producción", exact: true }).click();
   await expect(page.getByText("No hay cobros con estos filtros.")).toBeVisible();
 });
+
+test("aviso en el centro cuando faltan los datos de facturación y lleva a completarlos", async ({ page }) => {
+  sql(`update public.facturacion_control set exigir_perfil_antes_de_pagar = true; delete from public.perfil_fiscal_negocio where negocio_id = '${NEGOCIO}';`);
+  try {
+    const enlacesAntes = sql(`select count(*) from public.pago_bold where negocio_id = '${NEGOCIO}'`);
+    await abrirPlan(page);
+    await botonBold(page).click();
+    const aviso = page.getByRole("alertdialog");
+    await expect(aviso).toContainText("faltan tus datos de facturación", { timeout: 30_000 });
+    await page.mouse.move(2, 2); // el puntero sobre el aviso pausa la cuenta regresiva
+    await expect(aviso).toContainText("Se cierra en");
+    await aviso.getByRole("button", { name: "Ir a mis datos de facturación" }).click();
+    await expect(aviso).toBeHidden();
+    await expect(page.locator("#datos-facturacion")).toBeInViewport();
+    // Con X: se cierra sin hacer nada más.
+    await botonBold(page).click();
+    await expect(aviso).toBeVisible({ timeout: 30_000 });
+    await aviso.getByRole("button", { name: "Cerrar aviso" }).click();
+    await expect(aviso).toBeHidden();
+    expect(sql(`select count(*) from public.pago_bold where negocio_id = '${NEGOCIO}'`)).toBe(enlacesAntes); // sin datos de facturación no se crea ningún enlace
+  } finally {
+    sql(`update public.facturacion_control set exigir_perfil_antes_de_pagar = false`);
+  }
+});
+
+test("aviso cuando ya hay un pago abierto con otro medio, y se cierra solo con la cuenta regresiva", async ({ page }) => {
+  sql(`insert into public.pago (negocio_id, tipo, monto, estado, pasarela, metadata) values ('${NEGOCIO}', 'SUSCRIPCION', 48930, 'PENDIENTE', 'MERCADOPAGO', '{"concepto":"PLAN","plan_codigo_nuevo":"STUDIO","ciclo":"MENSUAL"}'::jsonb)`);
+  await abrirPlan(page);
+  await botonBold(page).click();
+  const aviso = page.getByRole("alertdialog");
+  await expect(aviso).toContainText("Ya tienes un pago abierto con Mercado Pago", { timeout: 30_000 });
+  await expect(aviso.getByRole("button", { name: "Continuar con Mercado Pago" })).toBeVisible();
+  // Cuenta regresiva: sin mover el puntero sobre el aviso, se cierra solo (12 s).
+  await page.mouse.move(2, 2);
+  await expect(aviso).toBeHidden({ timeout: 20_000 });
+});
+
+test("«Pagar y reactivar» del aviso superior lleva a la selección de plan estando en la misma pantalla", async ({ page }) => {
+  sql(`update public.suscripcion set estado = 'REQUIERE_PLAN' where negocio_id = '${NEGOCIO}'`);
+  await abrirPlan(page);
+  const enlace = page.getByRole("link", { name: "Pagar y reactivar" });
+  await expect(enlace).toHaveAttribute("href", /#elegir-plan$/);
+  await page.mouse.wheel(0, 3000);
+  await enlace.scrollIntoViewIfNeeded().catch(() => {});
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.getByRole("link", { name: "Pagar y reactivar" }).first().evaluate((a) => (a as HTMLElement).click());
+  await expect(page.locator("#elegir-plan")).toBeInViewport({ timeout: 10_000 });
+});

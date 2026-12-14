@@ -43,7 +43,7 @@ export function BannerSuscripcion({ estado, puedePagar }: { estado: EstadoOperat
       {puedePagar && estado.puedePagar ? (
         <>
           {" · "}
-          <Link href="/panel/suscripcion" className="font-bold underline">
+          <Link href="/panel/suscripcion#elegir-plan" className="font-bold underline">
             Pagar y reactivar
           </Link>
         </>
