@@ -51,6 +51,27 @@ export function ModalPagoBold({
   }, [url, enProceso]);
 
   const [verificaciones, setVerificaciones] = useState(0);
+  const [verificandoAhora, setVerificandoAhora] = useState(false);
+  const [ultimaConsulta, setUltimaConsulta] = useState<string | null>(null);
+
+  /** Consulta inmediata pedida por la persona: siempre deja a la vista qué se encontró. */
+  async function verificarAhora() {
+    if (!pagoId || verificandoAhora) return;
+    setVerificandoAhora(true);
+    try {
+      const r = await consultarEstadoPagoBold(pagoId);
+      if (r.estado === "APROBADO") return setFase("aprobado");
+      if (r.estado === "EN_REVISION") return setFase("revision");
+      if (r.estado === "RECHAZADO") return setFase("rechazado");
+      setFase("esperando");
+      setVerificaciones((v) => v + 1);
+    } catch {
+      /* sin red: se informa abajo con la hora de la consulta */
+    } finally {
+      setUltimaConsulta(new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+      setVerificandoAhora(false);
+    }
+  }
   useEffect(() => {
     if (!pagoId || fase !== "esperando") return;
     let activo = true;
@@ -154,13 +175,16 @@ export function ModalPagoBold({
             <Button
               type="button"
               variant="secondary"
-              onClick={() => {
-                setFase("esperando");
-                setVerificaciones((v) => v + 1);
-              }}
+              loading={verificandoAhora}
+              onClick={() => void verificarAhora()}
             >
               {faseVista === "enProceso" ? "Verificar ahora" : "Verificar de nuevo"}
             </Button>
+          ) : null}
+          {ultimaConsulta && fase !== "aprobado" && fase !== "rechazado" && fase !== "revision" ? (
+            <p role="status" className="m-0 text-center text-[12px] text-text-muted">
+              Consultamos a Bold a las {ultimaConsulta}: el banco todavía no confirma. Vuelve a verificar en unos minutos.
+            </p>
           ) : null}
           {fase === "aprobado" ? (
             <Button type="button" onClick={onAprobado}>
