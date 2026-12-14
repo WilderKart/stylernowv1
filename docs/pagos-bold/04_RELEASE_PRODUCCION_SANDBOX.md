@@ -36,3 +36,10 @@ Estado: **publicado y verificado a nivel de infraestructura; pruebas de pago con
 
 ## Apagado de emergencia
 `update feature_flag set activo=false where clave='pagos_bold';` (verificada la tabla: columnas `clave`, `activo`). Mercado Pago sigue funcionando; no se borra nada. La bandera quedó **activa** tras verificar el despliegue.
+
+## Actualización 2026-12-14 (tarde): primeras pruebas reales en sandbox y corrección de avisos
+- **`is_sandbox = true` verificado** con un enlace real (`LNK_TSJXSH0797`, MAFIA, Essential, $48.930): `pago_bold.is_sandbox = true`, entorno SANDBOX, checkout con «Modo de pruebas». APROBADA.
+- **Tarjeta `4970110000000062`** (documentada «rechazada»): el checkout de Bold la aprobó (`PAID`, `CREDIT_CARD`, tx `S1ZGHOBE61P`). StylerNow actuó según la consulta autenticada a Bold: un solo pago aprobado, una sola renovación, un solo `pago_intento`, libro INFORMATIVO. El comportamiento de las tarjetas de simulación en el checkout de link de pagos se debe confirmar con Bold. El enlace no devolvió `merchant_id`, por lo que la comprobación de comercio no pudo aplicarse; no llegó webhook automático (esperado en pruebas); el estado lo detectó el sondeo.
+- MAFIA se devolvió a `REQUIERE_PLAN` (con autorización) para repetir pruebas; el pago aprobado queda en el historial.
+- **Corrección `06986d7`** (en producción, deployment `dpl_5nCqVUjsoffbghJfiCvkgGHGQB6P`): los pagos que no pueden iniciarse mostraban el mensaje en una línea fuera de la vista. Ahora hay un aviso centrado (X, Escape, cuenta regresiva de 12 s) para: faltan datos de facturación, pago abierto con otro medio, otros motivos. «Pagar y reactivar» apunta a `#elegir-plan`. Sin migración. En MAFIA el bloqueo real era un pago de Mercado Pago PENDIENTE que impedía iniciar Bold (el control de datos de facturación está apagado en producción); se cerró ese pago de prueba. Verificado en producción: el aviso aparece correctamente.
+- Pendiente: tarjeta fallida `5204730000008404`, PSE (3 bancos), MasterCard y webhook desde el panel de Bold.
