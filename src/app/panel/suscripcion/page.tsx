@@ -3,6 +3,7 @@ import { PanelNav } from "@/components/panel/panel-nav";
 import { verificarAccesoPanel } from "@/lib/auth/verificar-acceso-panel";
 import { obtenerCatalogoPais } from "@/lib/planes/catalogo";
 import { boldDisponible } from "./bold-actions";
+import { reconciliarPendientesDeNegocio } from "@/lib/pagos/bold/servicio";
 import { listarPagosSuscripcion, obtenerCatalogoPlanes, obtenerMiSuscripcion } from "./actions";
 import { obtenerConfigPrueba } from "./config-prueba";
 import { obtenerFacturacionNegocio } from "./facturacion-actions";
@@ -17,6 +18,9 @@ export default async function SuscripcionPage() {
   // suscripción) gestiona upgrade/downgrade/cancelación — Guardian/Staff no.
   const contexto = await verificarAccesoPanel(["BARBERIA"], "/panel/suscripcion");
   const negocioId = contexto.negocioId!;
+
+  // Primero se confirma con Bold lo que haya quedado pendiente (retorno de PSE sin el modal abierto, webhook que no llegó).
+  await reconciliarPendientesDeNegocio(negocioId);
 
   const [suscripcionRes, planesRes, uso, configPrueba, pagosRes, facturacionRes, boldOk] = await Promise.all([
     obtenerMiSuscripcion(negocioId),

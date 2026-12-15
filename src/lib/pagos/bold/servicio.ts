@@ -274,3 +274,35 @@ export async function reconciliarCobrosBold(limite = 30, presupuestoMs = 20_000)
   }
   return resumen;
 }
+
+/**
+ * Al abrir «Plan y facturación» (p. ej. al volver de Bold por PSE, donde el modal original ya no existe) se confirma con Bold
+ * cualquier cobro de plan que siga pendiente. Solo cobros PENDIENTES del negocio indicado por el SERVIDOR (nunca por el navegador),
+ * máximo 3 y con el mismo freno de consultas. Nunca lanza: si Bold no responde, la pantalla se muestra igual y el cron conciliará.
+ */
+export async function reconciliarPendientesDeNegocio(negocioId: string): Promise<number> {
+  try {
+    const admin = createAdminClient();
+    const desde = new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString();
+    const { data } = await admin
+      .from("pago")
+      .select("id")
+      .eq("negocio_id", negocioId)
+      .eq("pasarela", "BOLD")
+      .eq("estado", "PENDIENTE")
+      .gte("created_at", desde)
+      .order("created_at", { ascending: false })
+      .limit(3);
+    let aprobados = 0;
+    for (const p of data ?? []) {
+      const reg = await registroPorPago(adminBold(), p.id);
+      if (!reg || consultadoRecientemente(reg)) continue;
+      const { resultado } = await confirmarCobroBold(p.id);
+      if (resultado.estado === "APROBADO") aprobados++;
+    }
+    return aprobados;
+  } catch (e) {
+    console.error("[bold] no se pudo conciliar al abrir el plan", e instanceof ErrorBold ? e.codigo : "ERROR");
+    return 0;
+  }
+}
