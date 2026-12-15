@@ -1,5 +1,6 @@
 "use client";
 
+import { usePuedeVerificarPagos } from "./pagos-nav-contexto";
 import { cerrarSesion } from "@/app/perfil/actions";
 import { SoporteNavBadge } from "@/components/panel/soporte-nav-badge";
 import { BotonTema } from "@/components/tema/tema-cliente";
@@ -73,15 +74,16 @@ interface Grupo {
   items: Item[];
 }
 
-function construirMenu(rol: RolPanel, prestaServicios: boolean): Grupo[] {
+function construirMenu(rol: RolPanel, prestaServicios: boolean, puedePagos = false): Grupo[] {
   const dueno = rol === "BARBERIA";
+  const itemPagos: Item[] = !dueno && puedePagos ? [{ href: "/panel/pagos", etiqueta: "Pagos directos", Icono: HandCoins }] : [];
   if (rol === "ADMIN") {
     return [
       {
         id: "equipo",
         titulo: "Equipo",
         Icono: UsersRound,
-        items: [{ href: "/panel/staff", etiqueta: "Equipo", Icono: UsersRound }, ...(prestaServicios ? [{ href: "/staff", etiqueta: "Mi agenda", Icono: CalendarDays }] : [])],
+        items: [{ href: "/panel/staff", etiqueta: "Equipo", Icono: UsersRound }, ...(prestaServicios ? [{ href: "/staff", etiqueta: "Mi agenda", Icono: CalendarDays }] : []), ...itemPagos],
       },
     ];
   }
@@ -161,7 +163,7 @@ function construirMenu(rol: RolPanel, prestaServicios: boolean): Grupo[] {
     );
   } else {
     grupos.push(
-      { id: "finanzas", titulo: "Finanzas", Icono: Wallet, items: [{ href: "/panel/reportes", etiqueta: "Reportes", Icono: ChartColumn }] },
+      { id: "finanzas", titulo: "Finanzas", Icono: Wallet, items: [{ href: "/panel/reportes", etiqueta: "Reportes", Icono: ChartColumn }, ...itemPagos] },
       { id: "negocio", titulo: "Mi negocio", Icono: Store, items: [{ href: "/panel/soporte", etiqueta: "Soporte", Icono: LifeBuoy }] },
     );
   }
@@ -217,7 +219,8 @@ function BotonSalir({ clase, conTexto = false, onSalida }: { clase?: string; con
 
 export function PanelNavSuave({ rol, prestaServicios = false }: { rol: RolPanel; prestaServicios?: boolean }) {
   const pathname = usePathname();
-  const grupos = construirMenu(rol, prestaServicios);
+  const puedePagos = usePuedeVerificarPagos();
+  const grupos = construirMenu(rol, prestaServicios, puedePagos);
   const grupoActivo = grupos.find((g) => g.items.some((i) => esActivo(pathname, i.href)));
 
   const [expandida, setExpandida] = useState(false);

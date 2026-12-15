@@ -10,6 +10,7 @@ import { terminologiaDe } from "@/lib/terminologia";
 import { TerminologiaProvider } from "@/components/panel/terminologia-contexto";
 import { categoriaRegistroDe } from "@/lib/auth/destino-inicial";
 import { PanelSuaveProvider } from "@/components/panel/panel-estilo";
+import { PagosNavProvider } from "@/components/panel/pagos-nav-contexto";
 import { AlertaSonoraSoporte } from "@/components/soporte/alerta-sonora-soporte";
 import { ActivarAvisos } from "@/components/notificaciones/activar-avisos";
 import { vapidPublica } from "@/lib/notificaciones/claves-vapid";
@@ -44,6 +45,12 @@ async function PanelGuardado({ children }: { children: React.ReactNode }) {
   const contexto = await resolverContexto();
   const estado = contexto.negocioId ? await obtenerEstadoOperativo(contexto.negocioId) : null;
   const clavePush = await vapidPublica();
+  // Administrador / guardian con «Puede verificar pagos directos»: solo para mostrar el acceso en el menú.
+  let puedeVerificarPagos = false;
+  if (contexto.negocioId && (contexto.rol === "ADMIN" || contexto.rol === "GUARDIAN")) {
+    const { data } = await supabase.rpc("puede_verificar_pago_directo", { p_negocio_id: contexto.negocioId, p_sede_id: contexto.rol === "GUARDIAN" ? (contexto.sedeId ?? undefined) : undefined });
+    puedeVerificarPagos = data === true;
+  }
 
   // Identidad visual única: el panel usa siempre el diseño original. Solo cambia la terminología (barbero, masajista…).
   let categorias: string[] | null = null;
@@ -59,6 +66,7 @@ async function PanelGuardado({ children }: { children: React.ReactNode }) {
   return (
     <PanelSuaveProvider suave={suave}>
       <TerminologiaProvider terminos={terminologiaDe(categorias)}>
+      <PagosNavProvider puede={puedeVerificarPagos}>
       <div
         className={suave ? "min-h-dvh bg-app pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-[112px]" : "min-h-dvh bg-app pb-16 lg:pb-0 lg:pl-60"}
         data-vertical={vertical ?? undefined}
@@ -69,6 +77,7 @@ async function PanelGuardado({ children }: { children: React.ReactNode }) {
         {contexto.rol === "BARBERIA" && contexto.negocioId ? <AlertaSonoraSoporte rol="BARBERIA" negocioId={contexto.negocioId} /> : null}
         {children}
       </div>
+      </PagosNavProvider>
       </TerminologiaProvider>
     </PanelSuaveProvider>
   );

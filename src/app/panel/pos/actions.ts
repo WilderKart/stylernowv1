@@ -146,11 +146,11 @@ export async function listarReservasParaCobrar(negocioId: string, sedeId?: strin
 
     const ids = (data ?? []).map((r) => r.id);
     const clientes = [...new Set((data ?? []).map((r) => (r.cliente as unknown as { id: string } | null)?.id).filter((x): x is string => !!x))];
-    const pagos = new Map<string, { estado: "REPORTADO" | "VERIFICADO" | "RECHAZADO"; monto: number }>();
+    const pagos = new Map<string, { estado: "REPORTADO" | "VERIFICADO" | "RECHAZADO"; monto: number }>();   // monto: lo CONFIRMADO por el negocio (0 si aún no se verificó)
     const saldos = new Map<string, number>();
     if (ids.length > 0) {
-      const rp = await supabase.from("pago_reserva").select("reserva_id, estado, monto_reportado").eq("negocio_id", negocioId).eq("metodo", "TRANSFERENCIA_DIRECTA").in("reserva_id", ids).order("created_at", { ascending: true });
-      for (const p of rp.data ?? []) pagos.set(p.reserva_id, { estado: p.estado as "REPORTADO" | "VERIFICADO" | "RECHAZADO", monto: Number(p.monto_reportado) });
+      const rp = await supabase.from("pago_reserva").select("reserva_id, estado, monto_reportado, monto_confirmado").eq("negocio_id", negocioId).eq("metodo", "TRANSFERENCIA_DIRECTA").in("reserva_id", ids).order("created_at", { ascending: true });
+      for (const p of rp.data ?? []) pagos.set(p.reserva_id, { estado: p.estado as "REPORTADO" | "VERIFICADO" | "RECHAZADO", monto: p.estado === "VERIFICADO" ? Number(p.monto_confirmado ?? p.monto_reportado) : 0 });
       const rs = await supabase.from("cliente_saldo_pendiente").select("cliente_id, saldo_actual").eq("negocio_id", negocioId).in("cliente_id", clientes);
       for (const x of rs.data ?? []) saldos.set(x.cliente_id, Number(x.saldo_actual));
     }
@@ -164,8 +164,8 @@ export async function listarReservasParaCobrar(negocioId: string, sedeId?: strin
         clienteNombre: (r.cliente as unknown as { id: string; nombre: string } | null)?.nombre ?? "Cliente",
         staffNombre: (r.staff as unknown as { nombre: string } | null)?.nombre ?? null,
         montoTotal: r.monto_total,
-        // Misma regla que la base (_anticipo_descontado_reserva): pago directo vigente → monto reportado; RECHAZADO → 0.
-        montoSena: pagos.get(r.id) ? (pagos.get(r.id)!.estado === "RECHAZADO" ? 0 : Math.min(pagos.get(r.id)!.monto, r.monto_total)) : r.monto_sena,
+        // Misma regla que la base (_anticipo_descontado_reserva, migración 229): solo un pago VERIFICADO descuenta; un comprobante cargado (REPORTADO) o rechazado no es dinero recibido.
+        montoSena: pagos.get(r.id) ? Math.min(pagos.get(r.id)!.monto, r.monto_total) : r.monto_sena,
         saldoPendiente: saldos.get((r.cliente as unknown as { id: string } | null)?.id ?? "") ?? 0,
         pagoDirecto: pagos.get(r.id) ?? null,
         servicios: (r.reserva_servicio ?? [])

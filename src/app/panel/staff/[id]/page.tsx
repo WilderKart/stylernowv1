@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { obtenerHistorialStaff } from "../actions";
 import { DetalleStaff } from "./detalle-staff";
 import { HorarioDelStaff, type TramoDia } from "./horario-del-staff";
+import { PermisoPagosDirectos } from "./permiso-pagos-directos";
 import { ServiciosDelStaff, type ServicioAsignable } from "./servicios-del-staff";
 
 export const metadata = { title: "Detalle de Staff" };
@@ -107,6 +108,13 @@ export default async function StaffDetallePage(props: PageProps<"/panel/staff/[i
     }
   }
 
+  // «Puede verificar pagos directos»: solo el propietario lo ve y lo cambia; aplica a administradores y guardianes activos.
+  let bloquePermisoPagos: React.ReactNode = null;
+  if (contexto.rol === "BARBERIA" && staff.estado === "ACTIVO" && ((staff.es_admin ?? false) || staff.es_guardian) && rolEquipo !== "BUSINESS_OWNER") {
+    const { data: v } = await supabase.from("vinculo_staff_negocio").select("puede_verificar_pagos_directos").eq("id", id).maybeSingle();
+    bloquePermisoPagos = <PermisoPagosDirectos vinculoId={id} nombre={staff.nombre ?? "Esta persona"} inicial={v?.puede_verificar_pagos_directos ?? false} esGuardian={Boolean(staff.es_guardian) && !(staff.es_admin ?? false)} />;
+  }
+
   return (
     <div className="flex min-h-dvh flex-col bg-app pb-16">
       <BarraSuperior titulo={staff.nombre!} volverA="/panel/staff" />
@@ -125,6 +133,7 @@ export default async function StaffDetallePage(props: PageProps<"/panel/staff/[i
           ) : null
         }
       />
+      {bloquePermisoPagos}
     </div>
   );
 }

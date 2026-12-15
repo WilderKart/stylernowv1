@@ -26,12 +26,12 @@ export async function AnticiposDirectosDelDia({ negocioId, sedeId }: { negocioId
 
   const { data: pagos } = await supabase
     .from("pago_reserva")
-    .select("estado, monto_reportado")
+    .select("estado, monto_reportado, monto_confirmado")
     .eq("negocio_id", negocioId)
     .eq("metodo", "TRANSFERENCIA_DIRECTA")
     .in("reserva_id", ids);
   const filas = pagos ?? [];
-  const suma = (estado: string) => filas.filter((f) => f.estado === estado).reduce((a, f) => a + Number(f.monto_reportado), 0);
+  const suma = (estado: string) => filas.filter((f) => f.estado === estado).reduce((a, f) => a + Number(estado === "VERIFICADO" ? (f.monto_confirmado ?? f.monto_reportado) : f.monto_reportado), 0);
   const cuenta = (estado: string) => filas.filter((f) => f.estado === estado).length;
   if (filas.length === 0) return null;
 

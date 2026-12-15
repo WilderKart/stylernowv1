@@ -5,6 +5,7 @@ import { MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
 import { enviarInvitacionStaff } from "@/lib/correo/invitacion-staff";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { traducirErrorPagos } from "@/lib/pagos-directos/errores";
 import { derivarRolEquipo, type RolAsignable, type RolEquipo, ROLES_ASIGNABLES } from "@/lib/auth/roles-equipo";
 
 type Resultado<T = undefined> =
@@ -345,6 +346,23 @@ export async function revocarGuardian(vinculoId: string): Promise<Resultado> {
     if (error) return { ok: false, error: traducirError(error.message) };
     revalidatePath("/panel/staff");
     revalidatePath(`/panel/staff/${vinculoId}`);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Error inesperado." };
+  }
+}
+
+/**
+ * Concede o revoca «Puede verificar pagos directos» (migración 229). Solo el propietario: se comprueba aquí y la RPC lo vuelve a
+ * exigir. Revocar corta el acceso de inmediato (la base evalúa el permiso en cada consulta). Queda en el registro de auditoría.
+ */
+export async function fijarPermisoPagosDirectos(vinculoId: string, puede: boolean): Promise<Resultado> {
+  try {
+    const { supabase } = await usuarioActual();
+    const { error } = await supabase.rpc("vinculo_fijar_permiso_pagos", { p_vinculo_id: vinculoId, p_puede: puede });
+    if (error) return { ok: false, error: traducirErrorPagos(error.message) };
+    revalidatePath(`/panel/staff/${vinculoId}`);
+    revalidatePath("/panel/pagos");
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Error inesperado." };

@@ -13,6 +13,7 @@ import { SoporteNavBadge } from "@/components/panel/soporte-nav-badge";
 import { PanelNavSuave } from "./panel-nav-suave";
 import { BotonCerrarSesion } from "@/components/auth/boton-cerrar-sesion";
 import { usePanelSuave } from "./panel-estilo";
+import { usePuedeVerificarPagos } from "./pagos-nav-contexto";
 
 /** Iconos de la barra lateral y del menú. Los módulos sin icono propio usan un cuadro de la marca. */
 const ICONOS: Record<string, LucideIcon> = {
@@ -69,11 +70,13 @@ function PanelNavClasica({ rol, prestaServicios = false }: { rol: RolPanel; pres
   }, [abierto]);
 
   const dueno = rol === "BARBERIA";
+  const puedePagos = usePuedeVerificarPagos();
+  const itemPagos = !dueno && puedePagos ? [{ href: "/panel/pagos", etiqueta: "Pagos directos" }] : [];
   // Administrador delegado (migración 161): su superficie son los módulos revisados para él. Hoy solo el equipo; el resto del panel
   // sigue siendo del propietario hasta revisar sus políticas (denegado por defecto).
   const grupos: Grupo[] =
     rol === "ADMIN"
-      ? [{ titulo: "Equipo", items: [{ href: "/panel/staff", etiqueta: "Equipo" }, ...(prestaServicios ? [{ href: "/staff", etiqueta: "Mi agenda" }] : [])] }]
+      ? [{ titulo: "Equipo", items: [{ href: "/panel/staff", etiqueta: "Equipo" }, ...(prestaServicios ? [{ href: "/staff", etiqueta: "Mi agenda" }] : []), ...itemPagos] }]
       : [
           {
             titulo: "Operación",
@@ -137,6 +140,7 @@ function PanelNavClasica({ rol, prestaServicios = false }: { rol: RolPanel; pres
                   titulo: "Más",
                   items: [
                     { href: "/panel/reportes", etiqueta: "Reportes" },
+                    ...itemPagos,
                     { href: "/panel/soporte", etiqueta: "Soporte", badgeSoporte: true },
                   ],
                 },
