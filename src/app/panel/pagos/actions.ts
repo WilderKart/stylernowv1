@@ -3,7 +3,7 @@
 import { resolverContexto } from "@/lib/auth/resolver-contexto";
 import { traducirErrorPagos } from "@/lib/pagos-directos/errores";
 import { ETIQUETA_MEDIO, normalizarMedio, type EntradaMedio, type TipoMedio } from "@/lib/pagos-directos/medios";
-import { filaDeMedio } from "@/lib/pagos-directos/medios-servidor";
+import { filaDeMedio, importarMediosHeredados } from "@/lib/pagos-directos/medios-servidor";
 import { createClient } from "@/lib/supabase/server";
 import { exigirOperativo, MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
 import { revalidatePath } from "next/cache";
@@ -67,6 +67,7 @@ export interface MediosPago {
 export async function obtenerMediosPago(): Promise<Resultado<MediosPago>> {
   try {
     const { supabase, negocioId } = await contextoDueno();
+    await importarMediosHeredados(negocioId).catch(() => 0);
     const [{ data, error }, { data: ajustes }] = await Promise.all([
       supabase
         .from("negocio_medio_pago")

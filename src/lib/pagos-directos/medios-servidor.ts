@@ -58,3 +58,57 @@ export function medioParaCliente(m: MedioCifradoRpc, qrUrl: string | null): Medi
     return null;
   }
 }
+
+/**
+ * Copia, UNA sola vez por negocio, los medios del modelo anterior (`negocio_medio_pago_directo`: Bre-B, Nequi, Daviplata,
+ * enlace y QR en texto plano) a `negocio_medio_pago` ya cifrados con la clave del servidor. Solo actúa si el negocio aún no
+ * tiene ningún medio nuevo y el interruptor antiguo está activo; después deja el antiguo apagado. Idempotente y seguro de
+ * llamar en cada carga: sin trabajo pendiente cuesta una sola consulta.
+ */
+export async function importarMediosHeredados(negocioId: string): Promise<number> {
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const { normalizarMedio } = await import("./medios");
+  const admin = createAdminClient();
+  const { count } = await admin.from("negocio_medio_pago").select("id", { count: "exact", head: true }).eq("negocio_id", negocioId);
+  if ((count ?? 0) > 0) return 0;
+  const { data: l } = await admin
+    .from("negocio_medio_pago_directo")
+    .select("activo, llave_breb, nequi, daviplata, link_pago, qr_path, instrucciones")
+    .eq("negocio_id", negocioId)
+    .maybeSingle();
+  if (!l || !l.activo) return 0;
+
+  const entradas: Array<Parameters<typeof normalizarMedio>[0]> = [];
+  const instrucciones = l.instrucciones ?? undefined;
+  if (l.nequi) entradas.push({ tipo: "NEQUI", valor: l.nequi, instrucciones });
+  if (l.daviplata) entradas.push({ tipo: "DAVIPLATA", valor: l.daviplata, instrucciones });
+  if (l.llave_breb) {
+    const v = l.llave_breb.trim();
+    const llaveTipo = /^\+?\d[\d\s-]{9,}$/.test(v) ? "CELULAR" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "CORREO" : "ALFANUMERICA";
+    entradas.push({ tipo: "LLAVE", llaveTipo, valor: v, instrucciones });
+  }
+  if (l.link_pago) entradas.push({ tipo: "LINK", valor: l.link_pago, instrucciones });
+  if (l.qr_path) entradas.push({ tipo: "QR", instrucciones });
+
+  let orden = 0;
+  let creados = 0;
+  for (const e of entradas) {
+    const n = normalizarMedio(e);
+    if (!n.ok) {
+      console.error("[medios-pago] medio heredado omitido por formato", negocioId, e.tipo);
+      continue;
+    }
+    const { error } = await admin.from("negocio_medio_pago").insert({
+      negocio_id: negocioId,
+      ...filaDeMedio(n),
+      qr_path: e.tipo === "QR" ? l.qr_path : null,
+      activo: true,
+      orden: orden++,
+    });
+    if (error) console.error("[medios-pago] no se pudo importar un medio heredado", negocioId, e.tipo, error.code);
+    else creados++;
+  }
+  // El interruptor antiguo se apaga solo si ya existe al menos un medio nuevo activo: nunca se deja al negocio sin cobro.
+  if (creados > 0) await admin.from("negocio_medio_pago_directo").update({ activo: false }).eq("negocio_id", negocioId);
+  return creados;
+}

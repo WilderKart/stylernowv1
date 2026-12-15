@@ -6,7 +6,7 @@ import { RecuperarReserva, type SituacionRecuperacion } from "./recuperar-reserv
 import { obtenerT } from "@/lib/i18n/servidor";
 import { vapidPublica } from "@/lib/notificaciones/claves-vapid";
 import { consultarEstadoPagoDirecto } from "./actions";
-import { medioParaCliente, type MedioCifradoRpc } from "@/lib/pagos-directos/medios-servidor";
+import { importarMediosHeredados, medioParaCliente, type MedioCifradoRpc } from "@/lib/pagos-directos/medios-servidor";
 import type { MedioParaCliente } from "@/lib/pagos-directos/medios";
 
 export async function generateMetadata() {
@@ -86,7 +86,17 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
   if (reportado && reportado.length > 0) redirect(`/reserva/${id}`);
 
   const [estadoPago, clavePush] = await Promise.all([consultarEstadoPagoDirecto(id), vapidPublica()]);
-  const { data: mediosJson } = await supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id });
+  let { data: mediosJson } = await supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id });
+  // Negocios con el modelo anterior: se copian cifrados una sola vez y se vuelve a consultar.
+  if (((mediosJson as unknown as MediosDirectos | null)?.medios ?? []).length === 0) {
+    try {
+      if ((await importarMediosHeredados(reserva.negocio_id)) > 0) {
+        ({ data: mediosJson } = await supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id }));
+      }
+    } catch (e) {
+      console.error("[pago] importación de medios heredados falló", e instanceof Error ? e.message : "error");
+    }
+  }
   // La RPC devuelve jsonb (`Json` en los tipos generados): se acota a la forma documentada en la migración 194.
   const medios = mediosJson as unknown as MediosDirectos | null;
   // Los datos sensibles llegan cifrados: se descifran aquí, en el servidor, solo para el cliente dueño de esta reserva.
