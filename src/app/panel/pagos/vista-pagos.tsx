@@ -7,9 +7,10 @@ import { comprimirADataUrl } from "@/lib/imagen/comprimir";
 import { formatCOP } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { ETIQUETA_MEDIO, TIPOS_CUENTA, TIPOS_LLAVE, type TipoMedio } from "@/lib/pagos-directos/medios";
 import {
-  anularCitaPorPago, guardarMediosPago, marcarPagoNoRecibido, quitarQrPago, subirQrPago, verificarPago,
-  type MediosPago, type PagoPorRevisar,
+  alternarMedio, anularCitaPorPago, eliminarMedio, guardarMedio, guardarPlazoVerificacion, marcarPagoNoRecibido, subirQrPago, verificarPago,
+  type MedioListado, type MediosPago, type PagoPorRevisar,
 } from "./actions";
 
 const CAMPO = "h-10 w-full border-2 border-border bg-bg px-3 text-[14px] text-text outline-none focus:border-accent";
@@ -67,6 +68,14 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
           </p>
         </div>
       </div>
+      <p className="sn-meta">
+        {pago.medio ? <>Pagó con: <b>{pago.medio}</b></> : "Medio no indicado"}
+        {pago.referenciaTransaccion ? <> · Referencia: <b>{pago.referenciaTransaccion}</b></> : null}
+        {pago.venceEn ? <> · Verifícalo antes de las <b>{new Date(pago.venceEn).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" })}</b> o la cita se cancela y el horario se libera</> : null}
+      </p>
+      <p className="border-l-4 border-accent bg-accent-soft px-3 py-1.5 text-[12.5px]">
+        Un comprobante cargado <b>no equivale</b> a dinero recibido. Confirma en tu cuenta que el dinero llegó antes de verificar.
+      </p>
       {pago.montoReportado !== pago.montoEsperado ? (
         <p className="border-l-4 border-accent bg-accent-soft px-3 py-1.5 text-[12.5px]">
           El monto reportado {pago.montoReportado < pago.montoEsperado ? "es menor" : "es distinto"} al anticipo esperado. Compáralo con tu extracto.
@@ -77,7 +86,9 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
           StylerNow no pudo comprobar que este archivo sea el que el cliente declaró. Revísalo con más cuidado contra tu extracto antes de verificar.
         </p>
       ) : null}
-      {pago.comprobanteUrl ? (
+      {pago.comprobanteUrl && pago.comprobanteEsPdf ? (
+        <a href={pago.comprobanteUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">Abrir comprobante (PDF)</a>
+      ) : pago.comprobanteUrl ? (
         <a href={pago.comprobanteUrl} target="_blank" rel="noopener noreferrer" aria-label="Abrir comprobante en grande">
           {/* eslint-disable-next-line @next/next/no-img-element -- comprobante privado con URL firmada temporal */}
           <img src={pago.comprobanteUrl} alt={`Comprobante de ${pago.clienteNombre}`} className="max-h-[28rem] w-full border-2 border-border object-contain" />
@@ -121,24 +132,109 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
   );
 }
 
-function FormMedios({ medios }: { medios: MediosPago }) {
-  const router = useRouter();
-  const [f, setF] = useState({ ...medios });
-  const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
-  const [pendiente, iniciar] = useTransition();
-  const set = (k: keyof MediosPago, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
+const TIPOS_CREABLES: TipoMedio[] = ["NEQUI", "DAVIPLATA", "LLAVE", "CUENTA_BANCARIA", "LINK"];
 
-  function guardar(e: React.FormEvent) {
+function FormMedio({ tipo, medio, alTerminar }: { tipo: TipoMedio; medio?: MedioListado; alTerminar: () => void }) {
+  const [f, setF] = useState({ titular: medio?.titular ?? "", valor: "", llaveTipo: (medio?.llaveTipo ?? "CELULAR") as string, entidad: medio?.entidad ?? "", cuentaTipo: (medio?.cuentaTipo ?? "AHORROS") as string, instrucciones: medio?.instrucciones ?? "", activo: medio?.activo ?? true });
+  const [error, setError] = useState<string | null>(null);
+  const [pendiente, iniciar] = useTransition();
+  const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
+  const etiquetaValor = tipo === "CUENTA_BANCARIA" ? "Número de cuenta" : tipo === "LINK" ? "Enlace de pago (https://…)" : tipo === "LLAVE" ? "Llave" : `Número de ${ETIQUETA_MEDIO[tipo]}`;
+
+  function enviar(e: React.FormEvent) {
     e.preventDefault();
-    setMensaje(null);
+    setError(null);
     iniciar(async () => {
-      const r = await guardarMediosPago({ activo: f.activo, llaveBreb: f.llaveBreb, nequi: f.nequi, daviplata: f.daviplata, linkPago: f.linkPago, instrucciones: f.instrucciones, plazoVerificacionMin: Number(f.plazoVerificacionMin) });
-      if (!r.ok) return setMensaje({ tipo: "error", texto: r.error });
-      setMensaje({ tipo: "ok", texto: "Medios de pago guardados." });
-      router.refresh();
+      const r = await guardarMedio({
+        id: medio?.id, tipo, activo: f.activo, titular: f.titular, valor: f.valor, instrucciones: f.instrucciones,
+        llaveTipo: tipo === "LLAVE" ? (f.llaveTipo as (typeof TIPOS_LLAVE)[number]) : undefined,
+        entidad: tipo === "CUENTA_BANCARIA" ? f.entidad : undefined,
+        cuentaTipo: tipo === "CUENTA_BANCARIA" ? (f.cuentaTipo as (typeof TIPOS_CUENTA)[number]) : undefined,
+      });
+      if (!r.ok) return setError(r.error);
+      alTerminar();
     });
   }
 
+  return (
+    <form onSubmit={enviar} className="flex flex-col gap-3 border-2 border-border p-4">
+      <p className="text-[14px] font-bold">{medio ? `Editar ${ETIQUETA_MEDIO[tipo]}` : `Agregar ${ETIQUETA_MEDIO[tipo]}`}</p>
+      {tipo === "LLAVE" ? (
+        <label className="flex flex-col gap-1 text-[13px] font-semibold">
+          Tipo de llave
+          <select className={CAMPO} value={f.llaveTipo} onChange={(e) => set("llaveTipo", e.target.value)} disabled={Boolean(medio)}>
+            <option value="CELULAR">Celular</option><option value="CORREO">Correo</option><option value="DOCUMENTO">Documento</option><option value="ALFANUMERICA">Alfanumérica</option>
+          </select>
+        </label>
+      ) : null}
+      {tipo === "CUENTA_BANCARIA" ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 text-[13px] font-semibold">Banco o entidad
+            <input className={CAMPO} value={f.entidad} maxLength={60} onChange={(e) => set("entidad", e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1 text-[13px] font-semibold">Tipo de cuenta
+            <select className={CAMPO} value={f.cuentaTipo} onChange={(e) => set("cuentaTipo", e.target.value)}>
+              <option value="AHORROS">Ahorros</option><option value="CORRIENTE">Corriente</option>
+            </select>
+          </label>
+        </div>
+      ) : null}
+      <label className="flex flex-col gap-1 text-[13px] font-semibold">
+        {etiquetaValor}
+        <input className={CAMPO} value={f.valor} onChange={(e) => set("valor", e.target.value)} autoComplete="off" inputMode={tipo === "LINK" ? "url" : tipo === "LLAVE" && f.llaveTipo !== "CELULAR" ? "text" : "numeric"}
+          placeholder={medio ? `Actual: ${medio.mascara} — escribe uno nuevo solo si quieres cambiarlo` : undefined} />
+        <span className="sn-meta font-normal">Se guarda cifrado. Nunca escribas contraseñas, PIN ni códigos de verificación.</span>
+      </label>
+      <label className="flex flex-col gap-1 text-[13px] font-semibold">
+        Nombre del titular {tipo === "CUENTA_BANCARIA" ? "" : "(opcional)"}
+        <input className={CAMPO} value={f.titular} maxLength={80} onChange={(e) => set("titular", e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1 text-[13px] font-semibold">
+        Instrucciones para el cliente (opcional)
+        <textarea className="w-full border-2 border-border bg-bg p-3 text-[14px] text-text outline-none focus:border-accent" rows={2} maxLength={500} value={f.instrucciones} onChange={(e) => set("instrucciones", e.target.value)} />
+      </label>
+      <label className="flex cursor-pointer items-center gap-3 text-[14px] font-semibold">
+        <input type="checkbox" className="size-5" checked={f.activo} onChange={(e) => set("activo", e.target.checked)} /> Visible para mis clientes
+      </label>
+      {error ? <p role="alert" className="text-[13px] font-semibold text-danger">{error}</p> : null}
+      <div className="flex gap-2">
+        <Button type="button" variant="secondary" disabled={pendiente} onClick={alTerminar}>Cancelar</Button>
+        <Button type="submit" loading={pendiente} disabled={pendiente}>Guardar</Button>
+      </div>
+    </form>
+  );
+}
+
+function GestorMedios({ medios }: { medios: MediosPago }) {
+  const router = useRouter();
+  const [editando, setEditando] = useState<{ tipo: TipoMedio; medio?: MedioListado } | null>(null);
+  const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const [plazo, setPlazo] = useState(medios.plazoVerificacionMin);
+  const [pendiente, iniciar] = useTransition();
+  const qr = medios.medios.find((m) => m.tipo === "QR");
+  const sinNequi = !medios.medios.some((m) => m.tipo === "NEQUI");
+  const sinDaviplata = !medios.medios.some((m) => m.tipo === "DAVIPLATA");
+  const disponibles = TIPOS_CREABLES.filter((t) => (t === "NEQUI" ? sinNequi : t === "DAVIPLATA" ? sinDaviplata : true));
+
+  function terminar() {
+    setEditando(null);
+    router.refresh();
+  }
+  function alternar(m: MedioListado) {
+    iniciar(async () => {
+      const r = await alternarMedio(m.id, !m.activo);
+      if (!r.ok) return setMensaje({ tipo: "error", texto: r.error });
+      router.refresh();
+    });
+  }
+  function quitar(m: MedioListado) {
+    iniciar(async () => {
+      if (!(await confirmar(`¿Eliminar «${ETIQUETA_MEDIO[m.tipo]} ${m.mascara}»? Los pagos ya registrados no cambian.`, { confirmar: "Eliminar" }))) return;
+      const r = await eliminarMedio(m.id);
+      if (!r.ok) return setMensaje({ tipo: "error", texto: r.error });
+      router.refresh();
+    });
+  }
   async function elegirQr(archivo: File | undefined) {
     if (!archivo) return;
     setMensaje(null);
@@ -147,108 +243,68 @@ function FormMedios({ medios }: { medios: MediosPago }) {
     iniciar(async () => {
       const r = await subirQrPago(c.data);
       if (!r.ok) return setMensaje({ tipo: "error", texto: r.error });
-      setMensaje({ tipo: "ok", texto: "QR actualizado." });
+      setMensaje({ tipo: "ok", texto: "QR guardado. Actívalo para que lo vean tus clientes." });
       router.refresh();
     });
   }
-
-  function quitarQr() {
+  function guardarPlazo() {
     iniciar(async () => {
-      if (!(await confirmar("¿Quitar el código QR de pago?", { confirmar: "Quitar" }))) return;
-      const r = await quitarQrPago();
-      if (!r.ok) return setMensaje({ tipo: "error", texto: r.error });
-      router.refresh();
+      const r = await guardarPlazoVerificacion(plazo);
+      setMensaje(r.ok ? { tipo: "ok", texto: "Plazo guardado." } : { tipo: "error", texto: r.error });
     });
   }
 
   return (
-    <form onSubmit={guardar} className="flex flex-col gap-3">
-      <label className="flex cursor-pointer items-center gap-3 text-[14px] font-semibold">
-        <input type="checkbox" className="size-5" checked={f.activo} onChange={(e) => set("activo", e.target.checked)} />
-        Recibir anticipos por transferencia directa
-      </label>
+    <div className="flex flex-col gap-4">
       <p className="sn-meta">
-        El cliente te paga directo a tu cuenta y sube el comprobante. El turno queda apartado y la cita se confirma cuando tú verificas el pago aquí; si no lo verificas dentro del plazo, la cita se cancela y el horario se libera. StylerNow no custodia ni valida transferencias.
-        El valor del anticipo lo defines en «Anticipo y cancelaciones».
+        Tus clientes te pagan directo a estas cuentas y suben el comprobante. El turno queda apartado 10 minutos mientras pagan; después tú verificas el dinero
+        aquí. StylerNow no custodia ni valida transferencias. Los datos se guardan cifrados y en esta pantalla solo se ven enmascarados.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">
-          Llave Bre-B
-          <input className={CAMPO} value={f.llaveBreb} maxLength={60} onChange={(e) => set("llaveBreb", e.target.value)} autoComplete="off" />
-        </label>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">
-          Nequi
-          <input className={CAMPO} value={f.nequi} maxLength={30} onChange={(e) => set("nequi", e.target.value)} inputMode="tel" autoComplete="off" />
-        </label>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">
-          Daviplata
-          <input className={CAMPO} value={f.daviplata} maxLength={30} onChange={(e) => set("daviplata", e.target.value)} inputMode="tel" autoComplete="off" />
-        </label>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">
-          Link de pago (https://…)
-          <input className={CAMPO} value={f.linkPago} maxLength={300} onChange={(e) => set("linkPago", e.target.value)} inputMode="url" autoComplete="off" />
-        </label>
-      </div>
-      <label className="flex flex-col gap-1 text-[13px] font-semibold">
-        Plazo para verificar el comprobante
-        <select className={CAMPO} value={String(f.plazoVerificacionMin)} onChange={(e) => setF((p) => ({ ...p, plazoVerificacionMin: Number(e.target.value) }))}>
-          {[15, 30, 60, 120, 240, 480, 720, 1440].map((m) => (
-            <option key={m} value={m}>{m < 60 ? `${m} minutos` : m === 60 ? "1 hora" : `${m / 60} horas`}</option>
-          ))}
-        </select>
-        <span className="sn-meta font-normal">Nunca pasa de la hora de la cita.</span>
-      </label>
-      <label className="flex flex-col gap-1 text-[13px] font-semibold">
-        Instrucciones para el cliente (opcional)
-        <textarea
-          className="w-full border-2 border-border bg-bg p-3 text-[14px] text-text outline-none focus:border-accent"
-          rows={2}
-          maxLength={500}
-          value={f.instrucciones}
-          onChange={(e) => set("instrucciones", e.target.value)}
-        />
-      </label>
-
-      <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold">Código QR de pago</span>
-        {f.qrUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- QR privado con URL firmada temporal
-          <img src={f.qrUrl} alt="Tu código QR de pago" className="size-40 border-2 border-border object-contain" />
-        ) : (
-          <p className="text-[13px] text-text-muted">Aún no has cargado un QR.</p>
-        )}
+      {medios.medios.length === 0 ? <p className="border-2 border-dashed border-border p-5 text-center text-[13px] text-text-muted">Aún no tienes medios de pago.</p> : null}
+      <ul className="flex flex-col gap-2">
+        {medios.medios.map((m) => (
+          <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 border-2 border-border p-3">
+            <div className="min-w-0">
+              <p className="text-[14px] font-bold">{ETIQUETA_MEDIO[m.tipo]} <span className="font-mono font-normal">{m.mascara}</span></p>
+              <p className="sn-meta">{m.titular ?? "Sin titular"} · {m.activo ? "Visible para clientes" : "Oculto"}</p>
+              {m.tipo === "QR" && m.qrUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- QR privado con URL firmada temporal
+                <img src={m.qrUrl} alt="Tu código QR de pago" className="mt-2 size-28 border-2 border-border object-contain" />
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" disabled={pendiente} onClick={() => alternar(m)}>{m.activo ? "Ocultar" : "Activar"}</Button>
+              {m.tipo !== "QR" ? <Button variant="secondary" disabled={pendiente} onClick={() => setEditando({ tipo: m.tipo, medio: m })}>Editar</Button> : null}
+              <Button variant="secondary" disabled={pendiente} onClick={() => quitar(m)}>Eliminar</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {editando ? <FormMedio key={editando.medio?.id ?? editando.tipo} tipo={editando.tipo} medio={editando.medio} alTerminar={terminar} /> : (
         <div className="flex flex-wrap gap-2">
+          {disponibles.map((t) => <Button key={t} variant="secondary" onClick={() => setEditando({ tipo: t })}>+ {ETIQUETA_MEDIO[t]}</Button>)}
           <label className="inline-flex cursor-pointer items-center border-2 border-border px-3 py-2 font-mono text-[11px] font-bold uppercase hover:bg-text hover:text-bg">
-            {f.qrUrl ? "Cambiar QR" : "Subir QR"}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="sr-only"
-              disabled={pendiente}
-              onChange={(e) => {
-                void elegirQr(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
+            {qr ? "Cambiar QR" : "+ Código QR"}
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={pendiente}
+              onChange={(e) => { void elegirQr(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
-          {f.qrUrl ? <Button type="button" variant="secondary" disabled={pendiente} onClick={quitarQr}>Quitar QR</Button> : null}
         </div>
-      </div>
-
-      {mensaje ? (
-        <p role={mensaje.tipo === "error" ? "alert" : "status"} className={`text-[13px] font-semibold ${mensaje.tipo === "error" ? "text-danger" : "text-text"}`}>
-          {mensaje.texto}
-        </p>
-      ) : null}
-      <div>
-        <Button type="submit" loading={pendiente} disabled={pendiente}>Guardar medios de pago</Button>
-      </div>
-    </form>
+      )}
+      <label className="flex flex-col gap-1 text-[13px] font-semibold">
+        Plazo para verificar un comprobante
+        <select className={CAMPO} value={String(plazo)} onChange={(e) => setPlazo(Number(e.target.value))}>
+          {[15, 30, 60, 120, 240, 480, 720, 1440].map((m) => <option key={m} value={m}>{m < 60 ? `${m} minutos` : m === 60 ? "1 hora" : `${m / 60} horas`}</option>)}
+        </select>
+        <span className="sn-meta font-normal">Si no lo verificas a tiempo, la cita se cancela y el horario se libera. Nunca pasa de la hora de la cita.</span>
+      </label>
+      <div><Button variant="secondary" disabled={pendiente || plazo === medios.plazoVerificacionMin} onClick={guardarPlazo}>Guardar plazo</Button></div>
+      {mensaje ? <p role={mensaje.tipo === "error" ? "alert" : "status"} className={`text-[13px] font-semibold ${mensaje.tipo === "error" ? "text-danger" : "text-text"}`}>{mensaje.texto}</p> : null}
+    </div>
   );
 }
 
-export function VistaPagos({ medios, errorMedios, pagos, errorPagos }: {
-  medios: MediosPago | null; errorMedios: string | null; pagos: PagoPorRevisar[]; errorPagos: string | null;
+export function VistaPagos({ medios, errorMedios, pagos, errorPagos, puedeConfigurar }: {
+  medios: MediosPago | null; errorMedios: string | null; pagos: PagoPorRevisar[]; errorPagos: string | null; puedeConfigurar: boolean;
 }) {
   const router = useRouter();
   return (
@@ -270,11 +326,13 @@ export function VistaPagos({ medios, errorMedios, pagos, errorPagos }: {
         ))}
       </section>
 
-      <section className="flex flex-col gap-4" aria-labelledby="titulo-medios">
-        <h2 id="titulo-medios" className="section">Tus medios de pago</h2>
-        {errorMedios ? <p role="alert" className="text-danger">{errorMedios}</p> : null}
-        {medios ? <FormMedios medios={medios} /> : null}
-      </section>
+      {puedeConfigurar ? (
+        <section className="flex flex-col gap-4" aria-labelledby="titulo-medios">
+          <h2 id="titulo-medios" className="section">Medios de pago</h2>
+          {errorMedios ? <p role="alert" className="text-danger">{errorMedios}</p> : null}
+          {medios ? <GestorMedios medios={medios} /> : null}
+        </section>
+      ) : null}
     </div>
   );
 }

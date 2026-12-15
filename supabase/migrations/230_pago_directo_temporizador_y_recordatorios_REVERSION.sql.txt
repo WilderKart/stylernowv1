@@ -1,0 +1,12 @@
+-- REVERSIÓN de la migración 230 (se ejecuta a mano). No toca reservas ni pagos.
+begin;
+do $$ begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') and exists (select 1 from cron.job where jobname = 'pago_directo_cliente_por_vencer') then
+    perform cron.unschedule('pago_directo_cliente_por_vencer');
+  end if;
+end $$;
+drop function if exists public.notif_pago_directo_cliente_por_vencer();
+drop function if exists public.estado_pago_directo_cliente(uuid);
+-- Las plantillas/eventos se conservan (el outbox los referencia); se desactivan.
+update public.notificacion_plantilla set activa = false where codigo in ('CLIENTE_PAGO_DIRECTO_POR_VENCER', 'CLIENTE_PAGO_DIRECTO_VENCIDO');
+commit;

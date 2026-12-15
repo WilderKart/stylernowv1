@@ -36,7 +36,7 @@ function guardar(clave: string, valor: number) {
   }
 }
 
-function claveAplicacion(base64Url: string): Uint8Array<ArrayBuffer> {
+export function claveAplicacion(base64Url: string): Uint8Array<ArrayBuffer> {
   const relleno = "=".repeat((4 - (base64Url.length % 4)) % 4);
   const binario = atob((base64Url + relleno).replace(/-/g, "+").replace(/_/g, "/"));
   const bytes = new Uint8Array(new ArrayBuffer(binario.length));
@@ -44,7 +44,7 @@ function claveAplicacion(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-async function registrar(sub: PushSubscription) {
+export async function registrar(sub: PushSubscription) {
   const json = sub.toJSON();
   return suscribirPushAction({ endpoint: json.endpoint, keys: { p256dh: json.keys?.p256dh, auth: json.keys?.auth } });
 }

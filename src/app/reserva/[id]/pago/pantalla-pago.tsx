@@ -20,7 +20,8 @@ import { Check, ChevronDown, Clock, Info, ShieldCheck, Store, Wallet } from "luc
 import { formatCOP } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { confirmarSinAnticipo, consultarEstadoPago, iniciarPagoSena } from "./actions";
+import { confirmarSinAnticipo, consultarEstadoPago, iniciarPagoSena, type EstadoPagoDirectoCliente } from "./actions";
+import { TemporizadorPago } from "@/components/pagos/temporizador-pago";
 import { useT } from "@/lib/i18n/proveedor";
 import estilos from "./pago.module.css";
 import { PUNTOS_SOBRE_TU_PAGO } from "@/lib/pagos-directos/aviso";
@@ -46,6 +47,9 @@ export interface ResumenPago {
   negocioId?: string;
   saldoPendiente?: number;
   directo?: MediosDirectosVista | null;
+  /** Estado autoritativo del servidor (reloj y vencimiento de la base de datos) para el temporizador. */
+  estadoPago?: EstadoPagoDirectoCliente | null;
+  vapidPublica?: string | null;
 }
 
 /** Tarjeta plegable: llega siempre cerrada; el cliente la abre para leer y marcar su aceptación. */
@@ -72,50 +76,6 @@ function TarjetaPlegable({ icono, titulo, abierta, onAlternar, aceptada, pendien
       </button>
       {abierta ? <div className="px-3 pb-3">{children}</div> : null}
     </section>
-  );
-}
-
-function Cuenta({ expiraAt }: { expiraAt: string }) {
-  const t = useT();
-  const router = useRouter();
-  const [restante, setRestante] = useState(() =>
-    Math.max(0, new Date(expiraAt).getTime() - Date.now())
-  );
-
-  useEffect(() => {
-    const temporizador = setInterval(
-      () => setRestante(Math.max(0, new Date(expiraAt).getTime() - Date.now())),
-      1000
-    );
-    return () => clearInterval(temporizador);
-  }, [expiraAt]);
-
-  const min = Math.floor(restante / 60000);
-  const seg = Math.floor((restante % 60000) / 1000);
-
-  if (restante <= 0) {
-    // El bloqueo terminó, pero el turno puede seguir libre: se ofrece revisarlo. NO se recarga sola la pantalla para no perder un comprobante
-    // que el cliente esté subiendo; y si ya transfirió, puede enviarlo igual (el servidor lo conserva).
-    return (
-      <div role="status" className="flex flex-col gap-2 border-2 border-ink bg-surface p-3">
-        <p className="m-0 text-[13px] font-bold">Tu tiempo de reserva terminó</p>
-        <p className="m-0 text-[12.5px]">
-          Si ya transferiste, sube tu comprobante igual: lo conservamos. Si aún no pagaste, revisa si tu horario sigue disponible.
-        </p>
-        <Button size="sm" variant="secondary" onClick={() => router.refresh()}>
-          Revisar mi horario
-        </Button>
-      </div>
-    );
-  }
-
-  return (
-    <p className="sn-meta">
-      {t("pago.guardamos")}{" "}
-      <span className="font-bold tabular-nums text-text">
-        {min}:{String(seg).padStart(2, "0")}
-      </span>
-    </p>
   );
 }
 
@@ -278,9 +238,9 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
             </>
           }
         />
-        {resumen.expiraAt ? (
+        {resumen.estadoPago ? (
           <div className="mt-3">
-            <Cuenta expiraAt={resumen.expiraAt} />
+            <TemporizadorPago reservaId={resumen.reservaId} inicial={resumen.estadoPago} vapidPublica={resumen.vapidPublica ?? null} />
           </div>
         ) : null}
       </div>

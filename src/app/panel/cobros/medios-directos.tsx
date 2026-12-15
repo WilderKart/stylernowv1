@@ -1,5 +1,6 @@
 import { Badge, Card } from "@/components/ui/card";
 import Link from "next/link";
+import { ETIQUETA_MEDIO } from "@/lib/pagos-directos/medios";
 import type { MediosPago } from "../pagos/actions";
 
 /**
@@ -8,10 +9,9 @@ import type { MediosPago } from "../pagos/actions";
  * (StylerNow nunca da el pago por hecho ni toca ese dinero). Aquí solo se resume el estado y se lleva a configurarlo.
  */
 export function MediosDirectos({ medios, mercadoPagoConectado, porRevisar }: { medios: MediosPago | null; mercadoPagoConectado: boolean; porRevisar: number }) {
-  const configurados = medios
-    ? [medios.nequi && "Nequi", medios.daviplata && "Daviplata", medios.llaveBreb && "Llave Bre-B", medios.linkPago && "Link de pago", medios.qrPath && "QR"].filter(Boolean)
-    : [];
-  const directoActivo = Boolean(medios?.activo);
+  const activos = medios?.medios.filter((m) => m.activo) ?? [];
+  const configurados = activos.map((m) => ETIQUETA_MEDIO[m.tipo]);
+  const directoActivo = activos.length > 0;
   const puedeCobrar = mercadoPagoConectado || directoActivo;
 
   return (

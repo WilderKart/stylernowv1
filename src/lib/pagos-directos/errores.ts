@@ -22,6 +22,14 @@ export const MENSAJES_PAGOS_DIRECTOS: Record<string, string> = {
   MOTIVO_OBLIGATORIO: "Escribe un motivo de al menos 10 caracteres.",
   TIPO_INVALIDO: "Ese tipo de ajuste no aplica con el monto indicado.",
   CLIENTE_NO_ENCONTRADO: "Ese cliente no tiene historial en tu negocio.",
+  MEDIO_REQUERIDO: "Elige con qué medio pagaste (Nequi, llave, cuenta…).",
+  MEDIO_NO_DISPONIBLE: "Ese medio de pago ya no está disponible. Elige otro.",
+  REFERENCIA_INVALIDA: "La referencia de la transacción no es válida (4 a 40 letras o números).",
+  PERMISO_SOLO_PROPIETARIO: "Solo el propietario puede conceder este permiso.",
+  PERMISO_NO_AUTOCONCEDIBLE: "Nadie puede concederse este permiso a sí mismo.",
+  PERMISO_SOLO_ADMIN_O_GUARDIAN: "Este permiso solo aplica a administradores y guardianes.",
+  VINCULO_NO_ACTIVO: "El integrante debe estar activo para recibir este permiso.",
+  MERCADOPAGO_RETIRADO: "Mercado Pago ya no está disponible en StylerNow.",
   SUSCRIPCION_RESTRINGIDA: "Tu suscripción no permite esta acción en este momento.",
 };
 

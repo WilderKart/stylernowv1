@@ -95,6 +95,13 @@ const MAX_COMPROBANTE_BYTES = 300 * 1024;
  * Se sube directo a Storage desde el navegador, sin pasar por una Server Action (evita el límite de 1 MB).
  */
 export async function comprimirComprobante(archivo: File): Promise<ResultadoImagen<File>> {
+  // Los comprobantes en PDF (extractos de banca móvil) se envían tal cual: hasta 2 MB y con firma «%PDF-» real.
+  if (archivo.type === "application/pdf") {
+    if (archivo.size === 0 || archivo.size > 2 * 1024 * 1024) return { ok: false, error: "El PDF no puede superar 2 MB." };
+    const cabecera = new Uint8Array(await archivo.slice(0, 5).arrayBuffer());
+    if (String.fromCharCode(...cabecera) !== "%PDF-") return { ok: false, error: "El archivo no es un PDF válido." };
+    return { ok: true, data: archivo };
+  }
   const error = validar(archivo);
   if (error) return { ok: false, error };
   try {

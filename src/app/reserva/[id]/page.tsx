@@ -19,8 +19,10 @@ import { sincronizarPago } from "@/lib/pagos/sincronizar";
 import { AVISO_PAGO_DIRECTO_SIN_REEMBOLSO } from "@/lib/pagos-directos/aviso";
 import { createClient } from "@/lib/supabase/server";
 import { formatCOP } from "@/lib/utils";
-import type { Traductor } from "@/lib/i18n/diccionario";
-import { calcularDevolucion } from "@/lib/pagos/devolucion";
+import type { Traductor } from "@/lib/i18n/diccionario";
+
+import { calcularDevolucion } from "@/lib/pagos/devolucion";
+
 import { textoDevolucion } from "@/lib/pagos/devolucion-texto";
 import { CalendarPlus, Check, Clock, MapPin, MessageCircle, MessageSquare, Navigation, Receipt, Star, Store, Wallet } from "lucide-react";
 import { enlaceClienteANegocio } from "@/lib/whatsapp-manual/cliente-a-negocio";
@@ -136,9 +138,11 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
   // Cancelada solo por vencer su bloqueo temporal: no es el final; la pantalla de pago revisa la disponibilidad real y permite retomarla.
   if (reserva.estado === "CANCELADA" && reserva.cancelado_motivo === "PAGO_EXPIRADO") redirect(`/reserva/${id}/pago`);
   // Pago directo al negocio (migración 194): estado visible para el cliente (RLS: solo su propio pago).
-  const pagoDirecto = await supabase.from("pago_reserva").select("estado, monto_reportado").eq("reserva_id", id).eq("metodo", "TRANSFERENCIA_DIRECTA").order("created_at", { ascending: false }).limit(1);
+  const pagoDirecto = await supabase.from("pago_reserva").select("estado, monto_reportado, created_at").eq("reserva_id", id).eq("metodo", "TRANSFERENCIA_DIRECTA").order("created_at", { ascending: false }).limit(1);
   const estadoPagoDirecto = pagoDirecto.data?.[0]?.estado ?? null;
   // Con anticipo transferido directo al comercio, StylerNow no reembolsa nada: ni se calcula ni se ofrece (migración 194).
+  const creadoPago = pagoDirecto.data?.[0]?.created_at;
+  const plazoVerificacionMin = creadoPago && reserva.expira_at ? Math.max(1, Math.round((new Date(reserva.expira_at).getTime() - new Date(creadoPago).getTime()) / 60000)) : 60;
   const pagoDirectoVigente = estadoPagoDirecto !== null && estadoPagoDirecto !== "RECHAZADO";
 
   const negocio = reserva.negocio as unknown as {
@@ -374,10 +378,10 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
       {estadoPagoDirecto && estadoPagoDirecto !== "RECHAZADO" ? (
         <Bloque etiqueta="Pago del anticipo">
           <p className="m-0 font-bold">
-            {estadoPagoDirecto === "VERIFICADO" ? "Pago verificado" : "Pago reportado (en revisión)"} · {formatCOP(Number(pagoDirecto.data?.[0]?.monto_reportado ?? 0))}
+            {estadoPagoDirecto === "VERIFICADO" ? "Pago verificado" : "Comprobante recibido (en revisión)"} · {formatCOP(Number(pagoDirecto.data?.[0]?.monto_reportado ?? 0))}
           </p>
           <p className="m-0 mt-1 text-[12px]">
-            {estadoPagoDirecto === "VERIFICADO" ? "El negocio confirmó que recibió tu transferencia." : `Tu turno está apartado. La cita se confirma cuando el negocio verifique tu transferencia${reserva.estado === "PENDIENTE_PAGO" && reserva.expira_at ? ` (a más tardar ${fechaHoraLarga(reserva.expira_at, tz)})` : ""}; si no la verifica a tiempo, se cancela.`}
+            {estadoPagoDirecto === "VERIFICADO" ? "El negocio confirmó que recibió tu transferencia." : `Comprobante recibido. La barbería tiene hasta ${plazoVerificacionMin} minutos para verificar tu pago y confirmar la reserva${reserva.estado === "PENDIENTE_PAGO" && reserva.expira_at ? ` (a más tardar ${fechaHoraLarga(reserva.expira_at, tz)})` : ""}. Cargar el comprobante no confirma la cita por sí solo; si no la verifica a tiempo, se cancela y el horario se libera.`}
           </p>
         </Bloque>
       ) : null}

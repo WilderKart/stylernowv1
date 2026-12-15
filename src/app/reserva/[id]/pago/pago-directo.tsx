@@ -8,17 +8,13 @@ import { useRouter } from "next/navigation";
 import { Check, CircleCheck, CircleDollarSign, Coins, Copy, CreditCard, ImageDown, Layers, Link2, Paperclip, Tag } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import { ETIQUETA_MEDIO, formatearCelular, type MedioParaCliente } from "@/lib/pagos-directos/medios";
 import { registrarPagoDirecto } from "./actions";
 import estilos from "./pago.module.css";
 
 export interface MediosDirectosVista {
-  llaveBreb: string | null;
-  nequi: string | null;
-  daviplata: string | null;
-  linkPago: string | null;
-  instrucciones: string | null;
+  medios: MedioParaCliente[];
   referencia: string;
-  qrUrl: string | null;
 }
 
 async function copiar(texto: string): Promise<boolean> {
@@ -31,7 +27,7 @@ async function copiar(texto: string): Promise<boolean> {
 }
 
 /** Celda compacta de «Datos de pago»: logo o icono + valor + botón de copiar en un toque (la etiqueta queda para lectores de pantalla). */
-function CeldaCopiar({ etiqueta, valor, icono, ancha }: { etiqueta: string; valor: string; icono: React.ReactNode; /** Ocupa las dos columnas (valores largos que deben verse en una línea). */ ancha?: boolean }) {
+function CeldaCopiar({ etiqueta, valor, icono, ancha, copiar: textoACopiar }: { etiqueta: string; valor: string; /** Lo que se copia si difiere de lo que se ve (p. ej. el celular sin espacios). */ copiar?: string; icono: React.ReactNode; /** Ocupa las dos columnas (valores largos que deben verse en una línea). */ ancha?: boolean }) {
   const [copiado, setCopiado] = useState(false);
   return (
     <div className={`flex min-w-0 items-center gap-1.5 border-2 border-ink py-1.5 pr-0.5 pl-1.5 ${ancha ? "col-span-2" : ""} ${estilos.r12}`} title={etiqueta}>
@@ -45,7 +41,7 @@ function CeldaCopiar({ etiqueta, valor, icono, ancha }: { etiqueta: string; valo
         type="button"
         className="grid size-7 flex-none place-items-center border-0 bg-transparent"
         onClick={async () => {
-          setCopiado(await copiar(valor));
+          setCopiado(await copiar(textoACopiar ?? valor));
           setTimeout(() => setCopiado(false), 2000);
         }}
         aria-label={`Copiar ${etiqueta}`}
@@ -125,6 +121,10 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
     setPrevio(aTransferir);
     setMonto(String(aTransferir));
   }
+  const qr = medios.medios.find((m) => m.tipo === "QR") ?? null;
+  const qrUrl = qr?.qrUrl ?? null;
+  const [medioId, setMedioId] = useState<string>(medios.medios[0]?.id ?? "");
+  const [referenciaTx, setReferenciaTx] = useState("");
   const [qrGrande, setQrGrande] = useState(false);
   const [qrFallo, setQrFallo] = useState(false);
   const [archivo, setArchivo] = useState<File | null>(null);
@@ -133,9 +133,9 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
   const [error, setError] = useState<string | null>(null);
 
   async function guardarQr() {
-    if (!medios.qrUrl) return;
+    if (!qrUrl) return;
     try {
-      const resp = await fetch(medios.qrUrl);
+      const resp = await fetch(qrUrl);
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -146,7 +146,7 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch {
-      window.open(medios.qrUrl, "_blank", "noopener,noreferrer");
+      window.open(qrUrl, "_blank", "noopener,noreferrer");
     }
   }
 
@@ -168,16 +168,17 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
     setError(null);
     const valor = Number(monto.replace(/\D/g, ""));
     if (!acepta || !aceptaInfo) return onFaltaAceptar();
-    if (!archivo) return setError("Sube la captura de tu comprobante.");
+    if (!archivo) return setError("Sube la captura o el PDF de tu comprobante.");
+    if (!medioId) return setError("Elige con qué medio pagaste.");
     if (!valor || valor < Math.round(montoSena)) return setError(`El monto debe ser al menos ${formatCOP(montoSena)}.`);
     setEstado("enviando");
     try {
       const hash = await sha256Hex(archivo);
-      const ext = archivo.type === "image/webp" ? "webp" : "jpg";
+      const ext = archivo.type === "image/webp" ? "webp" : archivo.type === "application/pdf" ? "pdf" : "jpg";
       const ruta = `${negocioId}/${reservaId}/${hash.slice(0, 12)}-${Date.now().toString(36)}.${ext}`;
       const { error: eSubida } = await createClient().storage.from("pagos-directos").upload(ruta, archivo, { contentType: archivo.type });
       if (eSubida) throw new Error("subida");
-      const r = await registrarPagoDirecto({ reservaId, monto: valor, rutaComprobante: ruta, hashComprobante: hash, aceptaPolitica: acepta, aceptaInfoPagoDirecto: aceptaInfo });
+      const r = await registrarPagoDirecto({ reservaId, monto: valor, rutaComprobante: ruta, hashComprobante: hash, aceptaPolitica: acepta, aceptaInfoPagoDirecto: aceptaInfo, medioId, referenciaTransaccion: referenciaTx });
       if (!r.ok) {
         setEstado("");
         return setError(r.mensaje);
@@ -194,29 +195,43 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
   return (
     <>
       <Tarjeta icono={<Layers className="size-7" />} titulo="Datos de pago">
-        <div className="grid grid-cols-2 gap-2">
-          {medios.llaveBreb ? (
-            <CeldaCopiar ancha etiqueta="Llave Bre-B" valor={medios.llaveBreb} icono={<Image src="/pagos/breb.webp" alt="" width={40} height={20} className="h-5 w-auto" />} />
-          ) : null}
-          {medios.nequi ? (
-            <CeldaCopiar etiqueta="Nequi" valor={medios.nequi} icono={<Image src="/pagos/nequi.webp" alt="" width={24} height={24} className="size-6" />} />
-          ) : null}
-          {medios.daviplata ? <CeldaCopiar etiqueta="Daviplata" valor={medios.daviplata} icono={<Image src="/pagos/daviplata.webp" alt="" width={26} height={24} className={`h-6 w-auto ${estilos.r8}`} />} /> : null}
-          <CeldaCopiar etiqueta="Monto exacto" valor={String(aTransferir)} icono={<CircleDollarSign className="size-6" />} />
-          {medios.referencia ? <CeldaCopiar etiqueta="Referencia" valor={medios.referencia} icono={<Tag className="size-6" />} /> : null}
+        <div className="flex flex-col gap-3">
+          {medios.medios.filter((m) => m.tipo !== "QR").map((m) => (
+            <div key={m.id} className="flex flex-col gap-1.5">
+              <div className="grid grid-cols-2 gap-2">
+                {m.tipo === "NEQUI" && m.dato ? (
+                  <CeldaCopiar etiqueta="Nequi" valor={formatearCelular(m.dato)} copiar={m.dato} icono={<Image src="/pagos/nequi.webp" alt="" width={24} height={24} className="size-6" />} />
+                ) : null}
+                {m.tipo === "DAVIPLATA" && m.dato ? (
+                  <CeldaCopiar etiqueta="Daviplata" valor={formatearCelular(m.dato)} copiar={m.dato} icono={<Image src="/pagos/daviplata.webp" alt="" width={26} height={24} className={`h-6 w-auto ${estilos.r8}`} />} />
+                ) : null}
+                {m.tipo === "LLAVE" && m.dato ? (
+                  <CeldaCopiar ancha etiqueta="Llave Bre-B" valor={m.dato} icono={<Image src="/pagos/breb.webp" alt="" width={40} height={20} className="h-5 w-auto" />} />
+                ) : null}
+                {m.tipo === "CUENTA_BANCARIA" && m.dato ? (
+                  <>
+                    <p className="col-span-2 m-0 text-[12.5px] font-bold">{m.entidad} · {m.cuentaTipo === "CORRIENTE" ? "Cuenta corriente" : "Cuenta de ahorros"}</p>
+                    <CeldaCopiar ancha etiqueta="Número de cuenta" valor={m.dato} icono={<CreditCard className="size-6" />} />
+                  </>
+                ) : null}
+              </div>
+              {m.tipo === "LINK" && m.dato ? (
+                <a href={m.dato} target="_blank" rel="noopener noreferrer"
+                  className={`flex min-h-11 items-center justify-center gap-2 border-2 border-ink px-2 text-center text-[13px] leading-tight font-bold ${estilos.r12}`}>
+                  <Link2 className="size-5 flex-none" aria-hidden />
+                  Abrir link de pago
+                </a>
+              ) : null}
+              {m.titular ? <p className="m-0 text-[12px] text-text-muted">A nombre de <b>{m.titular}</b></p> : null}
+              {m.instrucciones ? <p className="m-0 border-l-4 border-accent bg-accent-soft px-3 py-2 text-[13px]">{m.instrucciones}</p> : null}
+            </div>
+          ))}
+          <div className="grid grid-cols-2 gap-2">
+            <CeldaCopiar etiqueta="Monto exacto" valor={String(aTransferir)} icono={<CircleDollarSign className="size-6" />} />
+            {medios.referencia ? <CeldaCopiar etiqueta="Referencia" valor={medios.referencia} icono={<Tag className="size-6" />} /> : null}
+          </div>
         </div>
-        {medios.linkPago ? (
-          <a
-            href={medios.linkPago}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`mt-2 flex min-h-11 items-center justify-center gap-2 border-2 border-ink px-2 text-center text-[13px] leading-tight font-bold ${estilos.r12}`}
-          >
-            <Link2 className="size-5 flex-none" aria-hidden />
-            Abrir link de pago
-          </a>
-        ) : null}
-        {medios.qrUrl ? (
+        {qrUrl ? (
           <div className={`mt-2 flex items-center gap-3 border-2 border-ink p-2 ${estilos.r12}`}>
             {qrFallo ? (
               <div className={`grid size-32 flex-none place-items-center border-[3px] border-signal bg-white p-2 text-center text-[11px] leading-tight font-bold text-ink ${estilos.r12}`} role="img" aria-label="No se pudo cargar el QR">
@@ -225,7 +240,7 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
             ) : (
               // eslint-disable-next-line @next/next/no-img-element -- QR privado con URL firmada temporal
               <img
-                src={medios.qrUrl}
+                src={qrUrl}
                 alt="Código QR de pago del negocio"
                 onError={() => setQrFallo(true)}
                 className={`size-32 flex-none border-[3px] border-signal bg-white object-contain p-1 ${estilos.r12}`}
@@ -249,7 +264,6 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
             </div>
           </div>
         ) : null}
-        {medios.instrucciones ? <p className="m-0 mt-3 border-l-4 border-accent bg-accent-soft px-3 py-2 text-[13px]">{medios.instrucciones}</p> : null}
       </Tarjeta>
 
       <Tarjeta icono={<Coins className="size-7" />} titulo="Confirma tu pago">
@@ -269,18 +283,35 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
             <label className={`flex h-10 cursor-pointer items-center justify-center gap-1 border-2 border-ink px-1 text-[11px] font-bold ${estilos.r8}`}>
               <ImageDown className="size-5 flex-none" aria-hidden />
               <span className="truncate">{archivo ? "Cambiar archivo" : "Seleccionar archivo"}</span>
-              <input type="file" accept="image/png,image/jpeg,image/webp" disabled={ocupado} onChange={(e) => void elegir(e.target.files?.[0])} className="sr-only" />
+              <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" disabled={ocupado} onChange={(e) => void elegir(e.target.files?.[0])} className="sr-only" />
             </label>
           </div>
         </div>
+        <fieldset className="m-0 mt-2 border-0 p-0">
+          <legend className="mb-1 text-[12px] font-bold">¿Con qué medio pagaste?</legend>
+          <div className="flex flex-wrap gap-2">
+            {medios.medios.map((m) => (
+              <label key={m.id} className={`flex min-h-11 cursor-pointer items-center gap-2 border-2 px-3 text-[13px] font-bold ${estilos.r8} ${medioId === m.id ? "border-signal bg-[#ffd9b8] text-ink" : "border-ink"}`}>
+                <input type="radio" name="medio-pago" className="size-4" checked={medioId === m.id} disabled={ocupado} onChange={() => setMedioId(m.id)} />
+                {ETIQUETA_MEDIO[m.tipo]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className={`mt-2 flex min-w-0 flex-col gap-1 border border-border p-2 text-[12px] font-bold ${estilos.r12}`}>
+          Referencia o número de transacción (opcional)
+          <input className={`h-10 w-full border-2 border-ink bg-bg px-2 text-[15px] text-text outline-none focus:border-accent ${estilos.r8}`} value={referenciaTx} maxLength={40} autoComplete="off"
+            onChange={(e) => setReferenciaTx(e.target.value.replace(/[^A-Za-z0-9-]/g, ""))} disabled={ocupado} />
+        </label>
         {estado === "preparando" ? <p role="status" className="m-0 mt-2 text-[13px]">Preparando la imagen…</p> : null}
-        {vista ? (
+        {vista && archivo?.type === "application/pdf" ? <p className="m-0 mt-2 text-[13px] font-bold">PDF listo para enviar: {archivo.name}</p> : null}
+        {vista && archivo?.type !== "application/pdf" ? (
           // eslint-disable-next-line @next/next/no-img-element -- vista previa local del comprobante
           <img src={vista} alt="Vista previa de tu comprobante" className={`mt-2 max-h-60 w-full border-2 border-border object-contain ${estilos.r8}`} />
         ) : null}
         {error ? <div className="mt-2"><ErrorAviso>{error}</ErrorAviso></div> : null}
         <p className="m-0 mt-2 font-sans text-[12px] leading-snug text-text-muted normal-case">
-          Transfiere {formatCOP(aTransferir)} a la cuenta del negocio y sube tu comprobante. Tu turno queda apartado y la cita se confirma cuando el negocio verifique que el dinero llegó.
+          Transfiere {formatCOP(aTransferir)} a la cuenta del negocio y sube tu comprobante. Cargar el comprobante no confirma la cita: la barbería tiene hasta 60 minutos para verificar que el dinero llegó.
         </p>
       </Tarjeta>
 
@@ -296,11 +327,11 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
           {estado === "enviando" ? "Enviando…" : "Ya pagué · agendar mi cita"}
         </button>
       </div>
-      {qrGrande && medios.qrUrl ? (
+      {qrGrande && qrUrl ? (
         <div role="dialog" aria-modal="true" aria-label="Código QR de pago ampliado" className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={() => setQrGrande(false)}>
           <div className="flex w-full max-w-[420px] flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
             {/* eslint-disable-next-line @next/next/no-img-element -- QR privado con URL firmada temporal */}
-            <img src={medios.qrUrl} alt="Código QR de pago del negocio, ampliado" className="w-full bg-white object-contain p-3" />
+            <img src={qrUrl} alt="Código QR de pago del negocio, ampliado" className="w-full bg-white object-contain p-3" />
             <p className="m-0 text-center text-[13px] text-white">Apunta la cámara de otro celular al código. Sube el brillo si no lo lee.</p>
             <button type="button" onClick={() => setQrGrande(false)} className={`border-2 border-white bg-transparent px-6 py-2 text-[14px] font-bold text-white ${estilos.r8}`}>
               Cerrar

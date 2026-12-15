@@ -4368,6 +4368,74 @@ export type Database = {
           },
         ]
       }
+      negocio_medio_pago: {
+        Row: {
+          activo: boolean
+          created_at: string
+          cuenta_numero_cifrado: string | null
+          cuenta_tipo: string | null
+          entidad: string | null
+          id: string
+          identificador_cifrado: string | null
+          instrucciones: string | null
+          llave_tipo: string | null
+          mascara: string | null
+          negocio_id: string
+          orden: number
+          qr_path: string | null
+          tipo: string
+          titular: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activo?: boolean
+          created_at?: string
+          cuenta_numero_cifrado?: string | null
+          cuenta_tipo?: string | null
+          entidad?: string | null
+          id?: string
+          identificador_cifrado?: string | null
+          instrucciones?: string | null
+          llave_tipo?: string | null
+          mascara?: string | null
+          negocio_id: string
+          orden?: number
+          qr_path?: string | null
+          tipo: string
+          titular?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activo?: boolean
+          created_at?: string
+          cuenta_numero_cifrado?: string | null
+          cuenta_tipo?: string | null
+          entidad?: string | null
+          id?: string
+          identificador_cifrado?: string | null
+          instrucciones?: string | null
+          llave_tipo?: string | null
+          mascara?: string | null
+          negocio_id?: string
+          orden?: number
+          qr_path?: string | null
+          tipo?: string
+          titular?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "negocio_medio_pago_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "negocio"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       negocio_medio_pago_directo: {
         Row: {
           activo: boolean
@@ -5158,6 +5226,13 @@ export type Database = {
           reserva_id: string
           revisado_at: string | null
           revisado_por: string | null
+          medio_id: string | null
+          medio_tipo: string | null
+          medio_mascara: string | null
+          referencia_transaccion: string | null
+          monto_confirmado: number | null
+          revisado_rol: string | null
+          revisado_sede_id: string | null
         }
         Insert: {
           cliente_id: string
@@ -5176,6 +5251,13 @@ export type Database = {
           reserva_id: string
           revisado_at?: string | null
           revisado_por?: string | null
+          medio_id?: string | null
+          medio_tipo?: string | null
+          medio_mascara?: string | null
+          referencia_transaccion?: string | null
+          monto_confirmado?: number | null
+          revisado_rol?: string | null
+          revisado_sede_id?: string | null
         }
         Update: {
           cliente_id?: string
@@ -5194,6 +5276,13 @@ export type Database = {
           reserva_id?: string
           revisado_at?: string | null
           revisado_por?: string | null
+          medio_id?: string | null
+          medio_tipo?: string | null
+          medio_mascara?: string | null
+          referencia_transaccion?: string | null
+          monto_confirmado?: number | null
+          revisado_rol?: string | null
+          revisado_sede_id?: string | null
         }
         Relationships: [
           {
@@ -8074,6 +8163,7 @@ export type Database = {
           sede_activa_id: string | null
           staff_id: string
           updated_at: string
+          puede_verificar_pagos_directos: boolean
         }
         Insert: {
           comision_pct?: number | null
@@ -8088,6 +8178,7 @@ export type Database = {
           sede_activa_id?: string | null
           staff_id: string
           updated_at?: string
+          puede_verificar_pagos_directos?: boolean
         }
         Update: {
           comision_pct?: number | null
@@ -8102,6 +8193,7 @@ export type Database = {
           sede_activa_id?: string | null
           staff_id?: string
           updated_at?: string
+          puede_verificar_pagos_directos?: boolean
         }
         Relationships: [
           {
@@ -13946,6 +14038,13 @@ export type Database = {
         Args: { p_negocio_id: string }
         Returns: string
       }
+      puede_verificar_pago_directo: {
+        Args: { p_negocio_id: string; p_sede_id?: string }
+        Returns: boolean
+      }
+      estado_pago_directo_cliente: { Args: { p_reserva_id: string }; Returns: Json }
+      medios_pago_para_reserva: { Args: { p_reserva_id: string }; Returns: Json }
+      vinculo_fijar_permiso_pagos: { Args: { p_vinculo_id: string; p_puede: boolean }; Returns: undefined }
       medios_pago_directo_para_reserva: {
         Args: { p_reserva_id: string }
         Returns: Json
@@ -14860,7 +14959,9 @@ export type Database = {
         Args: {
           p_comprobante_hash: string
           p_comprobante_url: string
+          p_medio_id?: string
           p_monto_reportado: number
+          p_referencia_transaccion?: string
           p_reserva_id: string
         }
         Returns: string

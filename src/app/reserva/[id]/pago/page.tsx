@@ -5,6 +5,10 @@ import { PantallaPago } from "./pantalla-pago";
 import { RecuperarReserva, type SituacionRecuperacion } from "./recuperar-reserva";
 import { obtenerT } from "@/lib/i18n/servidor";
 import { funcionHabilitada } from "@/lib/alcance/fuera-de-alcance";
+import { vapidPublica } from "@/lib/notificaciones/claves-vapid";
+import { consultarEstadoPagoDirecto } from "./actions";
+import { medioParaCliente, type MedioCifradoRpc } from "@/lib/pagos-directos/medios-servidor";
+import type { MedioParaCliente } from "@/lib/pagos-directos/medios";
 
 export async function generateMetadata() {
   const t = await obtenerT();
@@ -12,8 +16,7 @@ export async function generateMetadata() {
 }
 
 interface MediosDirectos {
-  activo: boolean; llave_breb?: string | null; nequi?: string | null; daviplata?: string | null; link_pago?: string | null;
-  qr_path?: string | null; instrucciones?: string | null; referencia?: string; saldo_pendiente?: number;
+  activo: boolean; medios?: MedioCifradoRpc[]; referencia?: string; saldo_pendiente?: number;
 }
 
 export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
@@ -83,17 +86,24 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
     .limit(1);
   if (reportado && reportado.length > 0) redirect(`/reserva/${id}`);
 
+  const [estadoPago, clavePush] = await Promise.all([consultarEstadoPagoDirecto(id), vapidPublica()]);
   const [{ data: mediosJson }, { data: cobraEnLinea }] = await Promise.all([
-    supabase.rpc("medios_pago_directo_para_reserva", { p_reserva_id: id }),
+    supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id }),
     supabase.rpc("negocio_cobra_en_linea", { p_negocio_id: reserva.negocio_id }),
   ]);
   // La RPC devuelve jsonb (`Json` en los tipos generados): se acota a la forma documentada en la migración 194.
   const medios = mediosJson as unknown as MediosDirectos | null;
-  let qrUrl: string | null = null;
-  if (medios?.activo && medios.qr_path) {
-    const { data: firmada } = await supabase.storage.from("pagos-directos").createSignedUrl(medios.qr_path, 1800);
-    qrUrl = firmada?.signedUrl ?? null;
-    if (!qrUrl) console.error("[pago] no se pudo firmar el QR del negocio", firmada === null ? "sin respuesta" : "sin url");
+  // Los datos sensibles llegan cifrados: se descifran aquí, en el servidor, solo para el cliente dueño de esta reserva.
+  const mediosCliente: MedioParaCliente[] = [];
+  for (const m of medios?.medios ?? []) {
+    let qrUrl: string | null = null;
+    if (m.tipo === "QR" && m.qr_path) {
+      const { data: firmada } = await supabase.storage.from("pagos-directos").createSignedUrl(m.qr_path, 1800);
+      qrUrl = firmada?.signedUrl ?? null;
+      if (!qrUrl) console.error("[pago] no se pudo firmar el QR del negocio");
+    }
+    const v = medioParaCliente(m, qrUrl);
+    if (v && (v.tipo !== "QR" || v.qrUrl)) mediosCliente.push(v);
   }
 
   const negocio = reserva.negocio as unknown as {
@@ -131,18 +141,10 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
         // Cobro de reservas por Mercado Pago fuera del alcance del lanzamiento: el servidor también lo rechaza (lib/pagos/cobro).
         cobraEnLinea: cobraEnLinea !== false && funcionHabilitada("COBRO_RESERVAS_MERCADOPAGO"),
         negocioId: reserva.negocio_id,
+        estadoPago: estadoPago.ok ? estadoPago.estado : null,
+        vapidPublica: clavePush,
         saldoPendiente: Number(medios?.saldo_pendiente ?? 0),
-        directo: medios?.activo
-          ? {
-              llaveBreb: medios.llave_breb ?? null,
-              nequi: medios.nequi ?? null,
-              daviplata: medios.daviplata ?? null,
-              linkPago: medios.link_pago ?? null,
-              instrucciones: medios.instrucciones ?? null,
-              referencia: medios.referencia ?? "",
-              qrUrl,
-            }
-          : null,
+        directo: mediosCliente.length > 0 ? { medios: mediosCliente, referencia: medios?.referencia ?? "" } : null,
       }}
     />
   );

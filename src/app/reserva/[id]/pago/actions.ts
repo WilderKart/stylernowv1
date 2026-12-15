@@ -241,6 +241,9 @@ export async function registrarPagoDirecto(datos: {
   aceptaPolitica: boolean;
   /** Chulo independiente de la «Información importante» (el dinero va directo al negocio). */
   aceptaInfoPagoDirecto: boolean;
+  /** Medio con el que pagó el cliente (obligatorio cuando el negocio tiene medios nuevos) y referencia opcional de la transacción. */
+  medioId?: string;
+  referenciaTransaccion?: string;
 }): Promise<{ ok: true } | { ok: false; mensaje: string; expirada?: boolean }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -268,8 +271,54 @@ export async function registrarPagoDirecto(datos: {
     p_monto_reportado: Math.round(datos.monto),
     p_comprobante_url: datos.rutaComprobante,
     p_comprobante_hash: datos.hashComprobante,
+    p_medio_id: datos.medioId || undefined,
+    p_referencia_transaccion: datos.referenciaTransaccion?.trim() || undefined,
   });
   if (error) return { ok: false, mensaje: traducirErrorPagos(error.message) };
   if (pagoId) await marcarComprobanteVerificado(pagoId as string, datos.hashComprobante);
   return { ok: true };
+}
+
+/** Fases que devuelve la base (migración 230). La pantalla nunca decide por su cuenta si el tiempo venció. */
+export type FasePagoDirecto =
+  | "PAGO" | "VERIFICACION" | "CONFIRMADA" | "RECHAZADO" | "TIEMPO_AGOTADO" | "VENCIDA" | "VERIFICACION_VENCIDA" | "CANCELADA" | "OTRO";
+
+export interface EstadoPagoDirectoCliente {
+  fase: FasePagoDirecto;
+  /** Hora del servidor (ms desde epoch) en el instante de la consulta: el navegador corrige su desfase con ella. */
+  ahoraMs: number;
+  /** PAGO: vence el pago · VERIFICACION: vence la verificación del negocio. */
+  expiraMs: number | null;
+  comprobanteMs: number | null;
+  horarioLiberado: boolean;
+  negocioSlug: string | null;
+  negocioNombre: string | null;
+}
+
+/** Estado autoritativo del pago directo (reloj y vencimiento de la base de datos). Solo la reserva del propio cliente. */
+export async function consultarEstadoPagoDirecto(reservaId: string): Promise<{ ok: true; estado: EstadoPagoDirectoCliente } | { ok: false }> {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(reservaId)) return { ok: false };
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("estado_pago_directo_cliente", { p_reserva_id: reservaId });
+    if (error || !data || typeof data !== "object") return { ok: false };
+    const j = data as Record<string, unknown>;
+    const ms = (v: unknown) => (typeof v === "string" ? new Date(v).getTime() : null);
+    const ahora = ms(j.ahora);
+    if (ahora === null || Number.isNaN(ahora)) return { ok: false };
+    return {
+      ok: true,
+      estado: {
+        fase: (j.fase as FasePagoDirecto) ?? "OTRO",
+        ahoraMs: ahora,
+        expiraMs: ms(j.expira_at),
+        comprobanteMs: ms(j.comprobante_at),
+        horarioLiberado: j.horario_liberado === true,
+        negocioSlug: typeof j.negocio_slug === "string" ? j.negocio_slug : null,
+        negocioNombre: typeof j.negocio_nombre === "string" ? j.negocio_nombre : null,
+      },
+    };
+  } catch {
+    return { ok: false };
+  }
 }
