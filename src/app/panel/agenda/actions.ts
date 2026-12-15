@@ -1,6 +1,7 @@
 "use server";
 import { avisoPorFallosDePipeline } from "@/lib/pipeline/fallos";
 import { patronSinTildes } from "@/lib/busqueda/sin-tildes";
+import { estadoVisualPago, type EstadoVisualPago } from "@/lib/pagos-directos/estado-visual";
 
 import { MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
 import { createClient } from "@/lib/supabase/server";
@@ -54,6 +55,10 @@ export interface CitaAgenda {
   montoTotal: number;
   servicios: string;
   servicioIds: string[];
+  /** Estado visual unificado. Solo si quien consulta puede ver pagos (propietario o verificador autorizado); si no, null. */
+  estadoVisual: EstadoVisualPago | null;
+  /** Comprobante recibido y pendiente de verificar: cuenta regresiva desde el servidor. Solo para quien puede verificar. */
+  pagoPorVerificar: { pagoId: string; tipoPago: string | null; montoReportado: number; requiereRevisionMonto: boolean; venceMs: number; ahoraServidorMs: number; sedeNombre: string | null } | null;
 }
 
 export async function listarCitas(
@@ -66,7 +71,9 @@ export async function listarCitas(
     const { data, error } = await supabase
       .from("reserva")
       .select(
-        `id, estado, hora_inicio, hora_fin, staff_id, monto_total,
+        `id, estado, hora_inicio, hora_fin, staff_id, monto_total, negocio_id, expira_at, cancelado_motivo,
+         sede:sede_id (nombre),
+         pago_reserva (id, estado, tipo_pago, monto_reportado, requiere_revision_monto, metodo, created_at),
          cliente:cliente_id (id, nombre, telefono),
          reserva_servicio (servicio_id, servicio:servicio_id (nombre))`
       )
@@ -77,7 +84,16 @@ export async function listarCitas(
       .order("hora_inicio", { ascending: true });
     if (error) return { ok: false, error: error.message };
 
+    // Quién ve pagos lo decide la base (propietario, o administrador/guardian con permiso en esta sede); RLS ya filtra pago_reserva.
+    const negocioId = data?.[0]?.negocio_id;
+    const puedeVerPagos = negocioId ? (await supabase.rpc("puede_verificar_pago_directo", { p_negocio_id: negocioId, p_sede_id: sedeId })).data === true : false;
+    const ahoraServidorMs = Date.now();
     const citas: CitaAgenda[] = (data ?? []).map((r) => {
+      const pagos = ((r as unknown as { pago_reserva?: { id: string; estado: string; tipo_pago: string | null; monto_reportado: number; requiere_revision_monto: boolean; metodo: string; created_at: string }[] }).pago_reserva ?? [])
+        .filter((p) => p.metodo === "TRANSFERENCIA_DIRECTA")
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+      const pago = puedeVerPagos ? pagos[0] ?? null : null;
+      const porVerificar = pago && pago.estado === "REPORTADO" && r.estado === "PENDIENTE_PAGO" && r.expira_at;
       const cliente = r.cliente as unknown as { id: string; nombre: string; telefono: string | null } | null;
       return {
         id: r.id,
@@ -89,6 +105,10 @@ export async function listarCitas(
         clienteTelefono: cliente?.telefono ?? null,
         staffId: r.staff_id,
         montoTotal: r.monto_total,
+        estadoVisual: puedeVerPagos ? estadoVisualPago({ reservaEstado: r.estado, canceladoMotivo: r.cancelado_motivo, pagoEstado: pago?.estado ?? null, requiereRevisionMonto: pago?.requiere_revision_monto }) : null,
+        pagoPorVerificar: porVerificar && pago
+          ? { pagoId: pago.id, tipoPago: pago.tipo_pago, montoReportado: Number(pago.monto_reportado), requiereRevisionMonto: pago.requiere_revision_monto, venceMs: new Date(r.expira_at as string).getTime(), ahoraServidorMs, sedeNombre: (r.sede as unknown as { nombre: string } | null)?.nombre ?? null }
+          : null,
         servicioIds: (r.reserva_servicio ?? []).map((rs) => rs.servicio_id),
         servicios: (r.reserva_servicio ?? [])
           .map((rs) => (rs.servicio as unknown as { nombre: string } | null)?.nombre)

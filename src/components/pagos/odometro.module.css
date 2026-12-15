@@ -1,0 +1,18 @@
+/* Odómetro de columnas verticales. Solo transform: barato en móviles. Altura por variable CSS (--alto). */
+.odo { --alto: 54px; --ancho: calc(var(--alto) * 0.72); --acento: #ff7a1a; display: inline-flex; align-items: center; gap: calc(var(--alto) * 0.09); font-variant-numeric: tabular-nums; }
+.col {
+  position: relative; flex: none; width: var(--ancho); height: var(--alto); overflow: hidden; border-radius: calc(var(--alto) * 0.15);
+  background: #1b1b1d; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -3px 6px rgba(0,0,0,.45), 0 2px 0 #000, 0 5px 8px rgba(0,0,0,.25);
+}
+.col::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,.55), transparent 28%, transparent 72%, rgba(0,0,0,.55)); }
+.pista { transform: translateY(calc(var(--alto) * var(--pos) * -1)); transition: transform .42s cubic-bezier(.3,.7,.2,1); will-change: transform; }
+.sinTrans { transition: none; }
+.fila { height: var(--alto); line-height: var(--alto); text-align: center; font-weight: 800; font-size: calc(var(--alto) * 0.7); }
+.sep { font-weight: 800; font-size: calc(var(--alto) * 0.55); line-height: 1; color: var(--acento); padding: 0 1px; }
+.compacto { --alto: 22px; }
+.compacto .col { box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 1px 0 #000; }
+@media (max-width: 360px) { .odo:not(.compacto) { --alto: 44px; } }
+@media (prefers-reduced-motion: reduce) { .pista { transition: none; } }
+.barra { height: 6px; border-radius: 999px; background: rgba(0,0,0,.12); overflow: hidden; }
+.barraRelleno { height: 100%; border-radius: 999px; transition: width 1s linear; }
+@media (prefers-reduced-motion: reduce) { .barraRelleno { transition: none; } }

@@ -1,5 +1,6 @@
 import { Top, Pantalla } from "@/app/lealtad/ui-cliente";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { vistaEstadoVisual } from "@/lib/pagos-directos/estado-visual";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { obtenerT } from "@/lib/i18n/servidor";
@@ -28,7 +29,8 @@ export default async function MisReservasPage() {
   const { data: reservas, error } = await supabase
     .from("reserva")
     .select(
-      `id, estado, hora_inicio, monto_total, monto_sena,
+      `id, estado, cancelado_motivo, hora_inicio, monto_total, monto_sena,
+       pago_reserva (estado, requiere_revision_monto, metodo, created_at),
        negocio:negocio_id (nombre),
        sede:sede_id (zona_horaria),
        staff:staff_id (nombre),
@@ -49,6 +51,12 @@ export default async function MisReservasPage() {
       .filter(Boolean)
       .join(" + "),
     montoTotal: Number(r.monto_total),
+    visual: (() => {
+      const pagos = ((r as unknown as { pago_reserva?: { estado: string; requiere_revision_monto: boolean; metodo: string; created_at: string }[] }).pago_reserva ?? [])
+        .filter((p) => p.metodo === "TRANSFERENCIA_DIRECTA")
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return vistaEstadoVisual({ reservaEstado: r.estado, canceladoMotivo: r.cancelado_motivo, pagoEstado: pagos[0]?.estado ?? null, requiereRevisionMonto: pagos[0]?.requiere_revision_monto });
+    })(),
   }));
 
   return (

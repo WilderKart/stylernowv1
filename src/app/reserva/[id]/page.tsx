@@ -17,6 +17,7 @@ import { duracion, fechaHoraLarga } from "@/lib/formato";
 import { obtenerDetalleCita } from "@/lib/cliente/citas";
 import { sincronizarPago } from "@/lib/pagos/sincronizar";
 import { AVISO_PAGO_DIRECTO_SIN_REEMBOLSO } from "@/lib/pagos-directos/aviso";
+import { calcularSaldo, vistaEstadoVisual } from "@/lib/pagos-directos/estado-visual";
 import { createClient } from "@/lib/supabase/server";
 import { formatCOP } from "@/lib/utils";
 import type { Traductor } from "@/lib/i18n/diccionario";
@@ -138,12 +139,24 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
   // Cancelada solo por vencer su bloqueo temporal: no es el final; la pantalla de pago revisa la disponibilidad real y permite retomarla.
   if (reserva.estado === "CANCELADA" && reserva.cancelado_motivo === "PAGO_EXPIRADO") redirect(`/reserva/${id}/pago`);
   // Pago directo al negocio (migración 194): estado visible para el cliente (RLS: solo su propio pago).
-  const pagoDirecto = await supabase.from("pago_reserva").select("estado, monto_reportado, created_at").eq("reserva_id", id).eq("metodo", "TRANSFERENCIA_DIRECTA").order("created_at", { ascending: false }).limit(1);
+  const pagoDirecto = await supabase.from("pago_reserva").select("estado, monto_reportado, monto_confirmado, tipo_pago, requiere_revision_monto, motivo_rechazo, created_at").eq("reserva_id", id).eq("metodo", "TRANSFERENCIA_DIRECTA").order("created_at", { ascending: false }).limit(1);
   const estadoPagoDirecto = pagoDirecto.data?.[0]?.estado ?? null;
   // Con anticipo transferido directo al comercio, StylerNow no reembolsa nada: ni se calcula ni se ofrece (migración 194).
   const creadoPago = pagoDirecto.data?.[0]?.created_at;
   const plazoVerificacionMin = creadoPago && reserva.expira_at ? Math.max(1, Math.round((new Date(reserva.expira_at).getTime() - new Date(creadoPago).getTime()) / 60000)) : 60;
   const pagoDirectoVigente = estadoPagoDirecto !== null && estadoPagoDirecto !== "RECHAZADO";
+  // Estado visual ÚNICO (reserva + pago): evita «Falta pagar el anticipo» después de haber enviado el comprobante.
+  const vista = vistaEstadoVisual({
+    reservaEstado: reserva.estado,
+    canceladoMotivo: reserva.cancelado_motivo,
+    pagoEstado: estadoPagoDirecto,
+    requiereRevisionMonto: pagoDirecto.data?.[0]?.requiere_revision_monto,
+  });
+  const confirmadoCop = estadoPagoDirecto
+    ? estadoPagoDirecto === "VERIFICADO" ? Number(pagoDirecto.data?.[0]?.monto_confirmado ?? pagoDirecto.data?.[0]?.monto_reportado ?? 0) : 0
+    : reserva.estado === "CONFIRMADA" ? Number(reserva.monto_sena) : 0;
+  const { saldo: saldoCalculado, totalmentePagado } = calcularSaldo(Number(reserva.monto_total), confirmadoCop);
+  const motivoRechazo = estadoPagoDirecto === "RECHAZADO" ? pagoDirecto.data?.[0]?.motivo_rechazo ?? null : null;
 
   const negocio = reserva.negocio as unknown as {
     nombre: string;
@@ -200,7 +213,6 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
       .filter(Boolean)
       .join(" + ") || t("rv.servicio");
   const recienConfirmada = confirmada && query.desde === "pago";
-  const saldoLocal = Number(reserva.monto_total) - Number(reserva.monto_sena);
 
   // Datos de las acciones (C03): permisos, coordenadas y chat salen de la RPC mi_cita_detalle.
   // Si falla, la pantalla sigue mostrando el detalle básico sin las acciones extra.
@@ -249,11 +261,11 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
       )}
 
       <div className="p-4">
-        {!recienConfirmada ? <h1 className="poster-3 mb-4 break-words">{t(TITULO[reserva.estado])}</h1> : null}
+        {!recienConfirmada ? <h1 className="poster-3 mb-4 break-words">{vista ? t(vista.claveTitulo) : t(TITULO[reserva.estado])}</h1> : null}
         <TicketCita
           dia={dm.dia}
           mes={dm.mes}
-          estado={<EstadoReservaStatus estado={reserva.estado} />}
+          estado={<EstadoReservaStatus estado={reserva.estado} visual={vista} />}
           titulo={nombresServicios}
           lineas={[cita ? t("rv.ticket", { codigo: cita.codigo }) : null, `${staff?.nombre ?? t("rv.por_asignar")} · ${hora} – ${horaFin}`, negocio?.nombre ?? "—"].filter((l): l is string => Boolean(l))}
           pie={
@@ -263,6 +275,9 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
             </>
           }
         />
+        {vista && reserva.estado !== "CANCELADA" && !recienConfirmada ? (
+          <p className="body-sm mt-4 break-words" role="status" data-estado-visual={vista.estado}>{t(vista.claveMensaje)}</p>
+        ) : null}
         {reserva.estado === "CANCELADA" ? (
           <p className="body-sm mt-4 break-words">
             {MOTIVOS[reserva.cancelado_motivo as keyof typeof MOTIVOS]
@@ -270,6 +285,7 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
               : reserva.cancelado_por === "NEGOCIO"
                 ? t("rv.neg_cancelo")
                 : t("rv.cancelada_generica")}
+            {motivoRechazo ? ` ${motivoRechazo}`: ""}
           </p>
         ) : null}
         {reserva.estado === "CANCELADA" && reembolso ? (
@@ -326,7 +342,7 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
         <Fila
           icono={<Wallet aria-hidden className="size-5" />}
           titulo={Number(reserva.monto_sena) <= 0 ? t("rv.sin_anticipo") : t("rv.anticipo")}
-          meta={confirmada && saldoLocal > 0 ? t("rv.pagas_local", { monto: formatCOP(saldoLocal) }) : undefined}
+          meta={confirmada ? (totalmentePagado ? t("ev.totalmente_pagado") : saldoCalculado > 0 ? t("rv.pagas_local", { monto: formatCOP(saldoCalculado) }) : undefined) : undefined}
           derecha={
             Number(reserva.monto_sena) <= 0 ? (
               <span className="sn-price">{t("rv.sin_anticipo_valor")}</span>
@@ -334,7 +350,7 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
               <>
                 <span className="sn-price">{formatCOP(Number(reserva.monto_sena))}</span>
                 <Status tone={confirmada ? "ok" : "warn"} icon={confirmada ? <Check aria-hidden className="size-3.5" /> : undefined}>
-                  {confirmada ? t("rv.pagada") : t("rv.pendiente")}
+                  {confirmada ? t("rv.pagada") : vista?.estado === "PAGO_PENDIENTE_CONFIRMACION" || vista?.estado === "REQUIERE_REVISION_MONTO" ? t(vista.claveChip) : t("rv.pendiente")}
                 </Status>
               </>
             )

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { ActualizarEnVivo } from "@/components/panel/actualizar-en-vivo";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ChatCita } from "./chat-cita";
+import { BloquePagoDetalle, ChipPagoAgenda } from "./chip-pago";
 import { PorContactar } from "./por-contactar";
 import { ContenidoWhatsApp } from "@/components/whatsapp-manual/contenido-whatsapp";
 import { tipoSugerido } from "@/lib/whatsapp-manual/reglas";
@@ -100,6 +101,15 @@ function ventanaDelDia(horarioBase: unknown, fecha: string): { inicio: number; f
   const fin = Math.max(...ventanas.map((v) => aMin(v[1])));
   return { inicio, fin };
 }
+
+const ETIQUETA_VISUAL: Record<string, string> = {
+  PENDIENTE_PAGO: "Pendiente de pago",
+  PAGO_PENDIENTE_CONFIRMACION: "Pago por confirmar",
+  RESERVA_CONFIRMADA: "Reserva confirmada",
+  PAGO_NO_CONFIRMADO: "Pago no confirmado",
+  SOLICITUD_VENCIDA: "Solicitud vencida",
+  REQUIERE_REVISION_MONTO: "Revisar monto",
+};
 
 const ESTADO_TONO: Record<string, "success" | "danger" | "neutral" | "accent"> = {
   PENDIENTE_PAGO: "neutral",
@@ -497,6 +507,7 @@ function DiaGrid({
                   >
                     <span className="block truncate font-bold text-text">{hora(c.horaInicio)} {c.clienteNombre}</span>
                     <span className="block truncate text-text-faint">{c.servicios}</span>
+                    <ChipPagoAgenda cita={c} />
                   </button>
                 );
               })}
@@ -629,6 +640,7 @@ function DiaMovil({
                         <span className="size-2 rounded-full" style={{ background: color(c.staffId) }} />
                         {nombre(c.staffId)}
                       </span>
+                      <ChipPagoAgenda cita={c} variante="odometro" />
                     </span>
                   </button>
                 </li>
@@ -691,6 +703,7 @@ function DiaMovil({
                       {hora(c.horaInicio)} {c.clienteNombre}
                     </span>
                     <span className="block truncate text-text-faint">{c.servicios}</span>
+                    <ChipPagoAgenda cita={c} />
                   </button>
                 );
               })}
@@ -756,6 +769,7 @@ function SemanaCalendario({
                 <span key={c.id} className="truncate rounded bg-accent-soft px-1.5 py-1 text-[11px] font-semibold text-accent">
                   {hora(c.horaInicio)} · {c.clienteNombre}
                   {staff.length > 1 && nombreStaff(c.staffId) ? <span className="font-normal"> · {nombreStaff(c.staffId)}</span> : null}
+                  <ChipPagoAgenda cita={c} />
                 </span>
               ))}
               {delDia.length > 6 ? <span className="text-[11px] text-text-faint">+{delDia.length - 6} más</span> : null}
@@ -815,6 +829,7 @@ function MesCalendario({
                     {delDia.slice(0, 3).map((c) => (
                       <span key={c.id} className="truncate rounded bg-accent-soft px-1 py-0.5 text-[10.5px] font-semibold text-accent">
                         {hora(c.horaInicio)} {c.clienteNombre}
+                        <ChipPagoAgenda cita={c} />
                       </span>
                     ))}
                     {delDia.length > 3 ? <span className="text-[10.5px] text-text-faint">+{delDia.length - 3} más</span> : null}
@@ -948,13 +963,14 @@ function PanelCita({
       >
         <div className="mb-4 flex items-center justify-between">
           <p className="text-[15px] font-bold text-text">{cita.clienteNombre}</p>
-          <Badge tone={ESTADO_TONO[cita.estado] ?? "neutral"}>{cita.estado}</Badge>
+          <Badge tone={ESTADO_TONO[cita.estado] ?? "neutral"}>{cita.estadoVisual ? ETIQUETA_VISUAL[cita.estadoVisual] : cita.estado}</Badge>
         </div>
         <p className="text-[12.5px] text-text-muted">
           {hora(cita.horaInicio)}–{hora(cita.horaFin)} · {cita.servicios}
         </p>
         <p className="mt-1 text-[12.5px] text-text-muted">{formatCOP(cita.montoTotal)}</p>
         {cita.clienteTelefono ? <p className="mt-1 text-[12px] text-text-faint">{cita.clienteTelefono}</p> : null}
+        <BloquePagoDetalle cita={cita} />
 
         {error ? <p className="mt-3 text-[12.5px] font-semibold text-danger">{error}</p> : null}
 

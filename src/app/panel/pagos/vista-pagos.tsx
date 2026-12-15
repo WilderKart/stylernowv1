@@ -6,10 +6,13 @@ import { confirmar } from "@/components/ui/confirmar";
 import { comprimirADataUrl } from "@/lib/imagen/comprimir";
 import { formatCOP } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { AlertaNuevosPagos, PreferenciasAlertasPagos } from "@/components/pagos/alertas-pagos";
+import { CuentaRegresiva } from "@/components/pagos/cuenta-regresiva";
+import { ActualizarEnVivo } from "@/components/panel/actualizar-en-vivo";
 import { ETIQUETA_MEDIO, TIPOS_CUENTA, TIPOS_LLAVE, type TipoMedio } from "@/lib/pagos-directos/medios";
 import {
-  alternarMedio, anularCitaPorPago, eliminarMedio, guardarMedio, guardarPlazoVerificacion, marcarPagoNoRecibido, subirQrPago, verificarPago,
+  alternarMedio, anularCitaPorPago, eliminarMedio, guardarMedio, guardarPlazoVerificacion, marcarPagoNoRecibido, resolverExcepcionMonto, soltarRevisionPago, subirQrPago, tomarRevisionPago, verificarPago,
   type MedioListado, type MediosPago, type PagoPorRevisar,
 } from "./actions";
 
@@ -20,12 +23,50 @@ function fechaHora(iso: string) {
 }
 
 function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () => void }) {
-  const [modo, setModo] = useState<null | "anular" | "no_recibido">(null);
+  const [modo, setModo] = useState<null | "anular" | "no_recibido" | "resolver_monto">(null);
+  const [montoRecibido, setMontoRecibido] = useState(String(pago.montoReportado));
+  const [revision, setRevision] = useState(pago.revision);
   const [motivo, setMotivo] = useState("");
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
   const completada = pago.estadoReserva === "COMPLETADA";
   const confirmada = pago.estadoReserva === "CONFIRMADA";
+
+  // «Estoy revisando este pago»: asignación informativa de 5 min que se renueva sola mientras la tengo; no confirma nada.
+  const mia = revision?.mia === true;
+  useEffect(() => {
+    if (!mia) return;
+    const t = setInterval(() => { void tomarRevisionPago(pago.id).then((r) => { if (r.ok) setRevision({ nombre: r.data.nombre, expiraMs: r.data.expiraMs, mia: true }); else setRevision(null); }); }, 60_000);
+    return () => clearInterval(t);
+  }, [mia, pago.id]);
+
+  function tomar() {
+    setMensaje(null);
+    iniciar(async () => {
+      const r = await tomarRevisionPago(pago.id);
+      if (!r.ok) return setMensaje(r.error);
+      setRevision({ nombre: r.data.nombre, expiraMs: r.data.expiraMs, mia: true });
+    });
+  }
+  function soltar() {
+    iniciar(async () => {
+      await soltarRevisionPago(pago.id);
+      setRevision(null);
+    });
+  }
+
+  function resolverMonto() {
+    setMensaje(null);
+    const valor = Number(montoRecibido.replace(/D/g, ""));
+    if (!valor) return setMensaje("Escribe el monto que realmente recibiste.");
+    if (motivo.trim().length < 10) return setMensaje("Escribe un motivo de al menos 10 caracteres.");
+    iniciar(async () => {
+      if (!(await confirmar(`Vas a confirmar la reserva con un monto recibido de ${formatCOP(valor)} (esperado ${formatCOP(pago.montoEsperado)}). Quedará registrado quién, cuándo y por qué. ¿Continuar?`, { titulo: "Resolver diferencia de monto", confirmar: "Sí, confirmar" }))) return;
+      const r = await resolverExcepcionMonto(pago.id, valor, motivo);
+      if (!r.ok) return setMensaje(r.error);
+      alCambiar();
+    });
+  }
 
   function verificar() {
     setMensaje(null);
@@ -62,6 +103,7 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
         </div>
         <div className="text-right">
           <p className="sn-price">{formatCOP(pago.montoReportado)}</p>
+          <p className="sn-meta">{pago.tipoPago === "TOTAL" ? "Pago total" : pago.tipoPago === "ANTICIPO" ? "Anticipo" : "Pago"}{pago.sedeNombre ? ` · ${pago.sedeNombre}` : ""}</p>
           <p className="sn-meta">
             Esperado: {formatCOP(pago.montoEsperado)}
             {pago.referencia ? ` · ${pago.referencia}` : ""}
@@ -73,12 +115,24 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
         {pago.referenciaTransaccion ? <> · Referencia: <b>{pago.referenciaTransaccion}</b></> : null}
         {pago.venceEn ? <> · Verifícalo antes de las <b>{new Date(pago.venceEn).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" })}</b> o la cita se cancela y el horario se libera</> : null}
       </p>
+      {pago.venceEn && pago.estadoReserva === "PENDIENTE_PAGO" ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-ink bg-surface p-3">
+          <span className="text-[12.5px] font-bold">Tiempo para verificar</span>
+          <CuentaRegresiva expiraMs={new Date(pago.venceEn).getTime()} ahoraServidorMs={pago.ahoraServidorMs} variante="barberia" compacta />
+        </div>
+      ) : null}
+      {revision ? (
+        <p role="status" className="border-l-4 border-accent bg-accent-soft px-3 py-1.5 text-[12.5px]">
+          {revision.mia ? "Estás revisando este pago." : `${revision.nombre} está revisando este pago.`} Es solo un aviso para no duplicar el trabajo; la confirmación final la sigue haciendo el sistema una sola vez.
+        </p>
+      ) : null}
       <p className="border-l-4 border-accent bg-accent-soft px-3 py-1.5 text-[12.5px]">
         Un comprobante cargado <b>no equivale</b> a dinero recibido. Confirma en tu cuenta que el dinero llegó antes de verificar.
       </p>
-      {pago.montoReportado !== pago.montoEsperado ? (
-        <p className="border-l-4 border-accent bg-accent-soft px-3 py-1.5 text-[12.5px]">
-          El monto reportado {pago.montoReportado < pago.montoEsperado ? "es menor" : "es distinto"} al anticipo esperado. Compáralo con tu extracto.
+      {pago.requiereRevisionMonto ? (
+        <p role="status" className="border-l-4 border-danger bg-danger-soft px-3 py-1.5 text-[12.5px]">
+          <b>Requiere revisión de monto.</b> El cliente informó {formatCOP(pago.montoReportado)} y se esperaba {formatCOP(pago.montoEsperado)}.{" "}
+          {pago.puedeResolverMonto ? "Compáralo con tu extracto y usa «Resolver diferencia» para registrar lo que realmente recibiste." : "Solo el propietario puede resolver esta diferencia; tú no puedes confirmarla."}
         </p>
       ) : null}
       {!pago.comprobanteVerificadoServidor ? (
@@ -100,8 +154,15 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
       {modo ? (
         <div className="flex flex-col gap-2">
           <label className="text-[13px] font-semibold" htmlFor={`motivo-${pago.id}`}>
-            {modo === "anular" ? "¿Por qué anulas la cita? (obligatorio)" : "¿Por qué marcas el pago como no recibido? (obligatorio)"}
+            {modo === "anular" ? "¿Por qué anulas la cita? (obligatorio)" : modo === "resolver_monto" ? "Motivo de la diferencia (obligatorio, queda registrado)" : "¿Por qué marcas el pago como no recibido? (obligatorio)"}
           </label>
+          {modo === "resolver_monto" ? (
+            <label className="flex flex-col gap-1 text-[13px] font-semibold">
+              Monto que realmente recibiste (COP)
+              <input className={CAMPO} inputMode="numeric" value={montoRecibido} onChange={(e) => setMontoRecibido(e.target.value.replace(/D/g, ""))} />
+              <span className="text-[12px] font-normal text-text-muted">Esperado {formatCOP(pago.montoEsperado)} · informado {formatCOP(pago.montoReportado)}. No puede ser menor al anticipo.</span>
+            </label>
+          ) : null}
           <textarea
             id={`motivo-${pago.id}`}
             value={motivo}
@@ -115,14 +176,23 @@ function TarjetaPago({ pago, alCambiar }: { pago: PagoPorRevisar; alCambiar: () 
             <Button variant="secondary" disabled={pendiente} onClick={() => { setModo(null); setMotivo(""); setMensaje(null); }}>
               Cancelar
             </Button>
-            <Button loading={pendiente} disabled={pendiente} onClick={ejecutarConMotivo}>
-              {modo === "anular" ? "Anular cita" : "Marcar no recibido"}
+            <Button loading={pendiente} disabled={pendiente} onClick={modo === "resolver_monto" ? resolverMonto : ejecutarConMotivo}>
+              {modo === "anular" ? "Anular cita" : modo === "resolver_monto" ? "Confirmar con este monto" : "Marcar no recibido"}
             </Button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button loading={pendiente} disabled={pendiente} onClick={verificar}>Verificar (llegó el dinero)</Button>
+          {pago.estadoReserva === "PENDIENTE_PAGO" ? (
+            mia
+              ? <Button variant="secondary" disabled={pendiente} onClick={soltar}>Dejar de revisar</Button>
+              : <Button variant="secondary" disabled={pendiente} onClick={tomar}>Estoy revisando este pago</Button>
+          ) : null}
+          {pago.requiereRevisionMonto ? (
+            pago.puedeResolverMonto ? <Button loading={pendiente} disabled={pendiente} onClick={() => setModo("resolver_monto")}>Resolver diferencia</Button> : null
+          ) : (
+            <Button loading={pendiente} disabled={pendiente} onClick={verificar}>Verificar (llegó el dinero)</Button>
+          )}
           {confirmada ? <Button variant="secondary" disabled={pendiente} onClick={() => setModo("anular")}>Anular cita</Button> : null}
           {completada ? <Button variant="secondary" disabled={pendiente} onClick={() => setModo("no_recibido")}>Marcar no recibido</Button> : null}
         </div>
@@ -303,12 +373,13 @@ function GestorMedios({ medios }: { medios: MediosPago }) {
   );
 }
 
-export function VistaPagos({ medios, errorMedios, pagos, errorPagos, puedeConfigurar }: {
-  medios: MediosPago | null; errorMedios: string | null; pagos: PagoPorRevisar[]; errorPagos: string | null; puedeConfigurar: boolean;
+export function VistaPagos({ medios, errorMedios, pagos, errorPagos, puedeConfigurar, userId, negocioId }: {
+  medios: MediosPago | null; errorMedios: string | null; pagos: PagoPorRevisar[]; errorPagos: string | null; puedeConfigurar: boolean; userId: string; negocioId: string;
 }) {
   const router = useRouter();
   return (
     <div className="flex flex-col gap-10">
+      <ActualizarEnVivo negocioId={negocioId} />
       <section className="flex flex-col gap-4" aria-labelledby="titulo-revisar">
         <header>
           <h1 id="titulo-revisar" className="section">Pagos por revisar ({pagos.length})</h1>
@@ -318,6 +389,8 @@ export function VistaPagos({ medios, errorMedios, pagos, errorPagos, puedeConfig
           </p>
         </header>
         {errorPagos ? <p role="alert" className="text-danger">{errorPagos}</p> : null}
+        <AlertaNuevosPagos userId={userId} idsPagos={pagos.map((p) => p.id)} />
+        <PreferenciasAlertasPagos userId={userId} />
         {pagos.length === 0 && !errorPagos ? (
           <p className="border-2 border-dashed border-border p-6 text-center text-[13px] text-text-muted">No tienes pagos pendientes de revisar.</p>
         ) : null}

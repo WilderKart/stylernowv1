@@ -29,6 +29,12 @@ export const MENSAJES_PAGOS_DIRECTOS: Record<string, string> = {
   PERMISO_NO_AUTOCONCEDIBLE: "Nadie puede concederse este permiso a sí mismo.",
   PERMISO_SOLO_ADMIN_O_GUARDIAN: "Este permiso solo aplica a administradores y guardianes.",
   VINCULO_NO_ACTIVO: "El integrante debe estar activo para recibir este permiso.",
+  TIPO_PAGO_INVALIDO: "Elige si pagas solo el anticipo o el total.",
+  REQUIERE_REVISION_MONTO: "El importe que informó el cliente es distinto al esperado. Solo el propietario puede resolverlo con «Resolver diferencia».",
+  MOTIVO_REQUERIDO: "Escribe el motivo (entre 10 y 300 caracteres).",
+  MONTO_INFERIOR_AL_ANTICIPO: "El monto recibido es menor al anticipo mínimo: no se puede confirmar la reserva.",
+  MONTO_SUPERIOR_AL_TOTAL: "El monto recibido supera el total del servicio.",
+  REVISION_EN_CURSO: "Otra persona ya está revisando este pago.",
   MERCADOPAGO_RETIRADO: "Mercado Pago ya no está disponible en StylerNow.",
   SUSCRIPCION_RESTRINGIDA: "Tu suscripción no permite esta acción en este momento.",
 };

@@ -3,6 +3,7 @@
 import { Segmented } from "@/components/brutal";
 import { diaYMes, EstadoReservaStatus, horaCorta, TicketCita, type EstadoReserva } from "@/app/lealtad/ui-cliente";
 import { Button } from "@/components/ui/button";
+import type { VistaEstadoVisual } from "@/lib/pagos-directos/estado-visual";
 import { useT } from "@/lib/i18n/proveedor";
 import { formatCOP } from "@/lib/utils";
 import Link from "next/link";
@@ -17,6 +18,8 @@ export interface ReservaItem {
   profesional: string | null;
   servicios: string;
   montoTotal: number;
+  /** Estado visual unificado (reserva + pago); null si el pago no aplica. */
+  visual?: VistaEstadoVisual | null;
 }
 
 type Pestana = "proximas" | "pasadas" | "canceladas";
@@ -84,7 +87,7 @@ export function ListaReservas({ reservas, ahora }: { reservas: ReservaItem[]; ah
                   href={`/reserva/${r.id}`}
                   dia={dm.dia}
                   mes={dm.mes}
-                  estado={<EstadoReservaStatus estado={r.estado} />}
+                  estado={<EstadoReservaStatus estado={r.estado} visual={r.visual} />}
                   titulo={r.servicios || t("citas.servicio")}
                   lineas={[
                     `${r.profesional ? `${r.profesional} · ` : ""}${horaCorta(r.horaInicio, r.zonaHoraria)} · ${r.negocio}`,

@@ -33,6 +33,8 @@ export async function confirmarSinAnticipo(reservaId: string): Promise<{ ok: tru
  */
 export async function registrarPagoDirecto(datos: {
   reservaId: string;
+  /** Solo anticipo o pago total. El importe ESPERADO lo calcula el servidor; el cliente solo declara lo que transfirió. */
+  tipoPago: "ANTICIPO" | "TOTAL";
   monto: number;
   rutaComprobante: string;
   hashComprobante: string;
@@ -48,6 +50,7 @@ export async function registrarPagoDirecto(datos: {
   if (!user) return { ok: false, mensaje: "Inicia sesión para continuar." };
   if (datos.aceptaPolitica !== true) return { ok: false, mensaje: "Debes aceptar la política de cancelación para continuar." };
   if (datos.aceptaInfoPagoDirecto !== true) return { ok: false, mensaje: "Debes aceptar la información importante del pago directo para continuar." };
+  if (datos.tipoPago !== "ANTICIPO" && datos.tipoPago !== "TOTAL") return { ok: false, mensaje: traducirErrorPagos("TIPO_PAGO_INVALIDO") };
   if (!Number.isFinite(datos.monto) || datos.monto <= 0) return { ok: false, mensaje: "Escribe el monto que transferiste." };
   // Punto 7: el servidor descarga el archivo y comprueba que exista, su tipo real, su tamaño y que el hash sea el suyo.
   const comprobante = await verificarComprobanteEnServidor(datos.rutaComprobante, datos.reservaId, datos.hashComprobante);
@@ -66,6 +69,7 @@ export async function registrarPagoDirecto(datos: {
   }
   const { data: pagoId, error } = await supabase.rpc("registrar_pago_directo_reserva", {
     p_reserva_id: datos.reservaId,
+    p_tipo_pago: datos.tipoPago,
     p_monto_reportado: Math.round(datos.monto),
     p_comprobante_url: datos.rutaComprobante,
     p_comprobante_hash: datos.hashComprobante,

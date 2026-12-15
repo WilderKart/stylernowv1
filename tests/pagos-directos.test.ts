@@ -193,7 +193,7 @@ describe("tipos de base de datos regenerados", () => {
       expect(tipos).toContain(`      ${nombre}: {`);
     }
     for (const rpc of ["registrar_pago_directo_reserva", "verificar_pago_reserva", "anular_cita_por_pago_invalido", "marcar_pago_no_recibido_post_cita", "ajustar_saldo_pendiente_cliente", "saldo_pendiente_cliente", "medios_pago_directo_para_reserva"]) {
-      expect(tipos).toContain(`      ${rpc}: {`);
+      expect(tipos).toMatch(new RegExp(`^      ${rpc}:`, "m"));
     }
   });
   it("ya no quedan accesos tipados a mano (helpers sin-tipos retirados)", () => {

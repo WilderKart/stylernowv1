@@ -178,7 +178,7 @@ export function PagoDirecto({ reservaId, negocioId, montoSena, montoTotal, medio
       const ruta = `${negocioId}/${reservaId}/${hash.slice(0, 12)}-${Date.now().toString(36)}.${ext}`;
       const { error: eSubida } = await createClient().storage.from("pagos-directos").upload(ruta, archivo, { contentType: archivo.type });
       if (eSubida) throw new Error("subida");
-      const r = await registrarPagoDirecto({ reservaId, monto: valor, rutaComprobante: ruta, hashComprobante: hash, aceptaPolitica: acepta, aceptaInfoPagoDirecto: aceptaInfo, medioId, referenciaTransaccion: referenciaTx });
+      const r = await registrarPagoDirecto({ reservaId, tipoPago: pagaTodo ? "TOTAL" : "ANTICIPO", monto: valor, rutaComprobante: ruta, hashComprobante: hash, aceptaPolitica: acepta, aceptaInfoPagoDirecto: aceptaInfo, medioId, referenciaTransaccion: referenciaTx });
       if (!r.ok) {
         setEstado("");
         return setError(r.mensaje);

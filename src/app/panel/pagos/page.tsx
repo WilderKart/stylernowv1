@@ -30,6 +30,8 @@ export default async function PagosPage() {
           pagos={pagos.ok ? pagos.data : []}
           errorPagos={pagos.ok ? null : pagos.error}
           puedeConfigurar={esDueno}
+          userId={contexto.userId ?? ""}
+          negocioId={contexto.negocioId ?? ""}
         />
       </main>
     </div>

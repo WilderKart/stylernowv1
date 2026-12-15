@@ -5233,6 +5233,11 @@ export type Database = {
           monto_confirmado: number | null
           revisado_rol: string | null
           revisado_sede_id: string | null
+          tipo_pago: string | null
+          requiere_revision_monto: boolean
+          excepcion_motivo: string | null
+          excepcion_por: string | null
+          excepcion_at: string | null
         }
         Insert: {
           cliente_id: string
@@ -5258,6 +5263,11 @@ export type Database = {
           monto_confirmado?: number | null
           revisado_rol?: string | null
           revisado_sede_id?: string | null
+          tipo_pago?: string | null
+          requiere_revision_monto?: boolean
+          excepcion_motivo?: string | null
+          excepcion_por?: string | null
+          excepcion_at?: string | null
         }
         Update: {
           cliente_id?: string
@@ -5283,6 +5293,11 @@ export type Database = {
           monto_confirmado?: number | null
           revisado_rol?: string | null
           revisado_sede_id?: string | null
+          tipo_pago?: string | null
+          requiere_revision_monto?: boolean
+          excepcion_motivo?: string | null
+          excepcion_por?: string | null
+          excepcion_at?: string | null
         }
         Relationships: [
           {
@@ -14955,16 +14970,49 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      registrar_pago_directo_reserva: {
-        Args: {
-          p_comprobante_hash: string
-          p_comprobante_url: string
-          p_medio_id?: string
-          p_monto_reportado: number
-          p_referencia_transaccion?: string
-          p_reserva_id: string
-        }
-        Returns: string
+      registrar_pago_directo_reserva:
+        | {
+            Args: {
+              p_comprobante_hash: string
+              p_comprobante_url: string
+              p_medio_id?: string
+              p_monto_reportado: number
+              p_referencia_transaccion?: string
+              p_reserva_id: string
+              p_tipo_pago: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_comprobante_hash: string
+              p_comprobante_url: string
+              p_medio_id?: string
+              p_monto_reportado: number
+              p_referencia_transaccion?: string
+              p_reserva_id: string
+            }
+            Returns: string
+          }
+      resolver_excepcion_monto_pago: {
+        Args: { p_motivo: string; p_monto_recibido: number; p_pago_id: string }
+        Returns: undefined
+      }
+      saldo_pendiente_reserva: {
+        Args: { p_reserva_id: string }
+        Returns: number
+      }
+      tomar_revision_pago: {
+        Args: { p_pago_id: string }
+        Returns: Json
+      }
+      soltar_revision_pago: {
+        Args: { p_pago_id: string }
+        Returns: undefined
+      }
+      revisiones_pagos_activas: {
+        Args: Record<PropertyKey, never>
+        Returns: { pago_id: string; usuario_id: string; nombre: string; expira_at: string; mia: boolean }[]
       }
       registrar_referido: {
         Args: { p_codigo: string; p_negocio_id?: string }

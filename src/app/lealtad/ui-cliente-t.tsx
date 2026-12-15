@@ -2,6 +2,7 @@
 
 import { Status } from "@/components/brutal";
 import { useT } from "@/lib/i18n/proveedor";
+import type { VistaEstadoVisual } from "@/lib/pagos-directos/estado-visual";
 import { Check, ChevronLeft, Clock, X } from "lucide-react";
 import Link from "next/link";
 
@@ -30,9 +31,19 @@ const ESTADOS_RESERVA = {
 
 export type EstadoReserva = keyof typeof ESTADOS_RESERVA;
 
-/** Estado de una reserva con el color/ícono del prototipo. */
-export function EstadoReservaStatus({ estado }: { estado: EstadoReserva }) {
+const TONO_VISUAL = { aviso: "warn", info: "info", ok: "ok", error: "err", neutro: "info" } as const;
+
+/** Estado de una reserva con el color/ícono del prototipo. Con `visual` (reserva + pago) manda el estado visual unificado. */
+export function EstadoReservaStatus({ estado, visual }: { estado: EstadoReserva; visual?: VistaEstadoVisual | null }) {
   const t = useT();
+  if (visual) {
+    const Icono = visual.tono === "ok" ? Check : visual.tono === "error" ? X : Clock;
+    return (
+      <Status tone={TONO_VISUAL[visual.tono]} icon={<Icono aria-hidden className="size-3.5" />}>
+        {t(visual.claveChip)}
+      </Status>
+    );
+  }
   const e = ESTADOS_RESERVA[estado];
   const Icono = e.icono;
   return (

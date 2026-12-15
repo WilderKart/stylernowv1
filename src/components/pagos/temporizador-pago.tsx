@@ -10,56 +10,11 @@ import { BellRing, Clock3, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import estilos from "./temporizador-pago.module.css";
+import { BarraProgreso, Odometro } from "./odometro";
 
 const MIN_ENTRE_CONSULTAS_MS = 3_000;
 const REFRESCO_PERIODICO_MS = 45_000;
 const REINTENTO_VENCIDO_MS = 5_000;
-
-/** Un dígito con efecto de número rotativo. Con «reducir movimiento» el CSS suprime la animación y solo cambia el número. */
-function Digito({ valor }: { valor: string }) {
-  const [actual, setActual] = useState(valor);
-  const [anterior, setAnterior] = useState(valor);
-  const [animando, setAnimando] = useState(false);
-  if (valor !== actual) {
-    setAnterior(actual);
-    setActual(valor);
-    setAnimando(true);
-  }
-  useEffect(() => {
-    if (!animando) return;
-    const t = setTimeout(() => {
-      setAnimando(false);
-      setAnterior(actual);
-    }, 850);
-    return () => clearTimeout(t);
-  }, [animando, actual]);
-
-  return (
-    <span className={estilos.celda} aria-hidden="true">
-      <span className={`${estilos.mitad} ${estilos.sup}`}><span>{actual}</span></span>
-      <span className={`${estilos.mitad} ${estilos.inf}`}><span>{animando ? anterior : actual}</span></span>
-      {animando ? (
-        <>
-          <span className={`${estilos.mitad} ${estilos.sup} ${estilos.aleta}`}><span>{anterior}</span></span>
-          <span className={`${estilos.mitad} ${estilos.inf} ${estilos.aletaInf}`}><span>{actual}</span></span>
-        </>
-      ) : null}
-      <span className={estilos.corte} />
-    </span>
-  );
-}
-
-function RelojFlip({ texto, acento }: { texto: string; acento: string }) {
-  const [m, s] = texto.split(":");
-  return (
-    <span className={estilos.reloj} style={{ ["--sn-reloj-acento" as string]: acento }}>
-      <span className={estilos.grupo}><Digito valor={m[0]} /><Digito valor={m[1]} /></span>
-      <span className={estilos.sep} aria-hidden="true">:</span>
-      <span className={estilos.grupo}><Digito valor={s[0]} /><Digito valor={s[1]} /></span>
-    </span>
-  );
-}
 
 const TEXTO_NIVEL: Record<Exclude<NivelTemporizador, "vencido">, { acento: string; etiqueta: string }> = {
   normal: { acento: "#ff7a1a", etiqueta: "Tiempo para pagar y subir tu comprobante" },
@@ -135,12 +90,14 @@ export function TemporizadorPago({ reservaId, inicial, vapidPublica }: { reserva
   const router = useRouter();
   const [estado, setEstado] = useState(inicial);
   // El desfase se mide al renderizar en el servidor y se corrige con cada consulta; nunca se «cuenta» localmente.
-  const [desfase, setDesfase] = useState(() => desfaseReloj(inicial.ahoraMs, Date.now()));
-  const [ahora, setAhora] = useState(() => Date.now());
+  // Hidratación: el primer render usa SOLO datos del servidor (mismo HTML en servidor y navegador); el reloj real se ajusta al montar.
+  const [desfase, setDesfase] = useState(0);
+  const [ahora, setAhora] = useState(inicial.ahoraMs);
   const [confirmando, setConfirmando] = useState(false);
   const ultima = useRef(0);
   const enCurso = useRef(false);
   const yaRedirigido = useRef(false);
+// Al montar: mide el desfase real contra la hora del servidor recibida en el HTML y pinta con el reloj del navegador.  useEffect(() => {    const t = setTimeout(() => { setDesfase(desfaseReloj(inicial.ahoraMs, Date.now())); setAhora(Date.now()); }, 0);    return () => clearTimeout(t);  // eslint-disable-next-line react-hooks/exhaustive-deps  }, []);
 
   const sincronizar = useCallback(async (forzar = false) => {
     if (enCurso.current || !puedeConsultar(ultima.current, Date.now(), MIN_ENTRE_CONSULTAS_MS, forzar)) return;
@@ -240,7 +197,7 @@ export function TemporizadorPago({ reservaId, inicial, vapidPublica }: { reserva
         <span>{segundos <= 0 ? "Confirmando con el servidor…" : cfg.etiqueta}</span>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <RelojFlip texto={texto} acento={cfg.acento} />
+        <Odometro texto={texto} acento={cfg.acento} />
         <p className="m-0 max-w-[11rem] text-right text-[12px] leading-snug">
           Copia los datos, paga en tu app y vuelve aquí a subir el comprobante.
         </p>
@@ -248,9 +205,7 @@ export function TemporizadorPago({ reservaId, inicial, vapidPublica }: { reserva
       {/* Anuncio para lectores de pantalla solo en cambios de nivel (no cada segundo). */}
       <span className="sr-only" role="timer" aria-live="off">{etiquetaSR}</span>
       <span className="sr-only" role="status" aria-live="polite">{nivel === "normal" ? "" : cfg.etiqueta}</span>
-      <div className={estilos.barra} aria-hidden="true">
-        <div className={estilos.barraRelleno} style={{ width: `${progreso * 100}%`, background: cfg.acento }} />
-      </div>
+      <BarraProgreso progreso={progreso} acento={cfg.acento} />
       <p className="m-0 text-[11.5px] text-text-muted">
         Al subir el comprobante, este tiempo se detiene y la barbería tiene su plazo para verificar el pago (60 minutos por defecto). El comprobante no confirma la cita por sí solo.
       </p>

@@ -254,14 +254,25 @@ export interface PagoPorRevisar {
   /** El servidor comprobó que el archivo existe y que su hash coincide (migración 224). */
   comprobanteVerificadoServidor: boolean;
   creadoEn: string;
+  /** ANTICIPO o TOTAL: el importe esperado lo fijó el servidor al registrar el pago. */
+  tipoPago: "ANTICIPO" | "TOTAL" | null;
+  /** El importe informado no coincide con el esperado: solo el propietario puede resolverlo; los demás NO pueden confirmar. */
+  requiereRevisionMonto: boolean;
+  sedeNombre: string | null;
+  /** Hora del servidor al consultar: el reloj de la pantalla se corrige con ella (no se confía en el del navegador). */
+  ahoraServidorMs: number;
+  /** Quién está revisando este pago ahora (informativo; la confirmación sigue siendo atómica en la base). */
+  revision: { nombre: string; expiraMs: number; mia: boolean } | null;
+  /** Solo el propietario ve «Resolver diferencia». */
+  puedeResolverMonto: boolean;
 }
 
 export async function listarPagosPorRevisar(): Promise<Resultado<PagoPorRevisar[]>> {
   try {
-    const { supabase, negocioId } = await contextoVerificador();
+    const { supabase, negocioId, esDueno } = await contextoVerificador();
     const { data, error } = await supabase
       .from("pago_reserva")
-      .select("id, reserva_id, monto_esperado, monto_reportado, referencia_corta, medio_tipo, medio_mascara, referencia_transaccion, comprobante_url, comprobante_verificado_at, created_at, reserva:reserva_id (hora_inicio, estado, expira_at, sede_id, cliente:cliente_id (nombre))")
+      .select("id, reserva_id, monto_esperado, monto_reportado, tipo_pago, requiere_revision_monto, referencia_corta, medio_tipo, medio_mascara, referencia_transaccion, comprobante_url, comprobante_verificado_at, created_at, reserva:reserva_id (hora_inicio, estado, expira_at, sede_id, sede:sede_id (nombre), cliente:cliente_id (nombre))")
       .eq("negocio_id", negocioId)
       .eq("estado", "REPORTADO")
       .order("created_at", { ascending: true })
@@ -269,10 +280,10 @@ export async function listarPagosPorRevisar(): Promise<Resultado<PagoPorRevisar[
     if (error) return { ok: false, error: "No pudimos cargar los pagos por revisar." };
     // Embebidos reserva→cliente: el cliente de tipos los infiere como objeto, no lista (FK muchos-a-uno).
     const todas = (data ?? []) as unknown as {
-      id: string; reserva_id: string; monto_esperado: number; monto_reportado: number; referencia_corta: string | null;
+      id: string; reserva_id: string; monto_esperado: number; monto_reportado: number; referencia_corta: string | null; tipo_pago: string | null; requiere_revision_monto: boolean;
       medio_tipo: string | null; medio_mascara: string | null; referencia_transaccion: string | null;
       comprobante_url: string | null; comprobante_verificado_at: string | null; created_at: string;
-      reserva: { hora_inicio: string; estado: string; expira_at: string | null; sede_id: string; cliente: { nombre: string } | null } | null;
+      reserva: { hora_inicio: string; estado: string; expira_at: string | null; sede_id: string; sede: { nombre: string } | null; cliente: { nombre: string } | null } | null;
     }[];
     // Alcance por sede: la base decide por cada sede (propietario y administrador con permiso: todas; guardian: la suya).
     const sedes = [...new Set(todas.map((p) => p.reserva?.sede_id).filter((x): x is string => !!x))];
@@ -288,6 +299,9 @@ export async function listarPagosPorRevisar(): Promise<Resultado<PagoPorRevisar[
       const { data: urls } = await supabase.storage.from("pagos-directos").createSignedUrls(rutas, 900);
       for (const u of urls ?? []) if (u.path && u.signedUrl) firmadas.set(u.path, u.signedUrl);
     }
+    const { data: revs } = await supabase.rpc("revisiones_pagos_activas");
+    const porPago = new Map((revs ?? []).map((r) => [r.pago_id, r]));
+    const ahoraServidorMs = Date.now();
     return {
       ok: true,
       data: filas.map((p) => ({
@@ -306,6 +320,12 @@ export async function listarPagosPorRevisar(): Promise<Resultado<PagoPorRevisar[
         comprobanteEsPdf: Boolean(p.comprobante_url?.toLowerCase().endsWith(".pdf")),
         comprobanteVerificadoServidor: Boolean(p.comprobante_verificado_at),
         creadoEn: p.created_at,
+        tipoPago: p.tipo_pago === "TOTAL" ? "TOTAL" as const : p.tipo_pago === "ANTICIPO" ? "ANTICIPO" as const : null,
+        requiereRevisionMonto: p.requiere_revision_monto === true || Number(p.monto_reportado) !== Number(p.monto_esperado),
+        sedeNombre: p.reserva?.sede?.nombre ?? null,
+        ahoraServidorMs,
+        revision: porPago.has(p.id) ? { nombre: porPago.get(p.id)!.nombre ?? "otra persona", expiraMs: new Date(porPago.get(p.id)!.expira_at).getTime(), mia: porPago.get(p.id)!.mia } : null,
+        puedeResolverMonto: esDueno,
       })),
     };
   } catch (e) {
@@ -334,6 +354,51 @@ export async function verificarPago(pagoId: string): Promise<Resultado> {
     if (error) return falla(new Error(error.message));
     revalidatePath("/panel/pagos");
     revalidatePath("/panel");
+    return { ok: true };
+  } catch (e) {
+    return falla(e);
+  }
+}
+
+/** «Estoy revisando este pago»: asignación informativa de 5 min (renovable). No confirma nada. */
+export async function tomarRevisionPago(pagoId: string): Promise<Resultado<{ nombre: string; expiraMs: number }>> {
+  try {
+    const { supabase } = await contextoVerificador();
+    const { data, error } = await supabase.rpc("tomar_revision_pago", { p_pago_id: pagoId });
+    if (error) {
+      if (error.message.includes("REVISION_EN_CURSO")) {
+        const nombre = error.message.split("REVISION_EN_CURSO:")[1]?.trim() || "otra persona";
+        return { ok: false, error: `${nombre} ya está revisando este pago.` };
+      }
+      return falla(new Error(error.message));
+    }
+    const d = data as { nombre?: string; expira_at?: string } | null;
+    return { ok: true, data: { nombre: d?.nombre ?? "", expiraMs: d?.expira_at ? new Date(d.expira_at).getTime() : Date.now() + 300_000 } };
+  } catch (e) {
+    return falla(e);
+  }
+}
+
+export async function soltarRevisionPago(pagoId: string): Promise<Resultado> {
+  try {
+    const { supabase } = await contextoVerificador();
+    const { error } = await supabase.rpc("soltar_revision_pago", { p_pago_id: pagoId });
+    if (error) return falla(new Error(error.message));
+    return { ok: true };
+  } catch (e) {
+    return falla(e);
+  }
+}
+
+/** Excepción de importe: SOLO el propietario (contextoDueno + is_barberia_de en la base). Exige el monto realmente recibido y un motivo. */
+export async function resolverExcepcionMonto(pagoId: string, montoRecibido: number, motivo: string): Promise<Resultado> {
+  try {
+    const { supabase } = await contextoDueno();
+    if (!Number.isFinite(montoRecibido) || montoRecibido <= 0) return { ok: false, error: traducirErrorPagos("MONTO_INVALIDO") };
+    const { error } = await supabase.rpc("resolver_excepcion_monto_pago", { p_pago_id: pagoId, p_monto_recibido: Math.round(montoRecibido), p_motivo: motivo.trim() });
+    if (error) return falla(new Error(error.message));
+    revalidatePath("/panel/pagos");
+    revalidatePath("/panel/agenda");
     return { ok: true };
   } catch (e) {
     return falla(e);
