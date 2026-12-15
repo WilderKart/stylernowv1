@@ -67,8 +67,40 @@ Todo aditivo, idempotente y con reversión. No se borra ni se renombra nada hist
 - Nueva pantalla **«Medios de pago»** (rehace `/panel/cobros` y el bloque de medios de `/panel/pagos`): alta, edición y activación individual de Nequi, llaves y cuenta bancaria.
 - **Bandeja de solicitudes** en `/panel/pagos`: cliente, servicio, barbero, cita, valor pedido y declarado, medio, referencia, comprobante (URL firmada), hora de envío y **contador regresivo** con color de urgencia.
 - **Confirmar pago** (reserva → `CONFIRMADA`) y **Rechazar** (motivo obligatorio, libera el horario). Quedan `revisado_por`, fecha y hora y auditoría.
-- **Permiso delegable:** nuevo permiso `pagos.verificar` asignable a personal autorizado (administrador de sede, recepción). Hoy solo el dueño o SUPERSU.
+- **Permiso delegable `can_verify_direct_payments`** («Puede verificar pagos directos»): decisión del propietario del producto el 2026-12-14, ver sección 5.1. Hoy solo el dueño o SUPERSU.
 - Barberos sin permiso y clientes no ven ni confirman nada.
+
+### 5.1 Permiso `can_verify_direct_payments` (DECIDIDO, pendiente de implementar en la Fase 2)
+
+**Principio:** no se crean roles ni tablas de roles, ni se altera el cupo de los planes. Se añade **una capacidad individual** al modelo existente (`vinculo_staff_negocio`, migraciones 158 y 161), que se evalúa en la base de datos y en el servidor.
+
+| Rol | Alcance |
+|---|---|
+| Propietario (`BARBERIA`) | Siempre: consultar, confirmar y rechazar pagos de **todas sus sedes** |
+| Administrador delegado (`BUSINESS_ADMIN`) | Solo si el propietario activa el permiso, dentro de su ámbito actual |
+| Administrador-barbero (`ADMIN_BARBER`) | Solo si el propietario activa el permiso, dentro de su ámbito actual |
+| Guardian | Puede recibirlo, **solo para los pagos de su sede asignada**; nunca los de otras sedes |
+| Barbero (`BARBER`) | No lo tiene ni lo puede recibir |
+| Cliente | No |
+| SuperAdmin | Conserva sus facultades excepcionales de soporte, con trazabilidad |
+
+**Funcionamiento**
+- Casilla **«Puede verificar pagos directos»** en la administración de cada miembro del equipo. **Apagada para todos, incluidos los administradores y Guardianes que ya existen.**
+- Solo el propietario la activa o revoca. Ningún administrador puede concedérsela a sí mismo ni a otros. Revocarla **retira de inmediato** la capacidad de nuevas confirmaciones (la comprobación se hace en cada llamada, sin caché).
+- Con el permiso la persona puede: ver solicitudes de su ámbito, ver comprobantes, ver importe esperado y declarado, método usado y datos de la reserva, **confirmar** y **rechazar con motivo**.
+- **No** da acceso a cuentas, llaves, Nequi ni demás configuración de cobro (siguen con los permisos administrativos actuales), ni a suscripciones Bold, pagos de TAWILSTACK o información de otras barberías.
+
+**Responsabilidad de la verificación**
+- La persona autorizada comprueba **directamente en la cuenta bancaria, Nequi o entidad de la barbería** que el dinero ingresó. Cargar un comprobante no equivale a recibir el dinero; la pantalla lo dice de forma explícita.
+- Confirmar en StylerNow es la **declaración** de esa persona de que verificó el ingreso.
+- Registro obligatorio en cada confirmación o rechazo: usuario, **rol**, **sede**, fecha y hora, resultado y motivo (si es rechazo) en `evento_auditoria` y en `pago_reserva`.
+
+**Implementación propuesta (mínima)**
+- Columna booleana `puede_verificar_pagos_directos` en `vinculo_staff_negocio`, por defecto `false`, con un trigger que **solo deja cambiarla al propietario** (o SUPERSU con rastro) y la apaga si el vínculo pasa a `SUSPENDIDO` o `RETIRADO`.
+- Función `puede_verificar_pago_directo(p_pago_id)`: propietario → sí; SUPERSU → sí (auditado); vínculo `ACTIVO` con la capacidad y **mismo negocio**; si es Guardian, la `sede` de la reserva debe ser su `sede_activa_id`; barbero y cualquier otro → no. Reemplaza a `_es_dueno_o_supersu` dentro de `verificar_pago_reserva` y `anular_cita_por_pago_invalido`.
+- Políticas de lectura de `pago_reserva`, comprobantes (URL firmada) y reserva ligadas a la misma función; la pantalla `/panel/pagos` pasa a admitir `ADMIN` y `GUARDIAN`, pero **solo muestra** la bandeja; la configuración de medios se mantiene exclusiva del propietario.
+- Una migración aditiva con reversión; ninguna tabla de roles nueva; sin cambios en cupos.
+- Pruebas: cada rol con y sin permiso; Guardian de la sede A frente a un pago de la sede B (debe fallar); un administrador intentando concederse el permiso (debe fallar); revocar y reintentar confirmar (debe fallar al instante); acceso por llamada directa a la API/RPC sin pasar por la interfaz.
 
 ## 6. Bloqueo de horario y expiración (no cambia el motor)
 
@@ -111,6 +143,6 @@ Configurar Nequi, llave y cuenta · cada medio activable por separado · el clie
 
 1. Aprobar o ajustar el **plazo inicial** (opción 1, 2 o 3 de la sección 2).
 2. Aprobar el **cifrado o enmascarado** del número de cuenta.
-3. Confirmar el permiso **`pagos.verificar`** y a qué roles se asigna.
+3. ~~Permiso para verificar pagos~~ **DECIDIDO (2026-12-14):** permiso `can_verify_direct_payments`, apagado para todos, concedido solo por el propietario; propietario siempre; administradores y administradores-barbero con permiso; Guardian solo en su sede; barbero y cliente nunca. Ver sección 5.1.
 4. Confirmar que **adicionales, Mi Marca, sede extra, WhatsApp y Ads** pasan a Bold cuando se habiliten (hoy están fuera de alcance).
 5. Tu autorización expresa para: migración nueva en producción (con respaldo previo), retiro de código de Mercado Pago, y despliegue.
