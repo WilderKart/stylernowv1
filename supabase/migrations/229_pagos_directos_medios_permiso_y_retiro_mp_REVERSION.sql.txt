@@ -1,0 +1,274 @@
+-- REVERSIÓN de la migración 229 (no es una migración: se ejecuta a mano solo si hace falta deshacerla).
+-- Antes: hacer copia de seguridad. Los datos de negocio_medio_pago y las columnas nuevas de pago_reserva se PIERDEN al revertir;
+-- si ya hay medios cifrados o permisos concedidos, exportarlos primero.
+begin;
+drop trigger if exists trg_bloquear_mercadopago on public.pago;
+drop trigger if exists trg_bloquear_mercadopago on public.conexion_pago_negocio;
+drop function if exists public.trg_bloquear_mercadopago();
+drop view if exists public.pago_directo_estado;
+drop function if exists public.registrar_pago_directo_reserva(uuid, numeric, text, text, uuid, text);
+drop function if exists public.medios_pago_para_reserva(uuid);
+drop function if exists public.vinculo_fijar_permiso_pagos(uuid, boolean);
+
+-- def__anticipo_descontado_reserva (estado previo a 229, copiado de producción)
+CREATE OR REPLACE FUNCTION public._anticipo_descontado_reserva(p_reserva_id uuid)
+ RETURNS numeric
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare v_total numeric; v_sena numeric; v_pago record;
+begin
+  select monto_total, monto_sena into v_total, v_sena from public.reserva where id = p_reserva_id;
+  if not found then return 0; end if;
+  select estado, monto_reportado into v_pago from public.pago_reserva
+    where reserva_id = p_reserva_id and metodo = 'TRANSFERENCIA_DIRECTA'
+    order by (estado <> 'RECHAZADO') desc, created_at desc limit 1;
+  if not found then return least(coalesce(v_sena, 0), v_total); end if;
+  if v_pago.estado = 'RECHAZADO' then return 0; end if;
+  return least(v_pago.monto_reportado, v_total);
+end $function$
+
+;
+
+-- def_anular_cita_por_pago_invalido (estado previo a 229, copiado de producción)
+CREATE OR REPLACE FUNCTION public.anular_cita_por_pago_invalido(p_reserva_id uuid, p_motivo text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare r public.reserva; p public.pago_reserva;
+begin
+  if auth.uid() is null then raise exception 'NO_AUTENTICADO'; end if;
+  select * into r from public.reserva where id = p_reserva_id for update;
+  if not found then raise exception 'RESERVA_NO_ENCONTRADA'; end if;
+  if not public._es_dueno_o_supersu(r.negocio_id) then raise exception 'NO_AUTORIZADO'; end if;
+  if length(trim(coalesce(p_motivo, ''))) < 10 then raise exception 'MOTIVO_OBLIGATORIO'; end if;
+  if r.estado not in ('CONFIRMADA', 'PENDIENTE_PAGO') then raise exception 'RESERVA_NO_ANULABLE'; end if; -- 223
+  select * into p from public.pago_reserva
+    where reserva_id = r.id and metodo = 'TRANSFERENCIA_DIRECTA' and estado = 'REPORTADO' for update;
+  if not found then raise exception 'PAGO_NO_ANULABLE'; end if;
+
+  update public.pago_reserva set estado = 'RECHAZADO', motivo_rechazo = trim(p_motivo), revisado_por = auth.uid(), revisado_at = now()
+    where id = p.id;
+  update public.reserva set estado = 'CANCELADA', cancelado_por = 'NEGOCIO', cancelado_motivo = 'PAGO_NO_VERIFICADO', updated_at = now()
+    where id = r.id;
+  perform public._auditar_pago('reserva', r.id, 'CITA_ANULADA_PAGO_NO_VERIFICADO', r.negocio_id, trim(p_motivo),
+    jsonb_build_object('estado', r.estado, 'pago_estado', p.estado), jsonb_build_object('estado', 'CANCELADA', 'pago_id', p.id));
+  perform public._notificar(r.cliente_id, 'CITA_CANCELADA', 'Tu cita fue cancelada',
+    'El negocio no pudo verificar tu pago, por eso la cita se canceló. Puedes reservar de nuevo cuando quieras.',
+    'Your appointment was cancelled', 'The business could not verify your payment, so the appointment was cancelled.',
+    r.id, r.negocio_id, 'pago_no_verificado:' || r.id::text);
+end $function$
+
+;
+
+-- def_verificar_pago_reserva (estado previo a 229, copiado de producción)
+CREATE OR REPLACE FUNCTION public.verificar_pago_reserva(p_pago_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare p public.pago_reserva; r public.reserva;
+begin
+  if auth.uid() is null then raise exception 'NO_AUTENTICADO'; end if;
+  select * into p from public.pago_reserva where id = p_pago_id for update;
+  if not found then raise exception 'PAGO_NO_ENCONTRADO'; end if;
+  if not public._es_dueno_o_supersu(p.negocio_id) then raise exception 'NO_AUTORIZADO'; end if;
+  if p.estado = 'VERIFICADO' then return; end if;
+  if p.estado <> 'REPORTADO' then raise exception 'PAGO_NO_VERIFICABLE'; end if;
+
+  select * into r from public.reserva where id = p.reserva_id for update;
+  update public.pago_reserva set estado = 'VERIFICADO', revisado_por = auth.uid(), revisado_at = now() where id = p.id;
+
+  -- Solo se confirma una cita que sigue apartada. Si ya venció o se canceló, el pago queda registrado como recibido
+  -- (el negocio debe devolverlo o acordar con el cliente) pero la cita no revive: el turno pudo tomarlo otra persona.
+  if r.estado = 'PENDIENTE_PAGO' then
+    begin
+      update public.reserva set estado = 'CONFIRMADA', expira_at = null, updated_at = now() where id = r.id;
+    exception when exclusion_violation then
+      raise exception 'HORARIO_NO_DISPONIBLE';
+    end;
+    begin
+      perform public._notificar(r.cliente_id, 'CITA_CONFIRMADA', 'Tu cita está confirmada',
+        'El negocio verificó tu pago. Te esperamos.',
+        'Your appointment is confirmed', 'The business verified your payment. See you soon.',
+        r.id, r.negocio_id, 'pago_verificado:' || r.id::text);
+    exception when others then
+      null;
+    end;
+  end if;
+
+  perform public._auditar_pago('pago_reserva', p.id, 'PAGO_DIRECTO_VERIFICADO', p.negocio_id, null,
+    jsonb_build_object('estado', p.estado, 'reserva_estado', r.estado),
+    jsonb_build_object('estado', 'VERIFICADO', 'reserva_id', p.reserva_id,
+                       'reserva_estado', case when r.estado = 'PENDIENTE_PAGO' then 'CONFIRMADA' else r.estado::text end));
+end $function$
+
+;
+
+-- def_registrar_pago_directo_reserva (estado previo a 229, copiado de producción)
+CREATE OR REPLACE FUNCTION public.registrar_pago_directo_reserva(p_reserva_id uuid, p_monto_reportado numeric, p_comprobante_url text, p_comprobante_hash text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare r public.reserva; m public.negocio_medio_pago_directo; v_id uuid; v_ref text; v_owner uuid;
+  v_expirada boolean; v_recuperada boolean := true; v_rec jsonb;
+begin
+  if auth.uid() is null then raise exception 'NO_AUTENTICADO'; end if;
+  select * into r from public.reserva where id = p_reserva_id for update;
+  if not found or r.cliente_id is distinct from auth.uid() then raise exception 'RESERVA_NO_ENCONTRADA'; end if;
+  v_expirada := (r.estado = 'PENDIENTE_PAGO' and r.expira_at is not null and r.expira_at < now()) or (r.estado = 'CANCELADA' and r.cancelado_motivo = 'PAGO_EXPIRADO');
+  if r.estado <> 'PENDIENTE_PAGO' and not v_expirada then raise exception 'RESERVA_NO_PAGABLE'; end if;
+  if v_expirada then
+    -- Venció el bloqueo pero el cliente ya transfirió: se intenta re-adquirir el MISMO turno; si ya no está libre, el comprobante se conserva igual.
+    v_rec := public._reserva_recuperar_interno(r.id, null, null);
+    v_recuperada := (v_rec ->> 'resultado') in ('RECUPERADA', 'VIGENTE');
+    select * into r from public.reserva where id = r.id;
+  end if;
+  perform public._exigir_operativo(r.negocio_id);
+  if exists (select 1 from public.pago where reserva_id = r.id and tipo = 'SENA' and estado = 'APROBADO') then raise exception 'PAGO_YA_PROCESADO'; end if;
+
+  select * into m from public.negocio_medio_pago_directo where negocio_id = r.negocio_id;
+  if not found or not m.activo then raise exception 'PAGO_DIRECTO_NO_DISPONIBLE'; end if;
+
+  if p_monto_reportado is null or p_monto_reportado <= 0 or p_monto_reportado > r.monto_total then raise exception 'MONTO_INVALIDO'; end if;
+  if p_monto_reportado < r.monto_sena then raise exception 'MONTO_MENOR_AL_ANTICIPO'; end if;
+  if p_comprobante_hash is null or p_comprobante_hash !~ '^[0-9a-f]{64}$' then raise exception 'COMPROBANTE_INVALIDO'; end if;
+  if p_comprobante_url is null or p_comprobante_url not like (r.negocio_id::text || '/' || r.id::text || '/%') then
+    raise exception 'COMPROBANTE_INVALIDO';
+  end if;
+
+  -- 224: el archivo existe en el bucket privado y lo subió este mismo cliente.
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'pagos-directos' and o.name = p_comprobante_url
+                   and o.owner_id = auth.uid()::text) then
+    raise exception 'COMPROBANTE_NO_ENCONTRADO';
+  end if;
+
+  v_ref := 'CITA-' || upper(substr(replace(r.id::text, '-', ''), 1, 6));
+  begin
+    insert into public.pago_reserva (reserva_id, negocio_id, cliente_id, metodo, estado, monto_esperado, monto_reportado,
+                                     comprobante_url, comprobante_hash, referencia_corta)
+    values (r.id, r.negocio_id, r.cliente_id, 'TRANSFERENCIA_DIRECTA', 'REPORTADO', r.monto_sena, p_monto_reportado,
+            p_comprobante_url, p_comprobante_hash, v_ref)
+    returning id into v_id;
+  exception when unique_violation then
+    if exists (select 1 from public.pago_reserva where reserva_id = r.id and metodo = 'TRANSFERENCIA_DIRECTA' and estado <> 'RECHAZADO') then
+      raise exception 'PAGO_YA_REGISTRADO';
+    end if;
+    raise exception 'COMPROBANTE_DUPLICADO';
+  end;
+
+  if v_recuperada then
+  begin
+    -- 223: la cita queda pendiente de verificación; el turno sigue apartado hasta el plazo del negocio.
+    update public.reserva set expira_at = least(now() + make_interval(mins => coalesce(m.plazo_verificacion_min, 60)), r.hora_inicio), updated_at = now() where id = r.id;
+  exception when exclusion_violation then
+    raise exception 'HORARIO_NO_DISPONIBLE';
+  end;
+  end if;
+
+  perform public._auditar_pago('pago_reserva', v_id, 'PAGO_DIRECTO_REPORTADO', r.negocio_id, null, null,
+    jsonb_build_object('reserva_id', r.id, 'monto_reportado', p_monto_reportado, 'monto_esperado', r.monto_sena, 'referencia', v_ref));
+
+  begin
+    select n.owner_user_id into v_owner from public.negocio n where n.id = r.negocio_id;
+    perform public._notif_encolar_canales('NEGOCIO_PAGO_DIRECTO_REPORTADO', v_owner, r.negocio_id,
+      public._notif_datos_reserva(r, true) || jsonb_build_object('monto', public._notif_monto(p_monto_reportado, r.negocio_id), 'ruta', '/panel/pagos'),
+      'pagodirecto:' || v_id::text, array['EMAIL', 'PUSH', 'PANEL']);
+  exception when others then
+    null;
+  end;
+  return v_id;
+end $function$
+
+;
+
+-- def_medios_pago_directo_para_reserva (estado previo a 229, copiado de producción)
+CREATE OR REPLACE FUNCTION public.medios_pago_directo_para_reserva(p_reserva_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare r public.reserva; m public.negocio_medio_pago_directo;
+begin
+  if auth.uid() is null then raise exception 'NO_AUTENTICADO'; end if;
+  select * into r from public.reserva where id = p_reserva_id;
+  if not found or r.cliente_id is distinct from auth.uid() then raise exception 'RESERVA_NO_ENCONTRADA'; end if;
+  select * into m from public.negocio_medio_pago_directo where negocio_id = r.negocio_id;
+  if not found or not m.activo then return jsonb_build_object('activo', false); end if;
+  return jsonb_build_object(
+    'activo', true,
+    'llave_breb', m.llave_breb, 'nequi', m.nequi, 'daviplata', m.daviplata, 'link_pago', m.link_pago,
+    'qr_path', m.qr_path, 'instrucciones', m.instrucciones,
+    'monto_anticipo', r.monto_sena,
+    'referencia', 'CITA-' || upper(substr(replace(r.id::text, '-', ''), 1, 6)),
+    'saldo_pendiente', coalesce((select saldo_actual from public.cliente_saldo_pendiente
+                                  where negocio_id = r.negocio_id and cliente_id = r.cliente_id), 0));
+end $function$
+
+;
+
+create or replace function public.negocio_acepta_anticipo(p_negocio_id uuid) returns boolean language sql stable security definer set search_path to 'public' as $$
+  select public.negocio_cobra_en_linea(p_negocio_id)
+      or exists (select 1 from public.negocio_medio_pago_directo m where m.negocio_id = p_negocio_id and m.activo);
+$$;
+drop policy if exists pagos_directos_select on storage.objects;
+create policy pagos_directos_select on storage.objects for select to authenticated using (
+  bucket_id = 'pagos-directos' and (coalesce(is_supersu(), false) or coalesce(tiene_acceso_interno(((storage.foldername(name))[1])::uuid), false)
+   or ((storage.foldername(name))[2] = 'qr' and exists (select 1 from reserva r where r.negocio_id::text = (storage.foldername(objects.name))[1] and r.cliente_id = (select auth.uid()) and r.estado in ('PENDIENTE_PAGO','CONFIRMADA')))
+   or ((storage.foldername(name))[2] <> 'qr' and exists (select 1 from reserva r where r.id::text = (storage.foldername(objects.name))[2] and r.cliente_id = (select auth.uid())))));
+update storage.buckets set allowed_mime_types = '{image/png,image/jpeg,image/webp}' where id = 'pagos-directos';
+-- aceptar_informacion_pago_directo (estado de 210)
+create or replace function public.aceptar_informacion_pago_directo(p_reserva_id uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  r public.reserva;
+  m public.negocio_medio_pago_directo;
+  v_id uuid;
+  v_texto text := public.texto_info_pago_directo();
+begin
+  if auth.uid() is null then raise exception 'NO_AUTENTICADO'; end if;
+
+  select * into r from public.reserva where id = p_reserva_id for update;
+  if not found or r.cliente_id is distinct from auth.uid() then raise exception 'RESERVA_NO_ENCONTRADA'; end if;
+
+  select id into v_id from public.aceptacion_info_pago_directo where reserva_id = p_reserva_id;
+  if found then return v_id; end if;
+
+  -- Misma ventana que registrar_pago_directo_reserva: pendiente de pago, o con bloqueo vencido que aún puede recuperarse.
+  if not (r.estado = 'PENDIENTE_PAGO' or (r.estado = 'CANCELADA' and r.cancelado_motivo = 'PAGO_EXPIRADO')) then
+    raise exception 'RESERVA_NO_PAGABLE';
+  end if;
+
+  select * into m from public.negocio_medio_pago_directo where negocio_id = r.negocio_id;
+  if not found or not m.activo then raise exception 'PAGO_DIRECTO_NO_DISPONIBLE'; end if;
+
+  insert into public.aceptacion_info_pago_directo
+    (reserva_id, cliente_id, negocio_id, texto_aceptado, version_texto, destino, monto_sena, monto_total, hora_inicio_reserva)
+  values
+    (p_reserva_id, auth.uid(), r.negocio_id, v_texto, md5(v_texto),
+     jsonb_build_object('llave_breb', m.llave_breb, 'nequi', m.nequi, 'daviplata', m.daviplata, 'link_pago', m.link_pago,
+                        'tiene_qr', m.qr_path is not null),
+     coalesce(r.monto_sena, 0), coalesce(r.monto_total, 0), r.hora_inicio)
+  returning id into v_id;
+  return v_id;
+end $$;
+revoke all on function public.aceptar_informacion_pago_directo(uuid) from public, anon, authenticated;
+grant execute on function public.aceptar_informacion_pago_directo(uuid) to authenticated;
+drop trigger if exists trg_vinculo_permiso_pagos on public.vinculo_staff_negocio;
+drop function if exists public.trg_vinculo_permiso_pagos();
+drop function if exists public.puede_verificar_pago_directo(uuid, uuid);
+drop function if exists public._rol_verificador(uuid, uuid);
+alter table public.vinculo_staff_negocio drop column if exists puede_verificar_pagos_directos;
+alter table public.pago_reserva drop constraint if exists pago_reserva_referencia_largo, drop constraint if exists pago_reserva_monto_confirmado_chk;
+alter table public.pago_reserva drop column if exists medio_id, drop column if exists medio_tipo, drop column if exists medio_mascara,
+  drop column if exists referencia_transaccion, drop column if exists monto_confirmado, drop column if exists revisado_rol, drop column if exists revisado_sede_id;
+drop table if exists public.negocio_medio_pago cascade;
+drop function if exists public.trg_negocio_medio_pago_sello();
+commit;
