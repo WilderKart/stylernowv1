@@ -1,16 +1,11 @@
-import { procesarWebhookMercadoPago } from "@/lib/pagos/webhook-mercadopago";
-
 /**
- * POST /api/webhooks/pasarela/mercadopago — `notification_url` de cada preferencia (con `?c=<conexión>`).
- * Mismo procesamiento que /api/webhooks/mercadopago (URL del panel): ver lib/pagos/webhook-mercadopago.ts.
- * Se mantiene esta ruta porque las preferencias ya creadas notifican aquí.
+ * Mercado Pago está retirado de StylerNow (migración 229). Esta ruta solo existe para que una notificación tardía reciba 410 en lugar
+ * de un 404 ambiguo; no procesa, firma ni guarda nada. Antes de retirarla se verificó que no había notificaciones ni cobros pendientes.
  */
-
-export function POST(request: Request) {
-  return procesarWebhookMercadoPago(request);
+export function POST() {
+  return new Response(null, { status: 410 });
 }
 
-/** Mercado Pago valida la URL con un GET al configurarla en el panel. */
 export function GET() {
-  return Response.json({ ok: true });
+  return new Response(null, { status: 410 });
 }

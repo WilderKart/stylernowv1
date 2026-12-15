@@ -23,8 +23,10 @@ values ('c2070000-0000-4000-8000-0000000000b1', 'c2070000-0000-4000-8000-0000000
 insert into public.sede (id, negocio_id, nombre, direccion, ciudad)
 values ('c2070000-0000-4000-8000-0000000000c1', 'c2070000-0000-4000-8000-0000000000b1', 'Principal', 'Cra 1', 'Cali');
 update public.suscripcion set estado = 'ACTIVA' where negocio_id = 'c2070000-0000-4000-8000-0000000000b1';
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, token_expira_at, conectada_at)
 values ('c2070000-0000-4000-8000-0000000000b1', 'CONECTADA', 'SANDBOX', '123456789', 'v1.iv.tag.datos', now() + interval '180 days', now());
+set local session_replication_role = origin;
 insert into public.servicio (id, negocio_id, nombre, duracion_minutos, precio_base, estado)
 values ('c2070000-0000-4000-8000-0000000000e1', 'c2070000-0000-4000-8000-0000000000b1', 'Corte', 30, 30000, 'ACTIVO');
 

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { ModalPagoPendienteBold, type CobroModal } from "@/components/pagos/modal-pago-pendiente-bold";
 import { guardarMarca, iniciarPagoMiMarca, solicitarActivacionMarca, subirLogoMarca } from "./actions";
 
 export interface MarcaInicial {
@@ -70,7 +70,7 @@ function useCobroMiMarca() {
     });
   }
   const modal = (
-    <ModalPagoMercadoPago
+    <ModalPagoPendienteBold
       key={cobro?.pagoId ?? "sin-cobro"}
       cobro={cobro}
       onCerrar={() => setCobro(null)}

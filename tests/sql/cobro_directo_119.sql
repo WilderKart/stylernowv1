@@ -25,9 +25,11 @@ insert into public.sede (id, negocio_id, nombre, direccion, ciudad) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1', 'S1', 'D', 'Cali'),
   ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000b2', 'S2', 'D', 'Cali');
 update public.suscripcion set estado = 'ACTIVA' where negocio_id in ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b2');
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (id, negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, token_expira_at, conectada_at)
 values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000b1', 'CONECTADA', 'SANDBOX', '123456789',
         'v1.iv.tag.datos', now() + interval '180 days', now());
+set local session_replication_role = origin;
 
 -- ── Anticipo solo con cuenta propia ────────────────────────────────────────
 do $$ begin

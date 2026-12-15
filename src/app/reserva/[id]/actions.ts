@@ -1,6 +1,5 @@
 "use server";
 
-import { procesarReembolsosSinFallar } from "@/lib/pagos/reembolsos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -61,7 +60,6 @@ export async function cancelarReservaAction(
   // reintenta: nunca se pierde ni se da por hecha.
   let devolucion: "CONFIRMADA" | "EN_CURSO" | "NINGUNA" = "NINGUNA";
   if (r.reembolso_id && monto > 0) {
-    await procesarReembolsosSinFallar();
     const { data: fila } = await createAdminClient()
       .from("reembolso")
       .select("estado")

@@ -41,7 +41,7 @@ export function VistaAnticipo({ anticipo }: { anticipo: ConfigAnticipo }) {
         tipo: "ok",
         texto: anticipo.cobraEnLinea
           ? "Anticipo guardado. Aplica a las reservas nuevas."
-          : "Anticipo guardado, pero todavía NO se está cobrando: falta conectar Mercado Pago o activar tu Nequi / llave Bre-B en Cobros.",
+          : "Anticipo guardado, pero todavía NO se está cobrando: falta activar tu Nequi, llave Bre-B o cuenta bancaria en Medios de pago.",
       });
       router.refresh();
     });
@@ -52,16 +52,16 @@ export function VistaAnticipo({ anticipo }: { anticipo: ConfigAnticipo }) {
       <header>
         <h2 className="section">Anticipo</h2>
         <p className="sn-meta mt-1">
-          El anticipo se cobra en TU cuenta: Mercado Pago o, si prefieres, directo a tu Nequi, Daviplata o llave Bre-B. StylerNow no recibe ese dinero ni cobra comisión.
+          El anticipo se cobra en TU cuenta: directo a tu Nequi, Daviplata, llave Bre-B o cuenta bancaria. StylerNow no recibe ese dinero ni cobra comisión.
         </p>
       </header>
 
       {!anticipo.cobraEnLinea ? (
         <p role="alert" className="border-2 border-danger p-3 text-[13px] font-semibold text-danger">
-          Todavía no tienes cómo cobrar el anticipo: por ahora tus reservas se confirman sin anticipo y el cliente paga todo en el local. Conecta Mercado Pago o
-          activa tu Nequi / llave Bre-B en{" "}
-          <a href="/panel/cobros" className="underline">
-            Cobros
+          Todavía no tienes cómo cobrar el anticipo: por ahora tus reservas se confirman sin anticipo y el cliente paga todo en el local. Activa tu Nequi, llave
+          Bre-B o cuenta bancaria en{" "}
+          <a href="/panel/pagos" className="underline">
+            Medios de pago
           </a>{" "}
           para empezar a cobrarlo.
         </p>

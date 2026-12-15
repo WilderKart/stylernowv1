@@ -201,8 +201,7 @@ export function TemporizadorPago({ reservaId, inicial, vapidPublica }: { reserva
   // Al llegar a cero NO se declara vencido: se confirma con el servidor (puede haber una extensión o bloqueo válido).
   useEffect(() => {
     if (!llegoACero) return;
-    const arranque = setTimeout(() => setConfirmando(true), 0);
-    void sincronizar(true);
+    const arranque = setTimeout(() => { setConfirmando(true); void sincronizar(true); }, 0);
     const t = setInterval(() => void sincronizar(true), REINTENTO_VENCIDO_MS);
     return () => { clearTimeout(arranque); clearInterval(t); };
   }, [llegoACero, sincronizar]);

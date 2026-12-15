@@ -45,8 +45,10 @@ values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000
 update public.suscripcion set estado = 'ACTIVA' where negocio_id = '00000000-0000-0000-0000-0000000000b1';
 
 -- Cuenta de Mercado Pago del negocio conectada (migración 119: sin ella no hay anticipo en línea).
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, token_expira_at, conectada_at)
 values ('00000000-0000-0000-0000-0000000000b1', 'CONECTADA', 'SANDBOX', '123456789', 'v1.iv.tag.datos', now() + interval '180 days', now());
+set local session_replication_role = origin;
 
 insert into public.reserva (id, cliente_id, negocio_id, sede_id, hora_inicio, hora_fin, estado, monto_total, monto_sena) values
   ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000b1',

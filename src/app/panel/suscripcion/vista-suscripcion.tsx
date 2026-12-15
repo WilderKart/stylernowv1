@@ -3,7 +3,6 @@
 import { useTextos } from "@/components/panel/terminologia-contexto";
 import { EmptyState, Panel, Poster, Status } from "@/components/brutal";
 import { SelectorPlanes } from "@/components/planes/selector-planes";
-import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
 import { AvisoPago, type AvisoPagoDatos } from "@/components/pagos/aviso-pago";
 import { ModalPagoBold, type CobroBold } from "@/components/pagos/modal-pago-bold";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,6 @@ import { useRef, useState } from "react";
 import {
   cancelarDowngradeProgramado,
   cancelarMiNegocio,
-  iniciarPagoPlan,
-  iniciarUpgrade,
   solicitarDowngrade,
   type MiSuscripcion,
   type PagoSuscripcion,
@@ -91,10 +88,9 @@ const T0 = {
   errorPago: "El pago fue rechazado por la pasarela. No se cobró nada; puedes intentar de nuevo.",
   pagarTitulo: (renovar: boolean) => (renovar ? "Renovar mi plan" : "Pagar mi plan"),
   pagarIntro:
-    "Pagas con Mercado Pago a StylerNow. Tu plan se activa cuando Mercado Pago confirma el pago; no guardamos datos de tu tarjeta ni hacemos cobros automáticos.",
+    "Pagas a StylerNow con Bold (PSE, tarjeta, Nequi…). Tu plan se activa cuando Bold confirma el pago; no guardamos datos de tu tarjeta ni hacemos cobros automáticos.",
   pagarBoton: (plan: string, monto: string) => `Pagar ${plan} · ${monto}`,
-  pagarBold: "Pagar con Bold (PSE, tarjeta, Nequi…)",
-  esperando: "Esperando la confirmación de Mercado Pago…",
+    esperando: "Esperando la confirmación de Bold…",
   historial: "Historial de pagos del plan",
   historialVacio: "Todavía no has hecho pagos de plan.",
   conceptoPlan: "Plan",
@@ -144,7 +140,6 @@ export function VistaSuscripcion({
   const [error, setError] = useState<string | null>(null);
   const [downgradePendiente, setDowngradePendiente] = useState<PlanCodigo | null>(null);
   const [motivoBaja, setMotivoBaja] = useState("");
-  const [cobro, setCobro] = useState<CobroModal | null>(null);
   const [cobroBold, setCobroBold] = useState<CobroBold | null>(null);
   const [aviso, setAviso] = useState<AvisoPagoDatos | null>(null);
   const ultimaAccionPago = useRef<(() => void) | null>(null);
@@ -164,7 +159,7 @@ export function VistaSuscripcion({
   const estadoInfo = T.estados[suscripcion.estado] ?? { tono: "info" as const, texto: suscripcion.estado };
 
   /** Un pago que no puede avanzar nunca queda en silencio: se avisa en el centro de la pantalla con el motivo y, si aplica, cómo corregirlo. */
-  function avisarPago(mensaje: string, reanudarMercadoPago?: () => void) {
+  function avisarPago(mensaje: string) {
     if (/facturaci[oó]n|fiscal/i.test(mensaje)) {
       setAviso({
         titulo: "Ojo: faltan tus datos de facturación",
@@ -182,41 +177,16 @@ export function VistaSuscripcion({
       });
       return;
     }
-    if (reanudarMercadoPago && /otro medio/i.test(mensaje)) {
-      setAviso({
-        titulo: "Ya tienes un pago abierto con Mercado Pago",
-        texto: "Antes de pagar con otro medio debes completar ese pago o esperar a que se cierre. Puedes retomarlo ahora mismo.",
-        accion: {
-          etiqueta: "Continuar con Mercado Pago",
-          onClick: () => {
-            setAviso(null);
-            reanudarMercadoPago();
-          },
-        },
-      });
-      return;
-    }
     setAviso({ titulo: "No pudimos iniciar el pago", texto: mensaje });
   }
 
-  async function onUpgrade(planCodigo: PlanCodigo) {
-    setProcesando(planCodigo);
-    setError(null);
-    const res = await iniciarUpgrade(negocioId, planCodigo);
-    setProcesando(null);
-    if (!res.ok) return avisarPago(res.mensaje);
-    ultimaAccionPago.current = () => void onUpgrade(planCodigo);
-    setCobro({ pagoId: res.pagoId, preferenciaId: res.preferenciaId, url: res.url, titulo: `Upgrade a ${planCodigo}` });
-  }
-
-  async function onPagarPlan(planCodigo: PlanCodigo) {
-    setProcesando("pagar-plan");
-    setError(null);
-    const res = await iniciarPagoPlan(negocioId, planCodigo, ciclo);
-    setProcesando(null);
-    if (!res.ok) return avisarPago(res.mensaje);
-    ultimaAccionPago.current = () => void onPagarPlan(planCodigo);
-    setCobro({ pagoId: res.pagoId, preferenciaId: res.preferenciaId, url: res.url, titulo: `Plan ${planCodigo}` });
+  /** Subir de plan a mitad del ciclo (cobro prorrateado) se cobrará con Bold cuando se active; por ahora lo gestiona soporte. */
+  function onUpgrade(planCodigo: PlanCodigo) {
+    void planCodigo;
+    setAviso({
+      titulo: "Cambio de plan",
+      texto: "Para subir de plan a mitad de tu ciclo escríbele a soporte desde el menú «Soporte»: el cobro prorrateado con Bold todavía no está activo. Puedes pagar tu plan actual con el botón «Pagar».",
+    });
   }
 
   async function onPagarPlanBold(planCodigo: PlanCodigo) {
@@ -224,7 +194,7 @@ export function VistaSuscripcion({
     setError(null);
     const res = await iniciarPagoPlanBold(negocioId, planCodigo, ciclo);
     setProcesando(null);
-    if (!res.ok) return avisarPago(res.mensaje, () => void onPagarPlan(planCodigo));
+    if (!res.ok) return avisarPago(res.mensaje);
     ultimaAccionPago.current = () => void onPagarPlanBold(planCodigo);
     setCobroBold({ pagoId: res.pagoId, url: res.url, titulo: `Plan ${planCodigo}`, enProceso: res.enProceso });
   }
@@ -336,16 +306,6 @@ export function VistaSuscripcion({
 
   return (
     <main className="mx-auto w-full max-w-2xl min-w-0 flex-1 px-4 py-8 sm:px-8">
-      <ModalPagoMercadoPago
-        key={cobro?.pagoId ?? "sin-cobro"}
-        cobro={cobro}
-        onCerrar={() => setCobro(null)}
-        onAprobado={() => window.location.reload()}
-        onReintentar={() => {
-          setCobro(null);
-          ultimaAccionPago.current?.();
-        }}
-      />
       <AvisoPago aviso={aviso} onCerrar={() => setAviso(null)} />
       <ModalPagoBold
         key={cobroBold?.pagoId ?? "sin-cobro-bold"}
@@ -558,14 +518,13 @@ export function VistaSuscripcion({
               <Panel className="flex flex-col gap-3 p-4">
                 <h3 className="section">{T.pagarTitulo(suscripcion.estado === "ACTIVA")}</h3>
                 <p className="sn-meta">{T.pagarIntro}</p>
-                <Button className="w-full" loading={procesando === "pagar-plan"} disabled={Boolean(cobro)} onClick={() => onPagarPlan(codigo)}>
-                  {T.pagarBoton(p.nombre, monto)}
-                </Button>
                 {boldDisponible && (suscripcion.paisCodigo || "CO") === "CO" ? (
-                  <Button className="w-full" variant="secondary" loading={procesando === "pagar-plan-bold"} disabled={Boolean(cobro) || Boolean(cobroBold)} onClick={() => onPagarPlanBold(codigo)}>
-                    {T.pagarBold}
+                  <Button className="w-full" loading={procesando === "pagar-plan-bold"} disabled={Boolean(cobroBold)} onClick={() => onPagarPlanBold(codigo)}>
+                    {T.pagarBoton(p.nombre, monto)}
                   </Button>
-                ) : null}
+                ) : (
+                  <p role="status" className="sn-meta">El pago de planes con Bold no está disponible ahora mismo{(suscripcion.paisCodigo || "CO") !== "CO" ? " en tu país" : ""}. Escríbele a soporte y te ayudamos a activar tu plan.</p>
+                )}
               </Panel>
             );
           })() : null}

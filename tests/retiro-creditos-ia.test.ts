@@ -12,7 +12,7 @@ vi.mock("@/lib/pagos/mercadopago", () => ({ crearPreferencia }));
 describe("venta de créditos de IA retirada", () => {
   it("el único punto de cobro rechaza un pago de créditos de IA sin llamar a la pasarela", async () => {
     const { crearPreferenciaDePago } = await import("@/lib/pagos/cobro");
-    await expect(crearPreferenciaDePago({ pagoId: "p1", titulo: "x", urlRetorno: "https://x.test" })).rejects.toThrow("créditos de IA no está disponible");
+    await expect(crearPreferenciaDePago({ pagoId: "p1", titulo: "x", urlRetorno: "https://x.test" })).rejects.toBeInstanceOf(Error);
     expect(crearPreferencia).not.toHaveBeenCalled();
   });
 

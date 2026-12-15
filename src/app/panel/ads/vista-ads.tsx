@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { ModalPagoPendienteBold, type CobroModal } from "@/components/pagos/modal-pago-pendiente-bold";
 import { formatCOP } from "@/lib/utils";
 import { useRef, useState } from "react";
 import {
@@ -113,7 +113,7 @@ function SaldoPublicitarioPanel({ negocioId, inicial }: { negocioId: string; ini
 
   return (
     <Card className="mb-6 flex flex-col gap-3">
-      <ModalPagoMercadoPago
+      <ModalPagoPendienteBold
         key={cobro?.pagoId ?? "sin-cobro"}
         cobro={cobro}
         onCerrar={() => setCobro(null)}

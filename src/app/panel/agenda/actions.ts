@@ -3,7 +3,6 @@ import { avisoPorFallosDePipeline } from "@/lib/pipeline/fallos";
 import { patronSinTildes } from "@/lib/busqueda/sin-tildes";
 
 import { MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
-import { procesarReembolsosSinFallar } from "@/lib/pagos/reembolsos";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { enviarMensaje, listarMensajes, marcarChatLeido, type MensajeChat } from "@/lib/cliente/chat";
@@ -345,7 +344,6 @@ export async function cancelarCita(reservaId: string, motivo?: string): Promise<
     });
     if (error) return { ok: false, error: traducirError(error.message) };
     // Cancela el negocio: la RPC encoló el reembolso del 100 %; se ejecuta ya.
-    await procesarReembolsosSinFallar();
     revalidatePath("/panel/agenda");
     return { ok: true };
   } catch (e) {

@@ -1,5 +1,4 @@
 import "server-only";
-import { procesarReembolsosSinFallar } from "@/lib/pagos/reembolsos";
 import { llamarRpc, type Resultado } from "./base";
 
 /** C03 Detalle de cita, C02 Calificar visita. Reprogramar/cancelar reutilizan los RPC del motor de reservas. */
@@ -78,7 +77,6 @@ export async function cancelarCita(reservaId: string, motivo?: string): Promise<
     p_reserva_id: reservaId,
     ...(motivo ? { p_motivo: motivo } : {}),
   });
-  if (r.ok) await procesarReembolsosSinFallar();
   return r;
 }
 

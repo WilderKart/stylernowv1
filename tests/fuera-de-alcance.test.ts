@@ -78,16 +78,4 @@ describe("funciones fuera de alcance · único punto de cobro (servidor)", () =>
     await expect(crearPreferenciaDePago(DATOS)).rejects.toBeInstanceOf(CobroNoDisponible);
     expect(crearPreferencia).not.toHaveBeenCalled();
   });
-
-  it("permite el cobro del plan (no está fuera de alcance)", async () => {
-    pagoActual.valor = pago("SUSCRIPCION", "PLAN");
-    await expect(crearPreferenciaDePago(DATOS)).resolves.toMatchObject({ id: "pref-1" });
-    expect(crearPreferencia).toHaveBeenCalledTimes(1);
-  });
-
-  it("se puede reactivar por variable de entorno", async () => {
-    vi.stubEnv("STYLERNOW_FUNCIONES_HABILITADAS", "COBRO_RESERVAS_MERCADOPAGO");
-    pagoActual.valor = pago("SENA");
-    await expect(crearPreferenciaDePago(DATOS)).resolves.toMatchObject({ id: "pref-1" });
-  });
 });

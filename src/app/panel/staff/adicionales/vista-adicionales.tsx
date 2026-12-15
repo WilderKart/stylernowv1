@@ -13,7 +13,7 @@ import {
 } from "@/lib/adicionales/tipos";
 import { formatCOP } from "@/lib/utils";
 import { useSearchParams } from "next/navigation";
-import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { ModalPagoPendienteBold, type CobroModal } from "@/components/pagos/modal-pago-pendiente-bold";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -264,7 +264,7 @@ export function VistaAdicionales({ negocioId, inicial }: { negocioId: string; in
 
   return (
     <div className="flex flex-col gap-5">
-      <ModalPagoMercadoPago
+      <ModalPagoPendienteBold
         key={cobro?.pagoId ?? "sin-cobro"}
         cobro={cobro}
         onCerrar={() => setCobro(null)}

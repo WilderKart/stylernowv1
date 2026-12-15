@@ -160,7 +160,7 @@ describe("cancelación con pago directo: StylerNow no reembolsa", () => {
   it("la acción de cancelar informa pagoDirecto y no dispara el worker de reembolsos sin monto", () => {
     const a = leer("src/app/reserva/[id]/actions.ts");
     expect(a).toMatch(/pagoDirecto: r\.pago_directo === true/);
-    expect(a).toMatch(/if \(r\.reembolso_id && monto > 0\)\s*\{\s*await procesarReembolsosSinFallar/);
+    expect(a).not.toMatch(/procesarReembolsosSinFallar/);   // el worker de reembolsos de Mercado Pago ya no existe
   });
 });
 

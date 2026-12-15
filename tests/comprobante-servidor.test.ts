@@ -21,8 +21,8 @@ describe("comprobante · tipo real por bytes mágicos", () => {
     expect(tipoPorBytesMagicos(WEBP)).toBe("image/webp");
   });
 
-  it("rechaza PDF, HTML o SVG aunque se llamen .png", () => {
-    expect(tipoPorBytesMagicos(Buffer.from("%PDF-1.7"))).toBeNull();
+  it("acepta PDF por bytes mágicos y rechaza HTML o SVG aunque se llamen .png", () => {
+    expect(tipoPorBytesMagicos(Buffer.from("%PDF-1.7"))).toBe("application/pdf");
     expect(tipoPorBytesMagicos(Buffer.from("<html><script>"))).toBeNull();
     expect(tipoPorBytesMagicos(Buffer.from("<svg xmlns="))).toBeNull();
   });
@@ -43,7 +43,7 @@ describe("comprobante · validación de bytes", () => {
     grande.set(PNG);
     expect(validarBytesComprobante(grande, sha(grande))).toEqual({ ok: false, motivo: "MUY_GRANDE" });
     const pdf = Buffer.from("%PDF-1.7 hola");
-    expect(validarBytesComprobante(pdf, sha(pdf))).toEqual({ ok: false, motivo: "TIPO_NO_PERMITIDO" });
+    expect(validarBytesComprobante(pdf, sha(pdf))).toEqual({ ok: true, tipo: "application/pdf" });
   });
 });
 

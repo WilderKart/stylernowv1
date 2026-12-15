@@ -13,8 +13,10 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a3', 'duenoB@t.l', 'authenticated', 'authenticated');
 insert into public.negocio (id, owner_user_id, nombre, slug, ciudad, pais_codigo, sena_pct, sena_minimo, sena_maximo) values
   ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000a1', 'A', 'ant-a', 'Cali', 'CO', 20, 5000, 100000);
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, token_expira_at, conectada_at)
 values ('00000000-0000-0000-0000-0000000000b1', 'CONECTADA', 'SANDBOX', '111', 'v1.a.b.c', now() + interval '180 days', now());
+set local session_replication_role = origin;
 insert into public.servicio (id, negocio_id, nombre, duracion_minutos, precio_base, estado) values
   ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000b1', 'Corte', 30, 40000, 'ACTIVO'),
   ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000b1', 'Tinte', 60, 100000, 'ACTIVO');

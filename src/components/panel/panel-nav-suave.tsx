@@ -76,7 +76,7 @@ interface Grupo {
 
 function construirMenu(rol: RolPanel, prestaServicios: boolean, puedePagos = false): Grupo[] {
   const dueno = rol === "BARBERIA";
-  const itemPagos: Item[] = !dueno && puedePagos ? [{ href: "/panel/pagos", etiqueta: "Pagos directos", Icono: HandCoins }] : [];
+  const itemPagos: Item[] = !dueno && puedePagos ? [{ href: "/panel/pagos", etiqueta: "Medios de pago", Icono: HandCoins }] : [];
   if (rol === "ADMIN") {
     return [
       {
@@ -134,15 +134,14 @@ function construirMenu(rol: RolPanel, prestaServicios: boolean, puedePagos = fal
         id: "finanzas",
         titulo: "Finanzas",
         Icono: Wallet,
-        descripcion: "Gestiona tus cobros, pagos directos, ventas, saldo y plan de tu negocio.",
+        descripcion: "Gestiona tus medios de pago, pagos directos, ventas, saldo y plan de tu negocio.",
         items: [
-          { href: "/panel/cobros", etiqueta: "Cobros", Icono: CreditCard },
           { href: "/panel/libro", etiqueta: "Libro", Icono: BookOpen },
           { href: "/panel/wallet", etiqueta: "Wallet", Icono: Wallet },
           { href: "/panel/ganancias", etiqueta: "Ganancias del equipo", Icono: HandCoins },
           { href: "/panel/reportes", etiqueta: "Reportes", Icono: ChartColumn },
           { href: "/panel/politica", etiqueta: "Anticipo y cancelaciones", Icono: CalendarX2 },
-          { href: "/panel/pagos", etiqueta: "Pagos directos", Icono: HandCoins },
+          { href: "/panel/pagos", etiqueta: "Medios de pago", Icono: HandCoins },
           { href: "/panel/cumplimiento", etiqueta: "Cumplimiento", Icono: ClipboardCheck },
           { href: "/panel/suscripcion", etiqueta: "Mi Plan", Icono: Crown },
         ],

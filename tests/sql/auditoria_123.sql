@@ -231,8 +231,10 @@ begin
 end $$;
 
 -- (b) Trigger sobre una tabla con tokens: la conexión de cobro del negocio.
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, refresh_token_cifrado, token_expira_at, conectada_at)
 values ('00000000-0000-0000-0000-0000001230b1', 'CONECTADA', 'SANDBOX', '555', 'v1.iv.tag.secreto', 'v1.iv.tag.refresh', now() + interval '180 days', now());
+set local session_replication_role = origin;
 do $$ begin
   if not exists (select 1 from public.evento_auditoria where entidad_tipo = 'conexion_pago_negocio'
                   and negocio_id = '00000000-0000-0000-0000-0000001230b1' and payload_despues ->> 'estado' = 'CONECTADA') then

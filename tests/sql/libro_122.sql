@@ -27,8 +27,10 @@ insert into public.negocio (id, owner_user_id, nombre, slug, ciudad, pais_codigo
 insert into public.sede (id, negocio_id, nombre, direccion, ciudad) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1', 'S', 'D', 'Cali');
 update public.suscripcion set estado = 'ACTIVA' where negocio_id = '00000000-0000-0000-0000-0000000000b1';
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (id, negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, token_expira_at, conectada_at)
 values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000b1', 'CONECTADA', 'SANDBOX', '111', 'v1.a.b.c', now() + interval '180 days', now());
+set local session_replication_role = origin;
 update public.negocio set comision_plataforma_pct = 5 where id = '00000000-0000-0000-0000-0000000000b1';
 
 -- Reserva con anticipo (requiere aceptación de la política) y su pago.

@@ -71,7 +71,6 @@ const GRUPOS: { titulo?: string; items: Item[] }[] = [
     titulo: "Ingresos y producto",
     items: [
       { href: "/admin/planes", etiqueta: "Planes y suscripciones", icono: Layers },
-      { href: "/admin/mercadopago", etiqueta: "Mercado Pago (modo)", icono: CreditCard },
       { href: "/admin/pagos-plataforma", etiqueta: "Pagos de planes (Bold / MP)", icono: CreditCard },
       { href: "/admin/facturacion", etiqueta: "Facturación electrónica", icono: BookOpen },
       { href: "/admin/adicionales", etiqueta: "Barberos adicionales", icono: UserPlus },

@@ -5,6 +5,7 @@ begin;
 drop trigger if exists trg_bloquear_mercadopago on public.pago;
 drop trigger if exists trg_bloquear_mercadopago on public.conexion_pago_negocio;
 drop function if exists public.trg_bloquear_mercadopago();
+alter table public.pago alter column pasarela set default 'MERCADO_PAGO';
 drop view if exists public.pago_directo_estado;
 drop function if exists public.registrar_pago_directo_reserva(uuid, numeric, text, text, uuid, text);
 drop function if exists public.medios_pago_para_reserva(uuid);
@@ -217,6 +218,9 @@ end $function$
 create or replace function public.negocio_acepta_anticipo(p_negocio_id uuid) returns boolean language sql stable security definer set search_path to 'public' as $$
   select public.negocio_cobra_en_linea(p_negocio_id)
       or exists (select 1 from public.negocio_medio_pago_directo m where m.negocio_id = p_negocio_id and m.activo);
+$$;
+create or replace function public.negocio_cobra_en_linea(p_negocio_id uuid) returns boolean language sql stable security definer set search_path to 'public' as $$
+  select exists (select 1 from public.conexion_pago_negocio c where c.negocio_id = p_negocio_id and c.proveedor = 'MERCADOPAGO' and c.estado = 'CONECTADA');
 $$;
 drop policy if exists pagos_directos_select on storage.objects;
 create policy pagos_directos_select on storage.objects for select to authenticated using (

@@ -26,7 +26,7 @@ create or replace function pg_temp.ok(boolean, text) returns void language plpgs
 begin if not coalesce($1, false) then raise exception 'FALLA: %', $2; end if; raise notice 'OK %', $2; end $$;
 create or replace function pg_temp.cobro(p_neg uuid, p_monto numeric, p_meta jsonb, p_tipo public.pago_tipo default 'SUSCRIPCION') returns uuid language sql as $$
   insert into public.pago (negocio_id, tipo, monto, estado, pasarela, metadata, entorno)
-  values (p_neg, p_tipo, p_monto, 'PENDIENTE', 'MERCADOPAGO', p_meta, 'SANDBOX') returning id $$;
+  values (p_neg, p_tipo, p_monto, 'PENDIENTE', 'BOLD', p_meta, 'SANDBOX') returning id $$;
 create or replace function pg_temp.aplicar(p uuid, tx text, e public.pago_estado) returns jsonb language sql as $$
   select public.aplicar_evento_pago(p, tx, e, jsonb_build_object('payment_type_id', 'credit_card', 'transaction_amount', (select monto from public.pago where id = p), 'live_mode', false)) $$;
 create or replace function pg_temp.docs(p uuid) returns int language sql as $$ select count(*)::int from public.documento_fiscal where pago_id = p $$;
@@ -111,21 +111,21 @@ begin
   values (n, 'CONECTADA', 'SANDBOX', '999001', 'v1.a.b.c', now() + interval '1 day');
   foreach t in array array['SENA', 'SALDO', 'PROPINA', 'GIFT_CARD', 'MEMBRESIA']::public.pago_tipo[] loop
     insert into public.pago (negocio_id, tipo, monto, estado, pasarela, entorno, id_transaccion_pasarela)
-    values (n, t, 20000, 'APROBADO', 'MERCADOPAGO', 'PRODUCCION', 'EXC-' || t) returning id into p;
+    values (n, t, 20000, 'APROBADO', 'BOLD', 'PRODUCCION', 'EXC-' || t) returning id into p;
     perform pg_temp.ok((select cuenta_cobro = 'NEGOCIO' and conexion_pago_id is not null from public.pago where id = p), '16 · ' || t || ' se cobra en la cuenta de la barbería');
     perform pg_temp.ok(pg_temp.docs(p) = 0 and public.fiscal_encolar_pago(p) is null, '13-15 · ' || t || ' no factura');
     perform pg_temp.ok(public.fiscal_registrar_reembolso(p, 'ADMIN', 'x-' || t, 100, 'CONFIRMADO') is null, '42 · ' || t || ' no genera nota crédito');
   end loop;
   -- 17 · regresión: el flujo de la barbería conserva su comportamiento (219 solo toca cobros de StylerNow)
-  insert into public.pago (negocio_id, tipo, monto, estado, pasarela, entorno) values (n, 'PROPINA', 5000, 'PENDIENTE', 'MERCADOPAGO', 'SANDBOX') returning id into p;
+  insert into public.pago (negocio_id, tipo, monto, estado, pasarela, entorno) values (n, 'PROPINA', 5000, 'PENDIENTE', 'BOLD', 'SANDBOX') returning id into p;
   perform public.aplicar_evento_pago(p, '7500001', 'RECHAZADO');
   perform pg_temp.ok(public.aplicar_evento_pago(p, '7500002', 'APROBADO')->>'motivo' = 'YA_PROCESADO'
     and not exists (select 1 from public.pago_intento where pago_id = p), '17 · cobros de barbería sin cambios (comportamiento previo)');
   -- histórico marcado PLATAFORMA con reserva o pasarela ajena: la clasificación no se fía de cuenta_cobro
   perform pg_temp.ok((select public._fiscal_concepto(jsonb_populate_record(null::public.pago,
-    jsonb_build_object('tipo', 'SENA', 'cuenta_cobro', 'PLATAFORMA', 'negocio_id', n, 'pasarela', 'MERCADOPAGO'))) is null), '16 · seña histórica marcada PLATAFORMA excluida');
+    jsonb_build_object('tipo', 'SENA', 'cuenta_cobro', 'PLATAFORMA', 'negocio_id', n, 'pasarela', 'BOLD'))) is null), '16 · seña histórica marcada PLATAFORMA excluida');
   perform pg_temp.ok((select public._fiscal_concepto(jsonb_populate_record(null::public.pago,
-    jsonb_build_object('tipo', 'SUSCRIPCION', 'cuenta_cobro', 'NEGOCIO', 'negocio_id', n, 'pasarela', 'MERCADOPAGO', 'metadata', '{"concepto":"PLAN"}'::jsonb))) is null), '16 · cuenta de la barbería excluida');
+    jsonb_build_object('tipo', 'SUSCRIPCION', 'cuenta_cobro', 'NEGOCIO', 'negocio_id', n, 'pasarela', 'BOLD', 'metadata', '{"concepto":"PLAN"}'::jsonb))) is null), '16 · cuenta de la barbería excluida');
 end $$;
 
 -- Perfil fiscal, aislamiento y configuración
@@ -179,21 +179,21 @@ begin
   select * into doc from public.fiscal_tomar('matias', 'SANDBOX', 1);
   perform pg_temp.ok(doc.estado = 'INCIERTA' and doc.numero = 990000000, '21 · worker caído tras transmitir: INCIERTA con el mismo número');
   perform pg_temp.ok((select count(*) from public.fiscal_tomar('yabi', 'SANDBOX', 5) x where x.id = doc.id) = 0, 'sin cambio silencioso de proveedor');
-  perform pg_temp.ok(public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-doble', 139900, 'CONFIRMADO', null, null, '7000003') is null,
+  perform pg_temp.ok(public.fiscal_registrar_reembolso(p, 'BOLD', 'R-doble', 139900, 'CONFIRMADO', null, null, '7000003') is null,
     '6 · devolver el segundo cargo no toca la factura legítima');
   -- 38 · reembolso no confirmado antes de validar
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-pend', 1000, 'SOLICITADO', null, null, '7000002');
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-1', 39900, 'CONFIRMADO', null, null, '7000002');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-pend', 1000, 'SOLICITADO', null, null, '7000002');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-1', 39900, 'CONFIRMADO', null, null, '7000002');
   perform pg_temp.ok(not exists (select 1 from public.documento_fiscal where pago_id = p and tipo = 'NOTA_CREDITO'), '38 · sin factura validada no hay nota todavía');
   perform public.fiscal_resultado(doc.id, doc.lease_token, '{"estado":"VALIDADA","cufe":"cufe-prueba-0001"}');
   perform pg_temp.ok((select estado = 'VALIDADA' from public.documento_fiscal where id = doc.id), '18 · validada con CUFE (simulada)');
   perform pg_temp.ok((select count(*) = 1 and min(total) = 39900 and min(foto->>'motivo') = 'DEVOLUCION_PARCIAL' from public.documento_fiscal where pago_id = p and tipo = 'NOTA_CREDITO'), '37 · reembolso parcial confirmado → una nota parcial');
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-1', 39900, 'CONFIRMADO', null, null, '7000002');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-1', 39900, 'CONFIRMADO', null, null, '7000002');
   perform pg_temp.ok((select count(*) from public.documento_fiscal where pago_id = p and tipo = 'NOTA_CREDITO') = 1, '39 · reembolso repetido no duplica');
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-fail', 5000, 'RECHAZADO', null, null, '7000002');
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-2', 100000, 'CONFIRMADO', null, null, '7000002');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-fail', 5000, 'RECHAZADO', null, null, '7000002');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-2', 100000, 'CONFIRMADO', null, null, '7000002');
   perform pg_temp.ok((select count(*) = 2 and sum(total) = 139900 from public.documento_fiscal where pago_id = p and tipo = 'NOTA_CREDITO'), '40 · parciales acumulados = factura');
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-3', 1, 'CONFIRMADO', null, null, '7000002');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-3', 1, 'CONFIRMADO', null, null, '7000002');
   perform pg_temp.ok((select sum(total) from public.documento_fiscal where pago_id = p and tipo = 'NOTA_CREDITO') = 139900
     and exists (select 1 from public.pago_revision where pago_id = p and tipo = 'REEMBOLSO_EXCEDE'), '40 · nunca excede; abre revisión');
   begin update public.documento_fiscal set estado = 'PENDIENTE' where id = doc.id; raise exception 'FALLA: degradó una validada';
@@ -344,7 +344,7 @@ begin
   perform pg_temp.como(su);
   perform public.fiscal_admin_concepto('MI_MARCA', '{"tratamiento_iva":"GRAVADO","tarifa_iva":"19","precio_incluye_iva":true,"momento_emision":"AL_PAGO","aprobado":true,"aprobado_por":"CONTADOR PRUEBA","evidencia":"cambio posterior","vigente_desde":"2026-01-01"}', 'cambio de matriz de prueba');
   perform pg_temp.sistema();
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-AUD', 29900, 'CONFIRMADO', null, null, '7790001');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-AUD', 29900, 'CONFIRMADO', null, null, '7790001');
   update public.documento_fiscal set proximo_intento = now() + interval '1 day', lease_hasta = null, lease_token = null where pago_id <> p;
   select * into nc from public.fiscal_tomar('matias', 'SANDBOX', 1);
   r := public.fiscal_preparar(nc.id, nc.lease_token, 'matias', true);
@@ -476,9 +476,9 @@ begin
   perform pg_temp.ok((select not aprobado from public.medio_pago_fiscal where tipo_pasarela = 'medio_nuevo'), 'F9 · el medio nuevo aparece sin aprobar para clasificarlo');
   -- F10 · mejora anterior a la 219
   perform pg_temp.ok(public._fiscal_concepto(jsonb_populate_record(null::public.pago, jsonb_build_object('tipo', 'SUSCRIPCION', 'cuenta_cobro', 'PLATAFORMA', 'negocio_id', n,
-    'pasarela', 'MERCADOPAGO', 'metadata', '{"plan_codigo_nuevo":"STUDIO"}'::jsonb))) = 'UPGRADE', 'F10 · mejora antigua sin concepto');
+    'pasarela', 'BOLD', 'metadata', '{"plan_codigo_nuevo":"STUDIO"}'::jsonb))) = 'UPGRADE', 'F10 · mejora antigua sin concepto');
   insert into public.pago (negocio_id, tipo, monto, estado, pasarela, entorno, id_transaccion_pasarela, metadata)
-  values (n, 'SUSCRIPCION', 1000, 'APROBADO', 'MERCADOPAGO', 'SANDBOX', '7840001', '{"concepto":"ALGO_NUEVO"}');
+  values (n, 'SUSCRIPCION', 1000, 'APROBADO', 'BOLD', 'SANDBOX', '7840001', '{"concepto":"ALGO_NUEVO"}');
   perform pg_temp.ok((public.fiscal_alertas('SANDBOX')->>'sin_clasificar')::int >= 1, 'F10 · los cobros sin clasificar se alertan');
 end $$;
 
@@ -494,7 +494,7 @@ begin
   perform public.fiscal_marcar_transmision(doc.id, doc.lease_token, '{}');
   perform public.fiscal_resultado(doc.id, doc.lease_token, '{"estado":"VALIDADA","cufe":"cufe-disputa-001"}');
   update public.pago set estado = 'EN_DISPUTA' where id = p;
-  perform public.fiscal_registrar_reembolso(p, 'MERCADOPAGO', 'R-DISP', 10000, 'CONFIRMADO', null, null, '7900001');
+  perform public.fiscal_registrar_reembolso(p, 'BOLD', 'R-DISP', 10000, 'CONFIRMADO', null, null, '7900001');
   perform pg_temp.ok((select count(*) = 1 and min(total) = 10000 from public.documento_fiscal where pago_id = p and tipo = 'NOTA_CREDITO'), 'P2 · reintegro tras disputa genera la nota');
   -- Contracargo sin reintegro informado: solo con caso resuelto como nota crédito
   p2 := pg_temp.cobro(n, 29900, '{"concepto":"MI_MARCA","addon_codigo":"MI_MARCA","meses":1}'); perform pg_temp.aplicar(p2, '7900002', 'APROBADO');
@@ -508,7 +508,7 @@ begin
   begin perform public.fiscal_admin_confirmar_reembolso(p2, 1, 'CB-0001', 'misma referencia otra vez'); raise exception 'FALLA: referencia repetida aceptada';
   exception when others then if sqlerrm not like '%REFERENCIA_YA_REGISTRADA%' then raise; end if; end;
   perform pg_temp.sistema();
-  perform pg_temp.ok(public.fiscal_registrar_reembolso(p2, 'MERCADOPAGO', 'R-TARDE', 29900, 'CONFIRMADO', null, null, '7900002') is null
+  perform pg_temp.ok(public.fiscal_registrar_reembolso(p2, 'BOLD', 'R-TARDE', 29900, 'CONFIRMADO', null, null, '7900002') is null
     and (select count(*) from public.reembolso_fiscal where pago_id = p2) = 1, 'P2 · el aviso posterior no duplica el reintegro manual');
   -- País al preparar
   p := pg_temp.cobro(n, 29900, '{"concepto":"MI_MARCA","addon_codigo":"MI_MARCA","meses":1}');
@@ -584,7 +584,7 @@ begin
   begin perform public.fiscal_admin_confirmar_reembolso(p2, 1, 'CB-OTRA', 'segundo registro manual'); raise exception 'FALLA: dos registros manuales';
   exception when others then if sqlerrm not like '%YA_HAY_REINTEGRO_MANUAL%' and sqlerrm not like '%REEMBOLSO_EXCEDE%' then raise; end if; end;
   perform pg_temp.sistema();
-  perform public.fiscal_registrar_reembolso(p2, 'MERCADOPAGO', 'R-DISP', 10000, 'CONFIRMADO', null, null, '7900001');
+  perform public.fiscal_registrar_reembolso(p2, 'BOLD', 'R-DISP', 10000, 'CONFIRMADO', null, null, '7900001');
   perform pg_temp.ok(not exists (select 1 from public.pago_revision where pago_id = p2 and tipo = 'REEMBOLSO_EXTERNO'), 'F3 · releer un reintegro ya registrado no abre casos');
   perform pg_temp.como(su);
   -- Corregir una resolución sin uso
@@ -599,7 +599,7 @@ declare n uuid := pg_temp.f('neg'); su uuid := pg_temp.f('super'); p uuid; caso 
 begin
   perform pg_temp.sistema();
   insert into public.pago (negocio_id, tipo, monto, estado, pasarela, entorno, id_transaccion_pasarela, metadata)
-  values (n, 'SUSCRIPCION', 15000, 'APROBADO', 'MERCADOPAGO', 'SANDBOX', '7960001', '{"concepto":"MI_MARCA"}') returning id into p;
+  values (n, 'SUSCRIPCION', 15000, 'APROBADO', 'BOLD', 'SANDBOX', '7960001', '{"concepto":"MI_MARCA"}') returning id into p;
   perform public.pago_revision_abrir(p, 'CONTRACARGO', '7960001', '{"estado":"in_mediation"}');
   perform pg_temp.como(su);
   select id into caso from public.pago_revision where pago_id = p;

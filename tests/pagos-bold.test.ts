@@ -5,7 +5,7 @@
  * La lógica en base de datos se prueba aparte: tests/sql/pagos_bold_228.sql.
  */
 import { createHmac } from "node:crypto";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -536,7 +536,7 @@ describe("secretos y configuración", () => {
       const t = readFileSync(f, "utf8");
       if (!/BOLD_API_KEY|BOLD_SECRET_KEY/.test(t)) continue;
       expect(t, f).not.toMatch(/^\s*["']use client["']/m);
-      expect(f.replaceAll("\\", "/"), f).toMatch(/src\/lib\/pagos\/bold\/|src\/app\/api\/webhooks\/bold\//);
+      expect(f.replaceAll("\\", "/"), f).toMatch(/src\/lib\/pagos\/bold\/|src\/app\/api\/webhooks\/bold\/|src\/app\/admin\/sistema\/|src\/lib\/pagos\/proveedores\//);
     }
   });
   it("el código de Bold no imprime llaves ni cuerpos completos", () => {
@@ -547,23 +547,10 @@ describe("secretos y configuración", () => {
   });
 });
 
-describe("regresión Mercado Pago intacto", () => {
-  it("el webhook y las rutas de Mercado Pago no fueron modificados por la integración de Bold", () => {
-    const ruta = readFileSync("src/app/api/webhooks/mercadopago/route.ts", "utf8");
-    expect(ruta).toContain("procesarWebhookMercadoPago");
-    expect(ruta).not.toMatch(/bold/i);
-    expect(readFileSync("src/lib/pagos/webhook-mercadopago.ts", "utf8")).not.toMatch(/bold/i);
-    expect(readFileSync("src/lib/pagos/mercadopago.ts", "utf8")).not.toMatch(/bold/i);
-  });
-  it("crearPreferenciaDePago rechaza un cobro de Bold (nunca va a Mercado Pago)", async () => {
-    vi.resetModules();
-    vi.doMock("@/lib/supabase/admin", () => ({
-      createAdminClient: () => ({
-        from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { id: PAGO, monto: 1000, estado: "PENDIENTE", entorno: "SANDBOX", tipo: "SUSCRIPCION", metadata: { concepto: "PLAN" }, pasarela: "BOLD" } }) }) }) }),
-      }),
-    }));
-    const { crearPreferenciaDePago } = await import("@/lib/pagos/cobro");
-    await expect(crearPreferenciaDePago({ pagoId: PAGO, titulo: "x", urlRetorno: "https://x.co" })).rejects.toThrow("PAGO_DE_OTRO_PROVEEDOR");
-    vi.doUnmock("@/lib/supabase/admin");
+describe("Mercado Pago retirado", () => {
+  it("las rutas de webhook de Mercado Pago responden 410 y el cobro de reservas ya no existe", () => {
+    expect(readFileSync("src/app/api/webhooks/mercadopago/route.ts", "utf8")).toMatch(/410/);
+    expect(existsSync("src/lib/pagos/mercadopago.ts")).toBe(false);
+    expect(existsSync("src/lib/pagos/webhook-mercadopago.ts")).toBe(false);
   });
 });

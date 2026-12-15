@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  Barra,
-  Bloque,
   diaYMes,
   ErrorAviso,
   Fila,
@@ -10,7 +8,6 @@ import {
   horaCorta,
   Pantalla,
   Pie,
-  Sec,
   TicketCita,
   Top,
 } from "@/app/lealtad/ui-cliente";
@@ -19,17 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Check, ChevronDown, Clock, Info, ShieldCheck, Store, Wallet } from "lucide-react";
 import { formatCOP } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { confirmarSinAnticipo, consultarEstadoPago, iniciarPagoSena, type EstadoPagoDirectoCliente } from "./actions";
+import { useRef, useState, type ReactNode } from "react";
+import { confirmarSinAnticipo, type EstadoPagoDirectoCliente } from "./actions";
 import { TemporizadorPago } from "@/components/pagos/temporizador-pago";
 import { useT } from "@/lib/i18n/proveedor";
 import estilos from "./pago.module.css";
 import { PUNTOS_SOBRE_TU_PAGO } from "@/lib/pagos-directos/aviso";
 import { PagoDirecto, SelectorModoPago, type MediosDirectosVista } from "./pago-directo";
-
-/** Tras este tiempo sin confirmación se avisa que puede cerrar la app (02-UX/06_Payments.md). */
-const TIMEOUT_UX_MS = 30_000;
-const INTERVALO_POLLING_MS = 4_000;
 
 export interface ResumenPago {
   reservaId: string;
@@ -43,7 +36,6 @@ export interface ResumenPago {
   expiraAt: string | null;
   politica: string[];
   anticipoOpcional?: boolean;
-  cobraEnLinea?: boolean;
   negocioId?: string;
   saldoPendiente?: number;
   directo?: MediosDirectosVista | null;
@@ -83,8 +75,6 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
   const router = useRouter();
   const t = useT();
   const [iniciando, setIniciando] = useState(false);
-  const [esperando, setEsperando] = useState(false);
-  const [demorado, setDemorado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [acepta, setAcepta] = useState(false);
   const [aceptaInfo, setAceptaInfo] = useState(false);
@@ -93,38 +83,6 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
   const [intento, setIntento] = useState(false);
   const zonaAceptar = useRef<HTMLDivElement>(null);
   const [pagaTodoDirecto, setPagaTodoDirecto] = useState(false);
-  const yaRedirigido = useRef(false);
-
-  // Polling del estado: la confirmación de la pasarela es asíncrona, así que la pantalla
-  // nunca se queda congelada esperando una respuesta síncrona que no va a llegar.
-  useEffect(() => {
-    const intervalo = setInterval(async () => {
-      const estado = await consultarEstadoPago(resumen.reservaId);
-
-      if (estado.reserva === "CONFIRMADA" && !yaRedirigido.current) {
-        yaRedirigido.current = true;
-        router.replace(`/reserva/${resumen.reservaId}`);
-        return;
-      }
-      if (estado.pago === "RECHAZADO") {
-        setEsperando(false);
-        setError(t("pago.rechazado"));
-      }
-      if (estado.reserva === "CANCELADA" && !yaRedirigido.current) {
-        yaRedirigido.current = true;
-        router.replace(`/reserva/${resumen.reservaId}`);
-      }
-    }, INTERVALO_POLLING_MS);
-
-    return () => clearInterval(intervalo);
-  }, [resumen.reservaId, router, t]);
-
-  useEffect(() => {
-    if (!esperando) return;
-    const temporizador = setTimeout(() => setDemorado(true), TIMEOUT_UX_MS);
-    return () => clearTimeout(temporizador);
-  }, [esperando]);
-
   async function reservarSinAnticipo() {
     setIniciando(true);
     setError(null);
@@ -145,38 +103,11 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
     requestAnimationFrame(() => zonaAceptar.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
-  async function pagar() {
-    if (!acepta) return faltaAceptar();
-    setIniciando(true);
-    setError(null);
-
-    const r = await iniciarPagoSena(resumen.reservaId, acepta);
-
-    if (!r.ok) {
-      setIniciando(false);
-      if (r.yaPagada) {
-        router.replace(`/reserva/${resumen.reservaId}`);
-        return;
-      }
-      if (r.expirada) {
-        router.refresh();
-        return;
-      }
-      setError(r.mensaje);
-      return;
-    }
-
-    setEsperando(true);
-    window.location.href = r.url;
-  }
-
   const dm = diaYMes(resumen.horaInicio, resumen.zonaHoraria);
   const hora = horaCorta(resumen.horaInicio, resumen.zonaHoraria);
   // Si el cliente elige «Pagar todo» en el pago directo, el resumen refleja que no queda nada por pagar en el local.
   const aPagarAhora = pagaTodoDirecto ? resumen.montoTotal : resumen.montoSena;
   const saldoLocal = resumen.montoTotal - aPagarAhora;
-  // Mercado Pago solo si el negocio lo tiene conectado; el pago directo es una alternativa (o la única opción).
-  const mostrarMp = resumen.cobraEnLinea !== false;
   const faltaPol = !acepta;
   const faltaInfo = Boolean(resumen.directo) && !aceptaInfo;
   const avisoAceptar = faltaPol && faltaInfo
@@ -184,29 +115,6 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
     : faltaPol
       ? "Antes de reservar, acepta la política de cancelación."
       : "Antes de reservar, acepta la información de «Sobre tu pago».";
-
-  // Esperando la confirmación de la pasarela (C10): bloque tinta a pantalla completa.
-  if (esperando) {
-    return (
-      <Pantalla className="sn-block-ink !bg-ink !text-paper justify-center gap-6 px-4 py-6" role="status" aria-live="polite">
-        <span className="sn-num !text-signal">{t("pago.pagando")}</span>
-        <p className="poster-1 break-words !text-paper">
-          {t("pago.un_1")}
-          <br />
-          <span className="sn-hot">{t("pago.un_2")}</span>
-        </p>
-        <Barra pct={68} etiqueta={t("pago.confirmando_aria")} className="!h-5 !border-paper" />
-        <p className="body m-0 text-[#D4D4D4]">{t("pago.confirmando_mp")}</p>
-        {demorado ? (
-          <p className="body-sm m-0 text-[#D4D4D4]">
-            {t("pago.tardando")}
-          </p>
-        ) : null}
-        <span className="sn-meta !text-[#A3A3A3]">{t("pago.seguro")}</span>
-        {error ? <ErrorAviso>{error}</ErrorAviso> : null}
-      </Pantalla>
-    );
-  }
 
   return (
     <Pantalla>
@@ -283,27 +191,6 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
         ) : null}
       </Filas>
 
-      {mostrarMp ? <Sec>{t("pago.sec_metodo")}</Sec> : null}
-      {mostrarMp ? (
-      <Filas>
-        <Fila
-          icono={<ShieldCheck aria-hidden className="size-5" />}
-          titulo="Mercado Pago"
-          meta={t("pago.mp_meta")}
-          derecha={
-            <Status tone="ok" icon={<Check aria-hidden className="size-3.5" />}>
-              {t("pago.elegido")}
-            </Status>
-          }
-        />
-      </Filas>
-      ) : null}
-      {mostrarMp ? (
-      <Bloque etiqueta={t("pago.sec_seguridad")}>
-        {t("pago.seguridad_txt")}
-      </Bloque>
-      ) : null}
-
       {/* Política y «Sobre tu pago»: dos tarjetas plegables, cerradas siempre; el chulo de cada una vive dentro. */}
       <div ref={zonaAceptar} className="scroll-mt-16">
         {intento && (faltaPol || faltaInfo) ? (
@@ -372,11 +259,6 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
       <div className="flex-1" />
       {/* Un solo botón de pago, deshabilitado tras el primer tap (05-API/01_Standards.md). */}
       <Pie>
-        {mostrarMp ? (
-        <Button size="lg" className="w-full" loading={iniciando} disabled={iniciando} onClick={pagar}>
-          {t("pago.pagar_anticipo", { monto: formatCOP(resumen.montoSena) })}
-        </Button>
-        ) : null}
         {resumen.anticipoOpcional ? (
           <Button variant="secondary" size="lg" className="mt-2 w-full" disabled={iniciando} onClick={reservarSinAnticipo}>
             {t("pago.sin_anticipo")}

@@ -20,12 +20,6 @@ import {
   type TotalLibro,
 } from "@/lib/libro/filtros";
 import { cifrar, descifrar } from "@/lib/pagos/cifrado";
-import {
-  entornoPagos,
-  liveModeCoincide,
-  tiposExcluidosCobroNegocio,
-  validarTokenParaEntorno,
-} from "@/lib/pagos/entorno";
 import { calcularSenaEstimada, calcularSenaServiciosEstimada, resumenPoliticaCancelacion } from "@/lib/pagos/sena";
 
 const CLAVE_CIFRADO_ORIGINAL = process.env.PAGOS_CIFRADO_CLAVE;
@@ -48,35 +42,6 @@ describe("Fase 7 · cifrado de credenciales de pago", () => {
   it("conserva UTF-8 completo en el ida y vuelta", () => {
     const texto = "áéñ 💡 Æ";
     expect(descifrar(cifrar(texto))).toBe(texto);
-  });
-});
-
-describe("Fase 7 · entorno de pagos", () => {
-  it("normaliza espacios y mayúsculas sin relajar la exigencia de Vercel production", () => {
-    expect(entornoPagos({ MERCADOPAGO_ENTORNO: "  PRODUCCION  ", VERCEL_ENV: "production" })).toBe("PRODUCCION");
-    expect(() => entornoPagos({ MERCADOPAGO_ENTORNO: " PRODUCCION ", VERCEL_ENV: "preview" })).toThrow(
-      "MERCADOPAGO_ENTORNO=produccion solo se permite en el despliegue de producción de Vercel."
-    );
-    expect(entornoPagos({})).toBe("SANDBOX");
-  });
-
-  it("valora tokens y live_mode con mensajes y límites exactos", () => {
-    expect(() => validarTokenParaEntorno("", "SANDBOX")).toThrow("TOKEN_VACIO");
-    expect(() => validarTokenParaEntorno("TEST-1", "PRODUCCION")).toThrow("TOKEN_DE_PRUEBA_EN_PRODUCCION");
-    expect(() => validarTokenParaEntorno("APP_USR-1", "PRODUCCION")).not.toThrow();
-    expect(liveModeCoincide(undefined, "SANDBOX")).toBe(false);
-    expect(liveModeCoincide(null, "PRODUCCION")).toBe(false);
-    expect(liveModeCoincide(false, "SANDBOX")).toBe(true);
-    expect(liveModeCoincide(true, "PRODUCCION")).toBe(true);
-  });
-
-  it("la bandera PSE se normaliza y nunca afecta a producción", () => {
-    expect(tiposExcluidosCobroNegocio({ MERCADOPAGO_PSE_NEGOCIOS: " PROBAR " }, "SANDBOX")).toEqual(["ticket"]);
-    expect(tiposExcluidosCobroNegocio({ MERCADOPAGO_PSE_NEGOCIOS: " PROBAR " }, "PRODUCCION")).toEqual([
-      "bank_transfer",
-      "ticket",
-    ]);
-    expect(tiposExcluidosCobroNegocio({}, "SANDBOX")).toEqual(["bank_transfer", "ticket"]);
   });
 });
 

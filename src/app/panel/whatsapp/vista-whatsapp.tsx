@@ -1,6 +1,6 @@
 "use client";
 
-import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { ModalPagoPendienteBold, type CobroModal } from "@/components/pagos/modal-pago-pendiente-bold";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -218,7 +218,7 @@ function SeccionRecargas({ resumen }: { resumen: ResumenPanelWhatsApp }) {
 
   return (
     <section>
-      <ModalPagoMercadoPago
+      <ModalPagoPendienteBold
         key={cobro?.pagoId ?? "sin-cobro"}
         cobro={cobro}
         onCerrar={() => setCobro(null)}

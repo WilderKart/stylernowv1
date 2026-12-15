@@ -95,9 +95,11 @@ update public.suscripcion set estado = 'ACTIVA'
 -- Wallet con id conocido (handle_new_negocio la crea con id aleatorio).
 update public.wallet set id = '00000000-0000-0000-0005-0000000008a9' where negocio_id = '00000000-0000-0000-0005-0000000001a0';
 update public.wallet set id = '00000000-0000-0000-0005-0000000008b9' where negocio_id = '00000000-0000-0000-0005-0000000001b0';
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, token_expira_at, conectada_at) values
   ('00000000-0000-0000-0005-0000000001a0', 'CONECTADA', 'SANDBOX', 'ais-a', 'v1.iv.tag.datos', now() + interval '180 days', now()),
   ('00000000-0000-0000-0005-0000000001b0', 'CONECTADA', 'SANDBOX', 'ais-b', 'v1.iv.tag.datos', now() + interval '180 days', now());
+set local session_replication_role = origin;
 
 insert into public.sede (id, negocio_id, nombre, direccion, ciudad) values
   ('00000000-0000-0000-0005-0000000002a0', '00000000-0000-0000-0005-0000000001a0', 'Sede A', 'Cra 1', 'Cali'),

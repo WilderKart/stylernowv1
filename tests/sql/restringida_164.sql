@@ -211,7 +211,7 @@ begin
   perform public._t_igual('después del cron: sigue bloqueada', public._t_op(n), false);
   -- Historial: este negocio ya pagó un plan antes (sin eso, vencido = REQUIERE_PLAN, no SUSPENDIDA).
   insert into public.pago (negocio_id, tipo, monto, estado, pasarela, metadata)
-  values (n, 'SUSCRIPCION', 139900, 'APROBADO', 'MERCADOPAGO', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'STUDIO', 'ciclo', 'MENSUAL'));
+  values (n, 'SUSCRIPCION', 139900, 'APROBADO', 'BOLD', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'STUDIO', 'ciclo', 'MENSUAL'));
   -- Pagado día 31: el cron lo pasa a EN_MORA con gracia_fin determinista = fecha_proximo_cobro + 1 día; sigue operando.
   perform public._t_dia_pagado(n, 31);
   perform public.mantenimiento_suscripciones();
@@ -248,7 +248,7 @@ begin
   perform public._t_dia_prueba(n, 15);
   perform public._t_igual('antes de pagar: bloqueada', public._t_op(n), false);
   insert into public.pago (id, negocio_id, tipo, monto, estado, pasarela, metadata)
-  values (v_pago, n, 'SUSCRIPCION', 99900, 'PENDIENTE', 'MERCADOPAGO',
+  values (v_pago, n, 'SUSCRIPCION', 99900, 'PENDIENTE', 'BOLD',
           jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'ESSENTIAL', 'ciclo', 'MENSUAL', 'estado_previo', 'TRIAL'));
   perform public._t_sistema();
   perform public.aplicar_evento_pago(v_pago, 'r160-pago-1', 'APROBADO', '{}'::jsonb);
@@ -264,7 +264,7 @@ begin
   update public.suscripcion set estado = 'SUSPENDIDA', suspendido_causa = 'IMPAGO' where negocio_id = n;
   v_pago := gen_random_uuid();
   insert into public.pago (id, negocio_id, tipo, monto, estado, pasarela, metadata)
-  values (v_pago, n, 'SUSCRIPCION', 99900, 'PENDIENTE', 'MERCADOPAGO', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'ESSENTIAL', 'ciclo', 'MENSUAL'));
+  values (v_pago, n, 'SUSCRIPCION', 99900, 'PENDIENTE', 'BOLD', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'ESSENTIAL', 'ciclo', 'MENSUAL'));
   perform public._t_sistema();
   perform public.aplicar_evento_pago(v_pago, 'r160-pago-2', 'APROBADO', '{}'::jsonb);
   perform public._t_yo();
@@ -277,7 +277,7 @@ begin
   perform public._t_dia_pagado(n, 31);
   v_pago := gen_random_uuid();
   insert into public.pago (id, negocio_id, tipo, monto, estado, pasarela, metadata)
-  values (v_pago, n, 'SUSCRIPCION', 99900, 'PENDIENTE', 'MERCADOPAGO', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'ESSENTIAL', 'ciclo', 'MENSUAL'));
+  values (v_pago, n, 'SUSCRIPCION', 99900, 'PENDIENTE', 'BOLD', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'ESSENTIAL', 'ciclo', 'MENSUAL'));
   perform public._t_sistema();
   perform public.aplicar_evento_pago(v_pago, 'r160-pago-3', 'APROBADO', '{}'::jsonb);
   perform public._t_yo();
@@ -501,7 +501,7 @@ begin
   perform public._t_yo();
   -- Con periodo de 28 días el siguiente pago dura 28 días (configurable sin tocar código)
   insert into public.pago (id, negocio_id, tipo, monto, estado, pasarela, metadata)
-  values (v_pago, '00000000-0000-0000-0016-0000000001b0', 'SUSCRIPCION', 139900, 'PENDIENTE', 'MERCADOPAGO', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'STUDIO', 'ciclo', 'MENSUAL'));
+  values (v_pago, '00000000-0000-0000-0016-0000000001b0', 'SUSCRIPCION', 139900, 'PENDIENTE', 'BOLD', jsonb_build_object('concepto', 'PLAN', 'plan_codigo_nuevo', 'STUDIO', 'ciclo', 'MENSUAL'));
   perform public._t_sistema();
   perform public.aplicar_evento_pago(v_pago, 'r160-pago-cfg', 'APROBADO', '{}'::jsonb);
   perform public._t_yo();

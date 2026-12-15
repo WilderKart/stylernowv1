@@ -6,7 +6,6 @@ import { EncabezadoAdmin } from "../_componentes/encabezado-admin";
 import { rpcAdmin } from "../_componentes/rpc";
 import { Caja, TituloCaja } from "../_componentes/ui-admin";
 import { ProbarAlertas } from "./probar-alertas";
-import { modoMercadoPago } from "@/lib/pagos/modo-mercadopago";
 
 export const dynamic = "force-dynamic";
 
@@ -50,16 +49,15 @@ export default async function AdminSistemaPage() {
   await requireSuperSU();
   const supabase = await createClient();
 
-  const [db, auth, storage, modoMp] = await Promise.all([
+  const [db, auth, storage] = await Promise.all([
     medir(() => rpcAdmin<EstadoBase>("admin_estado_sistema")),
     medir(() => supabase.auth.getUser()),
     medir(() => createAdminClient().storage.from("negocio-media").list("", { limit: 1 })),
-    modoMercadoPago(),
   ]);
 
   const base = db.valor && db.valor.ok ? db.valor.data : null;
   const nivelMs = (ms: number): Nivel => (ms > 1500 ? "alerta" : "ok");
-  const faltanMp = faltan("MERCADOPAGO_ACCESS_TOKEN", "NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY", "MERCADOPAGO_WEBHOOK_SECRET", "MERCADOPAGO_CLIENT_ID", "MERCADOPAGO_CLIENT_SECRET");
+  const faltanMp = faltan("BOLD_API_KEY", "BOLD_SECRET_KEY");
 
   const chequeos: Chequeo[] = [
     {
@@ -90,19 +88,14 @@ export default async function AdminSistemaPage() {
           : "Configurado",
     },
     {
-      nombre: "Pagos (Mercado Pago)",
-      nivel: faltanMp.length > 0
-        ? "falla"
-        : base && (base.webhooks.errores_24h > 0 || base.webhooks.sin_procesar > 0 || base.pagos.pendientes_viejos > 0)
-          ? "alerta"
-          : "ok",
+      nombre: "Pagos de planes (Bold)",
+      nivel: faltanMp.length > 0 ? "falla" : base && base.pagos.pendientes_viejos > 0 ? "alerta" : "ok",
       detalle: faltanMp.length > 0
-        ? `Faltan en Vercel: ${faltanMp.join(", ")}${faltanMp.some((n) => n.includes("CLIENT")) ? " (sin ellas las barberías no pueden conectar su cuenta de Mercado Pago)" : ""}${faltanMp.includes("NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY") ? " (sin la clave pública el pago no se abre en el modal y se continúa en Mercado Pago)" : ""}`
+        ? `Faltan en Vercel: ${faltanMp.join(", ")}`
         : base
-          ? `${base.webhooks.recibidos_24h} avisos recibidos en 24 h (${base.webhooks.errores_24h} con error, ${base.webhooks.sin_procesar} sin procesar) · último ${hace(base.webhooks.ultimo)} · ${base.pagos.pendientes_viejos} pagos pendientes de más de 1 h`
+          ? `${base.pagos.pendientes_viejos} pagos pendientes de más de 24 h por revisar`
           : "Configurado",
     },
-    { nombre: "Modo de Mercado Pago (prueba o real)", nivel: modoMp.nivel, detalle: modoMp.detalle },
     {
       nombre: "Monitoreo de errores (Sentry)",
       nivel: hay("NEXT_PUBLIC_SENTRY_DSN") ? "ok" : "alerta",

@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 import { PantallaPago } from "./pantalla-pago";
 import { RecuperarReserva, type SituacionRecuperacion } from "./recuperar-reserva";
 import { obtenerT } from "@/lib/i18n/servidor";
-import { funcionHabilitada } from "@/lib/alcance/fuera-de-alcance";
 import { vapidPublica } from "@/lib/notificaciones/claves-vapid";
 import { consultarEstadoPagoDirecto } from "./actions";
 import { medioParaCliente, type MedioCifradoRpc } from "@/lib/pagos-directos/medios-servidor";
@@ -87,10 +86,7 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
   if (reportado && reportado.length > 0) redirect(`/reserva/${id}`);
 
   const [estadoPago, clavePush] = await Promise.all([consultarEstadoPagoDirecto(id), vapidPublica()]);
-  const [{ data: mediosJson }, { data: cobraEnLinea }] = await Promise.all([
-    supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id }),
-    supabase.rpc("negocio_cobra_en_linea", { p_negocio_id: reserva.negocio_id }),
-  ]);
+  const { data: mediosJson } = await supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id });
   // La RPC devuelve jsonb (`Json` en los tipos generados): se acota a la forma documentada en la migración 194.
   const medios = mediosJson as unknown as MediosDirectos | null;
   // Los datos sensibles llegan cifrados: se descifran aquí, en el servidor, solo para el cliente dueño de esta reserva.
@@ -138,8 +134,6 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
         politica: negocio ? resumenPoliticaCompacta(negocio) : [],
         // Solo para mostrar el botón; la base lo vuelve a verificar al confirmar.
         anticipoOpcional: negocio?.anticipo_modo === "OPCIONAL",
-        // Cobro de reservas por Mercado Pago fuera del alcance del lanzamiento: el servidor también lo rechaza (lib/pagos/cobro).
-        cobraEnLinea: cobraEnLinea !== false && funcionHabilitada("COBRO_RESERVAS_MERCADOPAGO"),
         negocioId: reserva.negocio_id,
         estadoPago: estadoPago.ok ? estadoPago.estado : null,
         vapidPublica: clavePush,

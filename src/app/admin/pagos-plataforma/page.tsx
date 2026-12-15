@@ -8,7 +8,7 @@ import { Caja, TituloCaja } from "../_componentes/ui-admin";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pagos de planes" };
 
-const PROVEEDORES = ["BOLD", "MERCADOPAGO"] as const;
+const PROVEEDORES = ["BOLD"] as const;
 const AMBIENTES = ["PRUEBA", "PRODUCCION"] as const;
 const ESTADOS = ["PENDIENTE", "APROBADO", "RECHAZADO", "REEMBOLSADO_PARCIAL", "REEMBOLSADO", "EN_DISPUTA"] as const;
 const POR_PAGINA = 50;
@@ -81,7 +81,7 @@ export default async function AdminPagosPlataformaPage({ searchParams }: { searc
           <div className="flex flex-wrap items-center gap-2">
             <span className="w-24 font-mono text-[11px] uppercase text-text-muted">Proveedor</span>
             <Link href={enlace({ proveedor: null, pagina: null })} className={chip(!proveedor)}>Todos</Link>
-            {PROVEEDORES.map((p) => <Link key={p} href={enlace({ proveedor: p, pagina: null })} className={chip(proveedor === p)}>{p === "BOLD" ? "Bold" : "Mercado Pago"}</Link>)}
+            {PROVEEDORES.map((p) => <Link key={p} href={enlace({ proveedor: p, pagina: null })} className={chip(proveedor === p)}>Bold</Link>)}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="w-24 font-mono text-[11px] uppercase text-text-muted">Ambiente</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ModalPagoMercadoPago, type CobroModal } from "@/components/pagos/modal-pago-mercadopago";
+import { ModalPagoPendienteBold, type CobroModal } from "@/components/pagos/modal-pago-pendiente-bold";
 import { Button } from "@/components/ui/button";
 import { formatCOP } from "@/lib/utils";
 import Link from "next/link";
@@ -41,7 +41,7 @@ export function OfertaSedeExtra({
   }
 
   const modal = (
-    <ModalPagoMercadoPago
+    <ModalPagoPendienteBold
       key={cobro?.pagoId ?? "sin-cobro"}
       cobro={cobro}
       onCerrar={() => setCobro(null)}

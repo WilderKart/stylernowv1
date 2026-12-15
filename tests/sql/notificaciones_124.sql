@@ -42,8 +42,10 @@ insert into public.suscripcion (negocio_id, plan_codigo, estado, fecha_proximo_c
 select '00000000-0000-0000-0000-0000000002b1', (select codigo from public.plan order by codigo limit 1), 'ACTIVA', now() + interval '30 days'
 where not exists (select 1 from public.suscripcion where negocio_id = '00000000-0000-0000-0000-0000000002b1');
 update public.suscripcion set estado = 'ACTIVA' where negocio_id = '00000000-0000-0000-0000-0000000002b1';
+set local session_replication_role = replica; -- Mercado Pago retirado (229): el historial legado se simula sin disparadores
 insert into public.conexion_pago_negocio (negocio_id, estado, entorno, cuenta_externa_id, access_token_cifrado, token_expira_at, conectada_at)
 values ('00000000-0000-0000-0000-0000000002b1', 'CONECTADA', 'SANDBOX', '223456789', 'v1.iv.tag.datos', now() + interval '180 days', now());
+set local session_replication_role = origin;
 
 -- ── Suscripción push: validación y alta como el propio usuario ─────────────
 set local role authenticated;

@@ -67,6 +67,10 @@ create table if not exists public.negocio_medio_pago (
 -- Un solo Nequi, un solo Daviplata y un solo QR por negocio; llaves, cuentas y enlaces pueden ser varios.
 create unique index if not exists medio_pago_unico_por_tipo on public.negocio_medio_pago (negocio_id, tipo) where tipo in ('NEQUI', 'DAVIPLATA', 'QR');
 create index if not exists medio_pago_negocio_idx on public.negocio_medio_pago (negocio_id, activo, orden);
+-- Un medio de pago no puede cambiar de barbería (blindaje de la migración 179).
+drop trigger if exists trg_negocio_id_inmutable on public.negocio_medio_pago;
+create trigger trg_negocio_id_inmutable before update on public.negocio_medio_pago
+  for each row execute function public.proteger_negocio_id_inmutable();
 
 alter table public.negocio_medio_pago enable row level security;
 -- Los datos de cuenta NO son públicos ni de todo el equipo: solo el propietario y SuperSU leen y escriben. El cliente los recibe
@@ -113,6 +117,7 @@ alter table public.pago_reserva
   add column if not exists monto_confirmado numeric(12,2),
   add column if not exists revisado_rol text,
   add column if not exists revisado_sede_id uuid;
+create index if not exists pago_reserva_medio_id_idx on public.pago_reserva (medio_id) where medio_id is not null;
 alter table public.pago_reserva drop constraint if exists pago_reserva_referencia_largo;
 alter table public.pago_reserva add constraint pago_reserva_referencia_largo
   check (referencia_transaccion is null or length(referencia_transaccion) between 3 and 60);
@@ -262,6 +267,12 @@ create or replace function public.negocio_acepta_anticipo(p_negocio_id uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.negocio_medio_pago m where m.negocio_id = p_negocio_id and m.activo)
       or exists (select 1 from public.negocio_medio_pago_directo m where m.negocio_id = p_negocio_id and m.activo);
+$$;
+
+-- «Cobra en línea» ya no significa «tiene Mercado Pago conectado» (retirado): significa que el negocio tiene al menos un medio de pago directo activo.
+create or replace function public.negocio_cobra_en_linea(p_negocio_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.negocio_acepta_anticipo(p_negocio_id);
 $$;
 
 -- La aceptación de la información del pago directo (210) ahora admite los medios nuevos: el destino queda con datos ENMASCARADOS.
@@ -522,6 +533,9 @@ grant select on public.pago_directo_estado to authenticated;
 -- ════════════════════════════════════════════════════════════════════════
 -- 10. Mercado Pago: sin nuevos cobros ni nuevas conexiones (el historial se conserva)
 -- ════════════════════════════════════════════════════════════════════════
+-- Un pago sin pasarela explícita ya no puede heredar Mercado Pago: el valor por defecto pasa a Bold.
+alter table public.pago alter column pasarela set default 'BOLD';
+
 create or replace function public.trg_bloquear_mercadopago() returns trigger
 language plpgsql set search_path = public as $$
 declare v text;
