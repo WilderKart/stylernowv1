@@ -38,6 +38,8 @@ export interface ResumenPago {
   anticipoOpcional?: boolean;
   /** La barbería conectó SU cuenta de Mercado Pago: se ofrece pago en línea (tarjeta, PSE) junto al pago directo. */
   cobraConMercadoPago?: boolean;
+  /** Pasarela de la propia barbería con la que se paga en línea (Wompi tiene prioridad). */
+  proveedorEnLinea?: "WOMPI" | "MERCADOPAGO" | null;
   negocioId?: string;
   saldoPendiente?: number;
   directo?: MediosDirectosVista | null;
@@ -273,7 +275,7 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
             <Fila
               icono={<ShieldCheck aria-hidden className="size-5" />}
               titulo="Paga en línea"
-              meta="Tarjeta o PSE con Mercado Pago. El pago llega directo a la cuenta del negocio; StylerNow no lo retiene."
+              meta={`${resumen.proveedorEnLinea === "WOMPI" ? "Tarjeta, PSE o Nequi con Wompi" : "Tarjeta o PSE con Mercado Pago"}. El pago llega directo a la cuenta del negocio; StylerNow no lo retiene.`}
               derecha={<span className="sn-price">{formatCOP(resumen.montoSena)}</span>}
             />
           </Filas>

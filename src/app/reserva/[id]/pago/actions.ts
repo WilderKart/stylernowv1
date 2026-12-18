@@ -2,6 +2,7 @@
 
 import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
 import { sincronizarPago } from "@/lib/pagos/sincronizar";
+import { CobroWompiNoDisponible, crearCheckoutWompi, sincronizarWompi } from "@/lib/pagos/wompi/servicio";
 import { MENSAJES_COMPROBANTE, marcarComprobanteVerificado, verificarComprobanteEnServidor } from "@/lib/pagos-directos/comprobante";
 import { traducirErrorPagos } from "@/lib/pagos-directos/errores";
 import { createClient } from "@/lib/supabase/server";
@@ -92,6 +93,16 @@ export async function iniciarPagoSena(
   const sitio = urlSitio();
 
   try {
+    // Wompi (credenciales propias de la barbería): el Web Checkout oficial cobra tarjeta, PSE y Nequi; el dinero va a la cuenta de la barbería.
+    if ((pago as { pasarela?: string | null }).pasarela === "WOMPI") {
+      const w = await crearCheckoutWompi({
+        pagoId: pago.id,
+        emailPagador: user.email,
+        urlRetorno: `${sitio}/api/pagos/wompi/retorno/${reservaId}`,
+        expiraEn: reserva?.expira_at ?? null,
+      });
+      return { ok: true, url: w.url, pagoId: pago.id, expiraAt: reserva?.expira_at ?? null };
+    }
     // Se cobra con el token de la cuenta de Mercado Pago DEL NEGOCIO (migración 119): el
     // anticipo nunca entra a la cuenta de StylerNow. Monto y comisión los fijó la base.
     const preferencia = await crearPreferenciaDePago({
@@ -111,7 +122,7 @@ export async function iniciarPagoSena(
   } catch (e) {
     return {
       ok: false,
-      mensaje: e instanceof Error ? e.message : "La pasarela no respondió. Intenta de nuevo.",
+      mensaje: e instanceof CobroWompiNoDisponible || e instanceof Error ? e.message : "La pasarela no respondió. Intenta de nuevo.",
     };
   }
 }
@@ -140,7 +151,7 @@ export async function consultarEstadoPago(reservaId: string): Promise<EstadoPago
 
   const { data: pagos } = await supabase
     .from("pago")
-    .select("id, estado")
+    .select("id, estado, pasarela")
     .eq("reserva_id", reservaId)
     .eq("tipo", "SENA")
     .order("created_at", { ascending: false });
@@ -149,7 +160,8 @@ export async function consultarEstadoPago(reservaId: string): Promise<EstadoPago
 
   if (pago && pago.estado === "PENDIENTE") {
     try {
-      await sincronizarPago(pago.id);
+      if (pago.pasarela === "WOMPI") await sincronizarWompi(pago.id);
+      else await sincronizarPago(pago.id);
       return consultarEstadoLocal(reservaId);
     } catch (e) {
       console.error("[pago] no se pudo reconciliar con la pasarela", e);

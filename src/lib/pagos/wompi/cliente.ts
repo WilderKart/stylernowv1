@@ -1,0 +1,82 @@
+import "server-only";
+
+/**
+ * Cliente mínimo de la API de Wompi (Colombia). Cada llamada usa las llaves de UNA barbería; nunca hay llaves globales.
+ * Base: sandbox → https://sandbox.wompi.co/v1 ; producción → https://production.wompi.co/v1 (decidido por el prefijo de la llave pública).
+ */
+
+export type EntornoWompi = "SANDBOX" | "PRODUCCION";
+
+export const entornoDeLlavePublica = (pub: string): EntornoWompi | null =>
+  /^pub_test_[A-Za-z0-9]+$/.test(pub) ? "SANDBOX" : /^pub_prod_[A-Za-z0-9]+$/.test(pub) ? "PRODUCCION" : null;
+
+const BASE: Record<EntornoWompi, string> = { SANDBOX: "https://sandbox.wompi.co/v1", PRODUCCION: "https://production.wompi.co/v1" };
+/** Solo para pruebas locales con un Wompi simulado: jamás se honra en el despliegue de producción (las llaves privadas no viajan a otro host). */
+const baseDe = (e: EntornoWompi) => (process.env.VERCEL_ENV !== "production" && process.env.WOMPI_BASE_URL_PRUEBAS) || BASE[e];
+export const CHECKOUT_WOMPI = "https://checkout.wompi.co/p/";
+
+/** Un despliegue de producción solo acepta llaves de producción: una llave de pruebas nunca confirma reservas reales. */
+export function entornoPermitido(entorno: EntornoWompi, env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV !== "production" || entorno === "PRODUCCION";
+}
+
+export interface TransaccionWompi {
+  id: string;
+  reference: string;
+  status: "PENDING" | "APPROVED" | "DECLINED" | "VOIDED" | "ERROR" | string;
+  amount_in_cents: number;
+  currency: string;
+  payment_method_type?: string | null;
+  status_message?: string | null;
+}
+
+export class ErrorWompi extends Error {
+  constructor(public readonly codigo: string, public readonly http?: number) { super(codigo); }
+}
+
+async function pedir(entorno: EntornoWompi, ruta: string, bearer?: string): Promise<{ http: number; json: unknown }> {
+  const r = await fetch(`${baseDe(entorno)}${ruta}`, {
+    headers: { Accept: "application/json", ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) },
+    signal: AbortSignal.timeout(8000),
+    cache: "no-store",
+  }).catch(() => { throw new ErrorWompi("WOMPI_SIN_RESPUESTA"); });
+  const json = await r.json().catch(() => null);
+  return { http: r.status, json };
+}
+
+/** Consulta la transacción en Wompi con la llave PRIVADA de la barbería. La verdad del estado es esta, no lo que diga el navegador ni el webhook. */
+export async function consultarTransaccion(entorno: EntornoWompi, llavePrivada: string, id: string): Promise<TransaccionWompi> {
+  if (!/^[A-Za-z0-9_-]{3,80}$/.test(id)) throw new ErrorWompi("TRANSACCION_INVALIDA");
+  const { http, json } = await pedir(entorno, `/transactions/${encodeURIComponent(id)}`, llavePrivada);
+  if (http === 401 || http === 403) throw new ErrorWompi("WOMPI_LLAVE_PRIVADA_RECHAZADA", http);
+  if (http === 404) throw new ErrorWompi("WOMPI_TRANSACCION_NO_ENCONTRADA", http);
+  const data = (json as { data?: TransaccionWompi } | null)?.data;
+  if (http !== 200 || !data?.id) throw new ErrorWompi("WOMPI_RESPUESTA_INVALIDA", http);
+  return data;
+}
+
+export interface ResultadoPrueba { ok: boolean; mensaje: string }
+
+/**
+ * «Probar conexión»: valida contra Wompi lo que Wompi permite validar.
+ *  - Llave pública: GET /merchants/{pub} debe devolver el comercio (si no existe, 404).
+ *  - Llave privada: una consulta a una transacción inexistente responde 404 si la llave es válida y 401/403 si no.
+ * Los secretos de integridad y de eventos NO se pueden validar a distancia: el de eventos queda comprobado con el primer webhook firmado.
+ */
+export async function probarCredenciales(llavePublica: string, llavePrivada: string): Promise<ResultadoPrueba> {
+  const entorno = entornoDeLlavePublica(llavePublica);
+  if (!entorno) return { ok: false, mensaje: "La llave pública debe empezar por pub_test_ o pub_prod_." };
+  if (!entornoPermitido(entorno)) return { ok: false, mensaje: "Esta es una llave de pruebas y aquí solo se aceptan llaves de producción." };
+  if (!llavePrivada.startsWith(entorno === "SANDBOX" ? "prv_test_" : "prv_prod_")) return { ok: false, mensaje: "La llave privada no corresponde al mismo ambiente que la pública." };
+  try {
+    const comercio = await pedir(entorno, `/merchants/${encodeURIComponent(llavePublica)}`);
+    const data = (comercio.json as { data?: { name?: string; presigned_acceptance?: unknown } } | null)?.data;
+    if (comercio.http !== 200 || !data) return { ok: false, mensaje: "Wompi no reconoce esa llave pública." };
+    const privada = await pedir(entorno, "/transactions/00000-0000000000-00000", llavePrivada);
+    if (privada.http === 401 || privada.http === 403) return { ok: false, mensaje: "Wompi rechazó la llave privada." };
+    if (privada.http >= 500) return { ok: false, mensaje: "Wompi no respondió bien. Intenta de nuevo en unos minutos." };
+    return { ok: true, mensaje: `Conexión válida${data.name ? ` con ${data.name}` : ""}.` };
+  } catch {
+    return { ok: false, mensaje: "No pudimos comunicarnos con Wompi. Intenta de nuevo." };
+  }
+}

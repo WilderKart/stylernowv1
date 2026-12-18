@@ -1,0 +1,30 @@
+# Wompi con credenciales propias de cada barbería (BYOK) — 2026-12-18
+
+Decisión del propietario: Wompi como pasarela principal de **cobros de barberías** (tarjeta, PSE, Nequi), comisión 0 %, mientras Mercado Pago sigue disponible (se retira cuando Wompi esté validado). Bold sigue siendo la única vía para lo que se le paga a TAWILSTACK.
+
+## Qué se construyó (rama `feat/wompi-byok`, solo local; **no desplegado**)
+- **Migración 247** (+ reversión): `wompi_credencial` (llave pública + 3 secretos cifrados AES-256-GCM, formato `v1.`), `wompi_intento` (referencia única `SN-<pago>-<n>`), RPCs del dueño (guardar, estado sin secretos, activar, borrar) y del servidor (verificar, registrar intento), `negocio_cobra_con_wompi`, `negocio_proveedor_en_linea`, guardas en `pago` (Wompi solo para cobros de barbería y solo con cuenta activa y verificada; cuenta NEGOCIO, comisión 0) y `crear_pago_sena` que elige Wompi si la barbería lo tiene activo. Cambiar cualquier credencial desactiva el cobro hasta volver a probar la conexión.
+- **Código** (`src/lib/pagos/wompi/*`): firma de integridad y checksum de eventos (servidor), cliente de la API, credenciales (descifrado solo en memoria), checkout y sincronización.
+- **Webhook** `POST /api/webhooks/wompi/{slug}`: la barbería sale de la ruta; checksum con SU secreto de eventos; luego consulta la transacción a Wompi con SU llave privada; la referencia debe ser un intento de un pago de ESA barbería.
+- **Respaldo por retorno**: `redirect-url` → `/api/pagos/wompi/retorno/{reservaId}` y `GET /api/pagos/wompi/verificar?transaction_id&reserva_id` (con la sesión del cliente; el `transaction_id` del navegador solo se usa para preguntarle a Wompi).
+- **Panel** `/panel/cobros`: 4 campos, guardar (los secretos no vuelven a mostrarse), URL del webhook con «Copiar», «Probar conexión», activar/desactivar, eliminar.
+- **Checkout del cliente**: botón «Paga en línea» (Wompi tiene prioridad sobre Mercado Pago) que redirige al Web Checkout oficial de Wompi.
+
+## Pruebas
+SQL `tests/sql/wompi_247.sql` (7 bloques OK, 244 sigue OK); Vitest `wompi.test.ts` y `wompi-cliente.test.ts` (17 pruebas); suite completa 652 OK. Prueba de punta a punta local con un Wompi simulado: guardar → probar → activar → `crear_pago_sena` elige WOMPI → webhook con firma inválida 401, barbería sin Wompi 404, evento válido → pago APROBADO y reserva CONFIRMADA, repetición idempotente, referencia desconocida ignorada, monto distinto → pago PENDIENTE + auditoría `WOMPI_MONTO_NO_COINCIDE`.
+
+## NO verificado contra el Wompi real (por eso no se despliega)
+1. «Probar conexión» asume `GET /merchants/{pub}` → 200 y que una transacción inexistente con llave privada válida → 404 (y 401/403 si es inválida). Confirmar en sandbox.
+2. Que el payload del webhook y `signature.properties` coincidan con lo implementado (la guía de eventos de Wompi respondió 403 al leerla).
+3. Parámetros del Web Checkout: `signature:integrity`, `expiration-time`, `customer-data:email`, `redirect-url` con `?id=`.
+4. Que Nequi y PSE aparezcan según la configuración del comercio en Wompi.
+
+## Brechas conocidas
+- **Reembolsos**: la documentación de Wompi no muestra reembolso por API (solo anulación de tarjeta). Los pagos tardíos y las devoluciones de pagos Wompi quedan en auditoría y se devuelven a mano desde el panel de Wompi de la barbería.
+- Solo el **anticipo** (SENA) usa Wompi. Saldo, gift cards y membresías siguen en Mercado Pago hasta extender `crear_*` igual que `crear_pago_sena`.
+- La cola `pago_revision` es solo de cobros de StylerNow: las discrepancias de cobros de barbería quedan en `evento_auditoria` (`WOMPI_*`); falta una pantalla que se las muestre a la barbería.
+- Un despliegue de producción solo acepta llaves `pub_prod_`.
+- `WOMPI_BASE_URL_PRUEBAS` (Wompi simulado) se ignora en producción.
+
+## Para activar
+Variables ya existentes: `PAGOS_CIFRADO_CLAVE`, `NEXT_PUBLIC_SITE_URL`. Cada barbería carga sus 4 llaves en `/panel/cobros`, pega la URL de eventos en su panel de Wompi, prueba la conexión y activa.

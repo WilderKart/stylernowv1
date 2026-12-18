@@ -5,6 +5,8 @@ import { listarPagosPorRevisar, obtenerMediosPago } from "../pagos/actions";
 import { obtenerConexionCobros } from "./actions";
 import { MediosDirectos } from "./medios-directos";
 import { VistaCobros } from "./vista-cobros";
+import { obtenerEstadoWompi } from "./wompi-actions";
+import { WompiConfig } from "./wompi-config";
 
 export const metadata = { title: "Cobros en línea" };
 
@@ -22,13 +24,14 @@ export default async function CobrosPage(props: { searchParams: Promise<Record<s
   // La cuenta donde entra el dinero del negocio la decide solo su dueño.
   const contexto = await verificarAccesoPanel(["BARBERIA"], "/panel/cobros");
   const q = await props.searchParams;
-  const [r, medios, pagos] = await Promise.all([obtenerConexionCobros(), obtenerMediosPago(), listarPagosPorRevisar()]);
+  const [r, medios, pagos, wompi] = await Promise.all([obtenerConexionCobros(), obtenerMediosPago(), listarPagosPorRevisar(), obtenerEstadoWompi()]);
   const codigo = typeof q.error === "string" ? q.error : null;
 
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8">
+        {wompi.ok ? <WompiConfig estado={wompi.data} /> : null}
         {r.ok ? (
           <VistaCobros
             conexion={r.data}
@@ -46,7 +49,7 @@ export default async function CobrosPage(props: { searchParams: Promise<Record<s
         {r.ok ? (
           <MediosDirectos
             medios={medios.ok ? medios.data : null}
-            mercadoPagoConectado={r.data.estado === "CONECTADA"}
+            mercadoPagoConectado={r.data.estado === "CONECTADA" || (wompi.ok && wompi.data.estado === "ACTIVA")}
             porRevisar={pagos.ok ? pagos.data.length : 0}
           />
         ) : null}
