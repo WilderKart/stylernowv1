@@ -1,0 +1,4 @@
+delete from public.addon_precio where addon_codigo = 'FACTURACION_ELECTRONICA';
+alter table public.addon_precio drop constraint if exists addon_precio_addon_codigo_check;
+alter table public.addon_precio add constraint addon_precio_addon_codigo_check check (addon_codigo = 'MI_MARCA');
+update public.plan_caracteristica set habilitado = true where clave = 'facturacion_dian' and plan_codigo in ('STUDIO', 'PRESTIGE', 'SIGNATURE');

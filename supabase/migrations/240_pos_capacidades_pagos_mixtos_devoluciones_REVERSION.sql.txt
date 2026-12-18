@@ -1,0 +1,12 @@
+-- Reversión de 240. Si ya hay devoluciones registradas NO se borran: la tabla venta_devolucion se conserva (datos financieros).
+drop function if exists public.capacidades_pos(uuid);
+drop function if exists public.registrar_devolucion_pos(uuid, text, numeric, text, text, jsonb, text);
+drop function if exists public.completar_venta_pos_mixto(uuid, jsonb, jsonb, numeric, text, integer);
+-- Restaura la función original como completar_venta_pos.
+drop function if exists public.completar_venta_pos(uuid, jsonb, text, numeric, text, integer);
+alter function public._completar_venta_pos_base(uuid, jsonb, text, numeric, text, integer) rename to completar_venta_pos;
+revoke all on function public.completar_venta_pos(uuid, jsonb, text, numeric, text, integer) from public, anon;
+grant execute on function public.completar_venta_pos(uuid, jsonb, text, numeric, text, integer) to authenticated;
+delete from public.plan_caracteristica where clave in ('pos_completo', 'pagos_mixtos', 'devoluciones_pos');
+-- cierre_caja_dia: volver a la versión de la migración 113 (sin devoluciones) si se desea; con la tabla conservada, la versión nueva sigue funcionando.
+-- drop function public._plan_incluye(uuid, text);  -- opcional

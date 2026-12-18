@@ -32,6 +32,22 @@ const MENSAJES_ERROR: Record<string, string> = {
   YA_CANJEADA: "Esa Gift Card ya fue canjeada.",
   GIFT_CARD_NO_DISPONIBLE: "Esa Gift Card no está disponible para canjear.",
   GIFT_CARD_VENCIDA: "Esa Gift Card ya venció.",
+  PLAN_NO_INCLUYE_POS_COMPLETO: "Tu plan incluye la caja básica. Vender productos desde el POS está en Studio, Prestige y Signature. Cobra solo el servicio o consulta el plan superior.",
+  PLAN_NO_INCLUYE_PUNTOS: "Canjear puntos en el cobro no está incluido en tu plan. Consulta el plan superior.",
+  PLAN_NO_INCLUYE_PAGOS_MIXTOS: "Dividir un cobro entre varios medios está en Studio, Prestige y Signature. Elige un solo medio o consulta el plan superior.",
+  PLAN_NO_INCLUYE_DEVOLUCIONES: "Las devoluciones desde el POS están en Studio, Prestige y Signature. Consulta el plan superior.",
+  PAGOS_NO_CUADRAN: "Los montos por medio no suman exactamente el saldo a cobrar. Revisa los valores y vuelve a intentar; no se registró ningún cobro.",
+  PAGOS_INVALIDOS: "Un cobro mixto necesita exactamente dos medios con su valor.",
+  PAGO_DUPLICADO: "No repitas el mismo medio de pago: usa efectivo y datáfono, uno de cada uno.",
+  SIN_SALDO_PARA_DIVIDIR: "No hay saldo por cobrar, así que no hay nada que dividir entre medios.",
+  RESERVA_NO_COMPLETADA: "Solo se puede devolver una venta que ya fue cobrada.",
+  DEVOLUCION_EXCEDE_COBRADO: "La devolución supera lo que se cobró y aún no se ha devuelto.",
+  MONTO_TOTAL_NO_COINCIDE: "Una devolución total debe ser por todo lo que falta por devolver.",
+  CANTIDAD_DEVUELTA_EXCEDE: "Estás devolviendo más unidades de las que se vendieron.",
+  MOTIVO_REQUERIDO: "Escribe el motivo (mínimo 5 letras).",
+  CLAVE_IDEMPOTENCIA_REQUERIDA: "Falta la clave que evita duplicar la devolución.",
+  ITEMS_INVALIDOS: "Revisa los productos devueltos.",
+  DEVOLUCION_INMUTABLE: "Una devolución confirmada no se puede editar ni borrar.",
 };
 
 function traducirError(mensaje: string) {
@@ -369,6 +385,96 @@ export async function anularEgresoCaja(egresoId: string, motivo: string): Promis
     if (error) return { ok: false, error: errorEgreso(error.message) };
     revalidatePath("/panel/pos/caja");
     return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Error inesperado." };
+  }
+}
+
+
+// ── Capacidades por plan, pagos mixtos y devoluciones (migración 240) ───────
+
+export interface CapacidadesPOS {
+  posCompleto: boolean;
+  pagosMixtos: boolean;
+  devoluciones: boolean;
+  puntos: boolean;
+  giftCards: boolean;
+  propina: boolean;
+}
+
+/** Solo para decidir qué mostrar. La autoridad es el servidor: cada RPC vuelve a exigir el plan. */
+export async function obtenerCapacidadesPOS(negocioId: string): Promise<Resultado<CapacidadesPOS>> {
+  try {
+    const { supabase } = await usuarioActual();
+    const { data, error } = await (supabase as unknown as RpcSinTipos).rpc("capacidades_pos", { p_negocio_id: negocioId });
+    if (error) return { ok: false, error: traducirError(error.message) };
+    const r = data as { pos_completo: boolean; pagos_mixtos: boolean; devoluciones: boolean; puntos: boolean; gift_cards: boolean; propina: boolean };
+    return { ok: true, data: { posCompleto: r.pos_completo, pagosMixtos: r.pagos_mixtos, devoluciones: r.devoluciones, puntos: r.puntos, giftCards: r.gift_cards, propina: r.propina } };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Error inesperado." };
+  }
+}
+
+export async function completarVentaMixta(datos: {
+  reservaId: string;
+  productos: { productoId: string; cantidad: number }[];
+  pagos: { medio: "EFECTIVO" | "DATAFONO_PROPIO"; monto: number }[];
+  propina?: number;
+  puntosACanjear?: number;
+}): Promise<Resultado<ResultadoVenta>> {
+  try {
+    const { supabase } = await usuarioActual();
+    const { data, error } = await (supabase as unknown as RpcSinTipos).rpc("completar_venta_pos_mixto", {
+      p_reserva_id: datos.reservaId,
+      p_productos: datos.productos.map((p) => ({ producto_id: p.productoId, cantidad: p.cantidad })),
+      p_pagos: datos.pagos,
+      p_propina: datos.propina ?? 0,
+      p_metodo_pago_propina: "EFECTIVO",
+      p_puntos_a_canjear: datos.puntosACanjear ?? 0,
+    });
+    if (error) return { ok: false, error: traducirError(error.message) };
+    const r = data as { saldo_cobrado: number; descuento_puntos: number; propina: number; puntos_canjeados: number; puntos_otorgados: number };
+    revalidatePath("/panel/pos");
+    revalidatePath("/panel/agenda");
+    return {
+      ok: true,
+      data: {
+        saldoCobrado: r.saldo_cobrado, descuentoPuntos: r.descuento_puntos, propina: r.propina,
+        puntosCanjeados: r.puntos_canjeados, puntosOtorgados: r.puntos_otorgados,
+        aviso: avisoPorFallosDePipeline(data, "completar_venta_pos") ?? undefined,
+      },
+    };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Error inesperado." };
+  }
+}
+
+/** Devolución total o parcial de una venta ya cobrada. No borra pagos: queda como registro aparte (ver migración 240). */
+export async function registrarDevolucionPOS(datos: {
+  reservaId: string;
+  tipo: "TOTAL" | "PARCIAL";
+  monto: number;
+  medio: "EFECTIVO" | "DATAFONO_PROPIO";
+  motivo: string;
+  items?: { productoId: string; cantidad: number }[];
+  claveIdempotencia: string;
+}): Promise<Resultado<{ id: string; repetida: boolean }>> {
+  try {
+    const { supabase } = await usuarioActual();
+    const { data, error } = await (supabase as unknown as RpcSinTipos).rpc("registrar_devolucion_pos", {
+      p_reserva_id: datos.reservaId,
+      p_tipo: datos.tipo,
+      p_monto: datos.monto,
+      p_medio: datos.medio,
+      p_motivo: datos.motivo,
+      p_items: (datos.items ?? []).map((i) => ({ producto_id: i.productoId, cantidad: i.cantidad })),
+      p_clave_idempotencia: datos.claveIdempotencia,
+    });
+    if (error) return { ok: false, error: traducirError(error.message) };
+    const r = data as { id: string; repetida: boolean };
+    revalidatePath("/panel/pos");
+    revalidatePath("/panel/pos/caja");
+    return { ok: true, data: { id: r.id, repetida: r.repetida } };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Error inesperado." };
   }
