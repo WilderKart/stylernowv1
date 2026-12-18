@@ -48,15 +48,16 @@ export interface OpcionesDocumento {
 export interface CompradorFactura { tipo_documento: string; numero: string; dv?: string; razon_social: string; email: string; telefono?: string; direccion?: string; ciudad?: string }
 export interface DocumentoFiscal { id: string; tipo: string; estado: string; numero_interno: number | null; prefijo: string | null; consecutivo: number | null; cufe: string | null; motivo_rechazo: string | null; totales: { total?: number }; comprador: { razon_social?: string } | null; created_at: string; reserva_id: string }
 
-export const obtenerOpcionesDocumento = (reservaId: string) => rpc<OpcionesDocumento>("fe_opciones_documento", { p_reserva_id: reservaId });
-export const obtenerClienteParaFactura = (reservaId: string) => rpc<{ origen: string; comprador: Partial<CompradorFactura> | null }>("fe_cliente_para_factura", { p_reserva_id: reservaId });
+export async function obtenerOpcionesDocumento(reservaId: string) { return rpc<OpcionesDocumento>("fe_opciones_documento", { p_reserva_id: reservaId }); }
+export async function obtenerClienteParaFactura(reservaId: string) { return rpc<{ origen: string; comprador: Partial<CompradorFactura> | null }>("fe_cliente_para_factura", { p_reserva_id: reservaId }); }
 export const generarComprobanteInterno = async (reservaId: string): Promise<Resultado<DocumentoFiscal>> => {
   const r = await rpc<DocumentoFiscal>("fe_generar_comprobante_interno", { p_reserva_id: reservaId });
   if (r.ok) revalidatePath("/panel/facturacion");
   return r;
 };
-export const prepararFactura = (reservaId: string, comprador: CompradorFactura, guardarCliente: boolean) =>
-  rpc<DocumentoFiscal>("fe_preparar_factura", { p_reserva_id: reservaId, p_comprador: comprador, p_guardar_cliente: guardarCliente });
+export async function prepararFactura(reservaId: string, comprador: CompradorFactura, guardarCliente: boolean) {
+  return rpc<DocumentoFiscal>("fe_preparar_factura", { p_reserva_id: reservaId, p_comprador: comprador, p_guardar_cliente: guardarCliente });
+}
 export const confirmarEmision = async (documentoId: string): Promise<Resultado<DocumentoFiscal>> => {
   const r = await rpc<DocumentoFiscal>("fe_confirmar_emision", { p_documento_id: documentoId });
   if (r.ok) {
