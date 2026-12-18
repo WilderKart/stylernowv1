@@ -10,20 +10,25 @@ import { useEffect, useState } from "react";
 import {
   canjearGiftCardEnPos,
   completarVenta,
+  completarVentaMixta,
+  type CapacidadesPOS,
   obtenerPuntosDisponibles,
   type ProductoPOS,
   type ReservaParaCobrar,
   type ResultadoVenta,
 } from "./actions";
 import { toast } from "sonner";
+import { ComprobanteModal } from "./comprobante-modal";
 
 export function ListaPOS({
   negocioId,
+  capacidades,
   reservasIniciales,
   productos,
   errorInicial,
 }: {
   negocioId: string;
+  capacidades: CapacidadesPOS;
   reservasIniciales: ReservaParaCobrar[];
   productos: ProductoPOS[];
   errorInicial: string | null;
@@ -90,6 +95,7 @@ export function ListaPOS({
       {seleccionada ? (
         <ModalCobro
           negocioId={negocioId}
+          capacidades={capacidades}
           reserva={seleccionada}
           productos={productos}
           onCerrar={() => setSeleccionada(null)}
@@ -105,12 +111,14 @@ export function ListaPOS({
 
 function ModalCobro({
   negocioId,
+  capacidades,
   reserva,
   productos,
   onCerrar,
   onCobrado,
 }: {
   negocioId: string;
+  capacidades: CapacidadesPOS;
   reserva: ReservaParaCobrar;
   productos: ProductoPOS[];
   onCerrar: () => void;
@@ -118,12 +126,16 @@ function ModalCobro({
 }) {
   const [cantidades, setCantidades] = useState<Record<string, number>>({});
   const [metodoPagoSaldo, setMetodoPagoSaldo] = useState<"EFECTIVO" | "DATAFONO_PROPIO">("EFECTIVO");
+  const [dividir, setDividir] = useState(false);
+  const [montoEfectivo, setMontoEfectivo] = useState("");
+  const [montoDatafono, setMontoDatafono] = useState("");
   const [propina, setPropina] = useState("");
   const [puntosDisponibles, setPuntosDisponibles] = useState<number | null>(null);
   const [puntosACanjear, setPuntosACanjear] = useState("");
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResultadoVenta | null>(null);
+  const [comprobantePendiente, setComprobantePendiente] = useState(true);
 
   useEffect(() => {
     obtenerPuntosDisponibles(negocioId, reserva.clienteId).then((res) => {
@@ -138,7 +150,19 @@ function ModalCobro({
   async function onCobrar() {
     setProcesando(true);
     setError(null);
-    const res = await completarVenta({
+    const lista = Object.entries(cantidades).filter(([, c]) => c > 0).map(([productoId, cantidad]) => ({ productoId, cantidad }));
+    const res = dividir
+      ? await completarVentaMixta({
+          reservaId: reserva.id,
+          productos: lista,
+          pagos: [
+            { medio: "EFECTIVO", monto: Number(montoEfectivo) },
+            { medio: "DATAFONO_PROPIO", monto: Number(montoDatafono) },
+          ],
+          propina: propina ? Number(propina) : 0,
+          puntosACanjear: puntosACanjear ? Number(puntosACanjear) : 0,
+        })
+      : await completarVenta({
       reservaId: reserva.id,
       productos: Object.entries(cantidades)
         .filter(([, c]) => c > 0)
@@ -172,6 +196,7 @@ function ModalCobro({
             ) : null}
             <div className="flex justify-between"><span className="text-text-faint">Puntos otorgados</span><span className="font-bold text-text">+{resultado.puntosOtorgados}</span></div>
           </div>
+          {comprobantePendiente ? <ComprobanteModal reservaId={reserva.id} total={resultado.saldoCobrado} onCerrar={() => setComprobantePendiente(false)} /> : null}
           <Button className="mt-5 w-full" onClick={() => onCobrado(reserva.id)}>
             Listo
           </Button>
@@ -199,7 +224,14 @@ function ModalCobro({
           </p>
         ) : null}
 
-        {productos.length > 0 ? (
+        {productos.length > 0 && !capacidades.posCompleto ? (
+          <p className="mb-4 border-l-4 border-accent bg-accent-soft px-3 py-2 text-[12px] text-text">
+            <span className="font-bold">Caja básica.</span> Vender productos desde el POS está disponible en Studio, Prestige y Signature.{" "}
+            <Link href="/panel/suscripcion" className="font-bold underline">Consultar el plan superior</Link>
+          </p>
+        ) : null}
+
+        {productos.length > 0 && capacidades.posCompleto ? (
           <div className="mb-4">
             <label className="mb-1.5 block text-[12px] font-semibold text-text-muted">Productos vendidos (opcional)</label>
             <div className="flex flex-col gap-1.5">
@@ -219,7 +251,7 @@ function ModalCobro({
           </div>
         ) : null}
 
-        {puntosDisponibles != null && puntosDisponibles > 0 ? (
+        {capacidades.puntos && puntosDisponibles != null && puntosDisponibles > 0 ? (
           <div className="mb-4">
             <label className="mb-1.5 block text-[12px] font-semibold text-text-muted">
               Canjear Puntos ({puntosDisponibles} disponibles)
@@ -252,6 +284,21 @@ function ModalCobro({
               </button>
             ))}
           </div>
+          {capacidades.pagosMixtos ? (
+            <label className="mt-2 flex items-center gap-2 text-[12px] text-text-muted">
+              <input type="checkbox" checked={dividir} onChange={(e) => setDividir(e.target.checked)} />
+              Dividir el saldo entre efectivo y datáfono
+            </label>
+          ) : (
+            <p className="mt-2 text-[11.5px] text-text-faint">Pagos mixtos (varios medios en un cobro): desde Studio.</p>
+          )}
+          {dividir ? (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <input type="number" min={0} value={montoEfectivo} onChange={(e) => setMontoEfectivo(e.target.value)} placeholder="Efectivo $" className="h-10 rounded-lg border border-border bg-bg px-2 text-[12.5px] text-text" />
+              <input type="number" min={0} value={montoDatafono} onChange={(e) => setMontoDatafono(e.target.value)} placeholder="Datáfono $" className="h-10 rounded-lg border border-border bg-bg px-2 text-[12.5px] text-text" />
+              <p className="col-span-2 text-[11.5px] text-text-faint">Los dos valores deben sumar exactamente el saldo. Si no cuadran, no se registra nada.</p>
+            </div>
+          ) : null}
         </div>
 
         <div className="mb-4">

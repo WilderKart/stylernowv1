@@ -1,0 +1,21 @@
+-- Reversión de 244: vuelve al bloqueo total de Mercado Pago de 229.
+begin;
+create or replace function public.trg_bloquear_mercadopago() returns trigger
+language plpgsql set search_path = public as $$
+declare v text;
+begin
+  if tg_table_name = 'pago' then v := upper(replace(coalesce(new.pasarela, ''), '_', ''));
+  else v := upper(replace(coalesce(new.proveedor, ''), '_', '')); end if;
+  if v = 'MERCADOPAGO' then raise exception 'MERCADOPAGO_RETIRADO'; end if;
+  return new;
+end $$;
+drop trigger if exists trg_bloquear_mercadopago on public.conexion_pago_negocio;
+create trigger trg_bloquear_mercadopago before insert on public.conexion_pago_negocio
+  for each row execute function public.trg_bloquear_mercadopago();
+create or replace function public.negocio_cobra_en_linea(p_negocio_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.negocio_acepta_anticipo(p_negocio_id);
+$$;
+drop function if exists public.negocio_cobra_con_mercadopago(uuid);
+drop function if exists public.pagos_resumen_por_cuenta(timestamptz, timestamptz);
+commit;

@@ -547,10 +547,17 @@ describe("secretos y configuración", () => {
   });
 });
 
-describe("Mercado Pago retirado", () => {
-  it("las rutas de webhook de Mercado Pago responden 410 y el cobro de reservas ya no existe", () => {
-    expect(readFileSync("src/app/api/webhooks/mercadopago/route.ts", "utf8")).toMatch(/410/);
-    expect(existsSync("src/lib/pagos/mercadopago.ts")).toBe(false);
-    expect(existsSync("src/lib/pagos/webhook-mercadopago.ts")).toBe(false);
+describe("Mercado Pago solo para cobros de barberías (no de TAWILSTACK)", () => {
+  it("StylerNow no tiene token propio de Mercado Pago: sin token de barbería no se llama a la API", () => {
+    const t = readFileSync("src/lib/pagos/mercadopago.ts", "utf8");
+    expect(t).not.toMatch(/MERCADOPAGO_ACCESS_TOKEN/);
+    expect(t).toMatch(/MERCADOPAGO_SIN_CUENTA_DE_BARBERIA/);
+  });
+  it("un pago que no es de una barbería nunca se opera con Mercado Pago", () => {
+    expect(readFileSync("src/lib/pagos/conexiones.ts", "utf8")).toMatch(/PAGO_NO_ES_DE_BARBERIA/);
+    expect(readFileSync("src/lib/pagos/cobro.ts", "utf8")).toMatch(/SENA[\s\S]*SALDO[\s\S]*PROPINA[\s\S]*GIFT_CARD[\s\S]*MEMBRESIA/);
+  });
+  it("los flujos de Bold (suscripción, adicionales, facturación) no importan Mercado Pago", () => {
+    for (const n of readdirSync("src/lib/pagos/bold")) expect(readFileSync(`src/lib/pagos/bold/${n}`, "utf8"), n).not.toMatch(/mercadopago/i);
   });
 });

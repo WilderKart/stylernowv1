@@ -1,0 +1,36 @@
+-- REVERSIÓN de 243 (facturación electrónica por barbería, KIAI). NO se aplica sola. Solo si no hay documentos reales.
+-- ADVERTENCIA: borra el historial de documentos, comprobantes internos y perfiles fiscales. Respaldar antes.
+-- Después de ejecutar esto, volver a aplicar la definición de public.registrar_devolucion_pos de la migración 240
+-- (la 243 la reemplazó con la misma firma, añadiendo ajuste de comisión y nota crédito preparada).
+drop function if exists public.fe_config_actualizar(integer, numeric, boolean, boolean);
+drop function if exists public.fe_conciliacion_registrar(integer, integer, integer, numeric, text);
+drop function if exists public.fe_consumo_mensual(integer, integer);
+drop function if exists public.fe_marcar_inciertos(integer);
+drop function if exists public.fe_registrar_resultado(uuid, text, uuid, text, text, jsonb, jsonb, text, text);
+drop function if exists public.fe_tomar_envios(integer);
+drop function if exists public.fe_confirmar_emision(uuid);
+drop function if exists public.fe_preparar_factura(uuid, jsonb, boolean);
+drop function if exists public.fe_cliente_para_factura(uuid);
+drop function if exists public.fe_cliente_fiscal_guardar(uuid, uuid, jsonb);
+drop function if exists public._fe_validar_comprador(jsonb);
+drop function if exists public.fe_generar_comprobante_interno(uuid);
+drop function if exists public.fe_opciones_documento(uuid);
+drop function if exists public._fe_opciones(public.reserva);
+drop function if exists public._fe_snapshot_venta(uuid);
+drop function if exists public.fe_adicional_suspender(uuid, text);
+drop function if exists public.fe_adicional_cancelar(uuid);
+drop function if exists public.fe_adicional_marcar_vencidos();
+drop function if exists public.fe_adicional_confirmar_pago(uuid, text, numeric);
+drop function if exists public.fe_adicional_solicitar(uuid);
+drop function if exists public._fe_adicional_activo(uuid);
+drop function if exists public.fe_habilitacion_registrar(uuid, text, uuid, uuid, text, text, text, bigint, bigint, text);
+drop function if exists public._fe_rango_invalido(bigint, bigint);
+drop function if exists public.fe_perfil_guardar(uuid, jsonb);
+drop index if exists public.ganancia_ajuste_una_por_devolucion;
+alter table public.ganancia_ajuste drop column if exists devolucion_id;
+drop table if exists public.fe_consumo_conciliacion, public.fe_documento_payload, public.fe_documento_evento, public.fe_documento, public.fe_venta_documentacion,
+  public.fe_comprobante_secuencia, public.fe_cliente_fiscal, public.fe_adicional_pago, public.fe_adicional, public.fe_perfil_historial, public.fe_perfil_tributario,
+  public.fe_tarifa_kiai, public.fe_config cascade;
+drop function if exists public.fe_tarifa_unitaria(integer);
+drop function if exists public._fe_documento_inmutable();
+drop function if exists public._fe_gestor(uuid, uuid);

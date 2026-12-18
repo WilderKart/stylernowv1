@@ -1,0 +1,18 @@
+-- Reversión de 246 (no borra documentos). Solo elimina lo agregado por 246.
+drop function if exists public.fe_documentos_buscar(uuid, jsonb, integer, integer, text, text);
+drop function if exists public.fe_alertas_marcar_notificadas(uuid[]);
+drop function if exists public.fe_alertas_por_notificar();
+drop function if exists public.fe_alertas_evaluar();
+drop function if exists public.fe_alertas_config_guardar(text[], integer, numeric);
+drop function if exists public.fe_alerta_resolver(uuid);
+drop function if exists public.fe_alerta_reconocer(uuid);
+drop function if exists public.fe_alerta_emitir(text, text, text, jsonb, text, uuid);
+drop table if exists public.fe_alerta;
+drop function if exists public.fe_correo_resultado(uuid, boolean, text, text);
+drop function if exists public.fe_correo_tomar(integer);
+drop function if exists public.fe_correo_reenviar(uuid, text);
+drop function if exists public.fe_correo_encolar_aceptadas();
+drop table if exists public.fe_correo;
+drop function if exists public.fe_preparar_automaticas(integer);
+alter table public.fe_config drop column if exists alerta_correos, drop column if exists alerta_pendiente_horas, drop column if exists alerta_cercania_pct;
+alter table public.fe_documento drop column if exists origen;

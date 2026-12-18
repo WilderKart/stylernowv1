@@ -1,0 +1,5 @@
+update public.plan set staff_incluido = 1, staff_tope_absoluto = 1 where codigo = 'ESSENTIAL';
+update public.plan set staff_addon_precio = 20000 where codigo in ('ESSENTIAL', 'STUDIO');
+update public.plan set staff_addon_precio = 15000 where codigo = 'PRESTIGE';
+update public.plan set staff_addon_precio = null where codigo = 'SIGNATURE';
+update public.adicional_precio_plan set precio_mensual = 51900, updated_at = now() where pais_codigo = 'CO' and plan_codigo in ('ESSENTIAL', 'STUDIO', 'PRESTIGE', 'SIGNATURE');

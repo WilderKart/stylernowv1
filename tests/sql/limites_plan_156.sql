@@ -55,12 +55,12 @@ insert into public.vinculo_staff_negocio (id, staff_id, negocio_id, sede_activa_
    '00000000-0000-0000-0008-0000000002b0', 'ACTIVO', false, 40, now());
 
 -- Valores del plan: tope = incluido.
-select public._t_igual('essential tope 1', (select staff_tope_absoluto from public.plan where codigo = 'ESSENTIAL'), 1);
+select public._t_igual('essential tope 2 (cifra aprobada 2026-12-18, migración 242)', (select staff_tope_absoluto from public.plan where codigo = 'ESSENTIAL'), 2);
 select public._t_igual('studio tope 5', (select staff_tope_absoluto from public.plan where codigo = 'STUDIO'), 5);
 select public._t_igual('prestige tope 15', (select staff_tope_absoluto from public.plan where codigo = 'PRESTIGE'), 15);
 select public._t_igual('signature tope 50', (select staff_tope_absoluto from public.plan where codigo = 'SIGNATURE'), 50);
 
--- ── Essential: 1 profesional ────────────────────────────────────────────────
+-- ── Essential: 2 profesionales ────────────────────────────────────────────────
 set local role authenticated;
 select public._t_como('00000000-0000-0000-0008-0000000000a1');
 select public._t_rechaza('essential: comisión no incluida',
@@ -68,13 +68,15 @@ select public._t_rechaza('essential: comisión no incluida',
   'PLAN_NO_INCLUYE_COMISIONES');
 select public._t_acepta('essential: primera invitación sin comisión',
   $q$select public.crear_invitacion_staff('00000000-0000-0000-0008-0000000001a0', 'uno@test.local', '00000000-0000-0000-0008-0000000002a0')$q$);
-select public._t_rechaza('essential: la segunda invitación se rechaza',
-  $q$select public.crear_invitacion_staff('00000000-0000-0000-0008-0000000001a0', 'dos@test.local', '00000000-0000-0000-0008-0000000002a0')$q$,
+select public._t_acepta('essential: segunda invitación (cupo 2)',
+  $q$select public.crear_invitacion_staff('00000000-0000-0000-0008-0000000001a0', 'dos@test.local', '00000000-0000-0000-0008-0000000002a0')$q$);
+select public._t_rechaza('essential: la tercera invitación se rechaza (2 incluidos)',
+  $q$select public.crear_invitacion_staff('00000000-0000-0000-0008-0000000001a0', 'tres@test.local', '00000000-0000-0000-0008-0000000002a0')$q$,
   'PLAN_LIMIT_EXCEEDED');
 select public._t_acepta('essential: reinvitar el mismo correo no consume otro cupo',
   $q$select public.crear_invitacion_staff('00000000-0000-0000-0008-0000000001a0', 'uno@test.local', '00000000-0000-0000-0008-0000000002a0')$q$);
-select public._t_igual('essential: cupo usado 1 de 1',
-  (public.cupo_plan_negocio('00000000-0000-0000-0008-0000000001a0')->>'staff_usado')::int, 1);
+select public._t_igual('essential: cupo usado 2 de 2',
+  (public.cupo_plan_negocio('00000000-0000-0000-0008-0000000001a0')->>'staff_usado')::int, 2);
 select public._t_igual('essential: siguiente plan es Studio',
   public.cupo_plan_negocio('00000000-0000-0000-0008-0000000001a0')->>'siguiente_codigo', 'STUDIO');
 select public._t_igual('essential: comisiones no incluidas',

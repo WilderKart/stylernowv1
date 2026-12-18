@@ -1,8 +1,210 @@
 "use server";
 
+import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { sincronizarPago } from "@/lib/pagos/sincronizar";
 import { MENSAJES_COMPROBANTE, marcarComprobanteVerificado, verificarComprobanteEnServidor } from "@/lib/pagos-directos/comprobante";
 import { traducirErrorPagos } from "@/lib/pagos-directos/errores";
 import { createClient } from "@/lib/supabase/server";
+
+/** Base pública del sitio, usada por back_urls y notification_url de la pasarela. */
+function urlSitio() {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
+/** ISO 8601 con offset explícito: Mercado Pago no acepta el sufijo "Z". */
+function isoConOffset(fecha: string) {
+  return new Date(fecha).toISOString().replace("Z", "+00:00");
+}
+
+export type ResultadoInicioPago =
+  | { ok: true; url: string; pagoId: string; expiraAt: string | null }
+  | { ok: false; mensaje: string; yaPagada?: boolean; expirada?: boolean };
+
+/**
+ * POST /v1/reservas/{id}/pagos/sena (05-API/04_Payments.md).
+ *
+ * No cobra: crea el `pago` en PENDIENTE y devuelve la URL del checkout. El paso a
+ * APROBADO ocurre únicamente por confirmación de la pasarela, nunca por esta respuesta.
+ */
+export async function iniciarPagoSena(
+  reservaId: string,
+  aceptaPolitica: boolean
+): Promise<ResultadoInicioPago> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, mensaje: "Inicia sesión para completar el pago." };
+
+  // Aceptación expresa de la política de cancelación (Directiva §8). La evidencia (texto,
+  // números, versión de términos, zona horaria) la arma la base de datos desde el negocio;
+  // del navegador solo se recibe la decisión del usuario autenticado. Sin ella, la base
+  // de datos rechaza crear el pago (trigger `trg_pago_sena_exige_aceptacion`).
+  if (aceptaPolitica !== true) {
+    return { ok: false, mensaje: "Debes aceptar la política de cancelación para pagar el anticipo." };
+  }
+  const { error: errorAceptacion } = await supabase.rpc("aceptar_politica_reserva", {
+    p_reserva_id: reservaId,
+  });
+  if (errorAceptacion) {
+    if (errorAceptacion.message.includes("RESERVA_NO_PAGABLE")) {
+      return { ok: false, mensaje: "El bloqueo temporal de tu turno terminó. Vamos a revisar si el horario sigue disponible.", expirada: true };
+    }
+    return { ok: false, mensaje: "No pudimos registrar tu aceptación. Intenta de nuevo." };
+  }
+
+  const { data: pago, error } = await supabase.rpc("crear_pago_sena", {
+    p_reserva_id: reservaId,
+  });
+
+  if (error) {
+    if (error.message.includes("PAGO_YA_PROCESADO")) {
+      return { ok: false, mensaje: "Esta reserva ya está pagada.", yaPagada: true };
+    }
+    if (error.message.includes("RESERVA_NO_PAGABLE")) {
+      return {
+        ok: false,
+        mensaje: "El bloqueo temporal de tu turno terminó. Vamos a revisar si el horario sigue disponible.",
+        expirada: true,
+      };
+    }
+    if (error.message.includes("NEGOCIO_SIN_CUENTA_PAGO")) {
+      return { ok: false, mensaje: "Este negocio todavía no recibe pagos en línea. Contáctalo para confirmar tu cita." };
+    }
+    if (error.message.includes("POLITICA_NO_ACEPTADA")) {
+      return { ok: false, mensaje: "Debes aceptar la política de cancelación para pagar el anticipo." };
+    }
+    return { ok: false, mensaje: "No pudimos iniciar el pago. Intenta de nuevo." };
+  }
+  if (!pago) return { ok: false, mensaje: "No se pudo iniciar el cobro." };
+
+  // Datos de presentación del checkout (el monto ya lo fijó la base, no el cliente).
+  const { data: reserva } = await supabase
+    .from("reserva")
+    .select("expira_at, negocio:negocio_id (nombre)")
+    .eq("id", reservaId)
+    .single();
+
+  const nombreNegocio =
+    (reserva?.negocio as { nombre: string } | null)?.nombre ?? "StylerNow";
+
+  const sitio = urlSitio();
+
+  try {
+    // Se cobra con el token de la cuenta de Mercado Pago DEL NEGOCIO (migración 119): el
+    // anticipo nunca entra a la cuenta de StylerNow. Monto y comisión los fijó la base.
+    const preferencia = await crearPreferenciaDePago({
+      pagoId: pago.id,
+      titulo: `Anticipo · ${nombreNegocio}`,
+      emailPagador: user.email,
+      urlRetorno: `${sitio}/reserva/${reservaId}?desde=pago`,
+      expiraEn: reserva?.expira_at ? isoConOffset(reserva.expira_at) : null,
+    });
+
+    return {
+      ok: true,
+      url: preferencia.url,
+      pagoId: pago.id,
+      expiraAt: reserva?.expira_at ?? null,
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      mensaje: e instanceof Error ? e.message : "La pasarela no respondió. Intenta de nuevo.",
+    };
+  }
+}
+
+export type EstadoPago = {
+  reserva: "PENDIENTE_PAGO" | "CONFIRMADA" | "CANCELADA" | "OTRO";
+  pago: "PENDIENTE" | "APROBADO" | "RECHAZADO" | "SIN_PAGO";
+  detalle: string | null;
+};
+
+/**
+ * Polling de la pantalla de pago. La confirmación de la pasarela es asíncrona
+ * (02-UX/06_Payments.md): además de leer el estado local, reconcilia contra la API
+ * para no depender de que el webhook haya llegado.
+ */
+export async function consultarEstadoPago(reservaId: string): Promise<EstadoPago> {
+  const supabase = await createClient();
+
+  const { data: reserva } = await supabase
+    .from("reserva")
+    .select("id, estado, cancelado_motivo")
+    .eq("id", reservaId)
+    .maybeSingle();
+
+  if (!reserva) return { reserva: "OTRO", pago: "SIN_PAGO", detalle: null };
+
+  const { data: pagos } = await supabase
+    .from("pago")
+    .select("id, estado")
+    .eq("reserva_id", reservaId)
+    .eq("tipo", "SENA")
+    .order("created_at", { ascending: false });
+
+  const pago = pagos?.[0];
+
+  if (pago && pago.estado === "PENDIENTE") {
+    try {
+      await sincronizarPago(pago.id);
+      return consultarEstadoLocal(reservaId);
+    } catch (e) {
+      console.error("[pago] no se pudo reconciliar con la pasarela", e);
+    }
+  }
+
+  return {
+    reserva:
+      reserva.estado === "PENDIENTE_PAGO" ||
+      reserva.estado === "CONFIRMADA" ||
+      reserva.estado === "CANCELADA"
+        ? reserva.estado
+        : "OTRO",
+    pago: pago
+      ? pago.estado === "APROBADO" || pago.estado === "RECHAZADO"
+        ? pago.estado
+        : "PENDIENTE"
+      : "SIN_PAGO",
+    detalle: reserva.cancelado_motivo,
+  };
+}
+
+/** Relectura tras reconciliar, sin volver a llamar a la pasarela. */
+async function consultarEstadoLocal(reservaId: string): Promise<EstadoPago> {
+  const supabase = await createClient();
+
+  const [{ data: reserva }, { data: pagos }] = await Promise.all([
+    supabase.from("reserva").select("estado, cancelado_motivo").eq("id", reservaId).maybeSingle(),
+    supabase
+      .from("pago")
+      .select("estado")
+      .eq("reserva_id", reservaId)
+      .eq("tipo", "SENA")
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const pago = pagos?.[0];
+
+  return {
+    reserva:
+      reserva?.estado === "PENDIENTE_PAGO" ||
+      reserva?.estado === "CONFIRMADA" ||
+      reserva?.estado === "CANCELADA"
+        ? reserva.estado
+        : "OTRO",
+    pago: pago
+      ? pago.estado === "APROBADO" || pago.estado === "RECHAZADO"
+        ? pago.estado
+        : "PENDIENTE"
+      : "SIN_PAGO",
+    detalle: reserva?.cancelado_motivo ?? null,
+  };
+}
+
+
 
 /**
  * Anticipo OPCIONAL (migración 129): el cliente confirma sin pagar. La base verifica que sea su reserva,

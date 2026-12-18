@@ -43,6 +43,7 @@ import {
   Wallet,
   X,
   type LucideIcon,
+  Receipt,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -98,6 +99,8 @@ function construirMenu(rol: RolPanel, prestaServicios: boolean, puedePagos = fal
         { href: "/panel/agenda", etiqueta: "Agenda", Icono: CalendarDays },
         { href: "/panel/crm", etiqueta: "Clientes", Icono: Users },
         { href: "/panel/pos", etiqueta: "Caja", Icono: Calculator },
+        { href: "/panel/pos/ventas", etiqueta: "Historial de ventas", Icono: Receipt },
+        { href: "/panel/facturacion", etiqueta: "Facturación", Icono: Receipt },
         { href: "/panel/inventario", etiqueta: "Inventario", Icono: Package },
         ...(prestaServicios && dueno ? [{ href: "/staff", etiqueta: "Mi agenda", Icono: CalendarDays }] : []),
       ],
@@ -141,6 +144,7 @@ function construirMenu(rol: RolPanel, prestaServicios: boolean, puedePagos = fal
           { href: "/panel/ganancias", etiqueta: "Ganancias del equipo", Icono: HandCoins },
           { href: "/panel/reportes", etiqueta: "Reportes", Icono: ChartColumn },
           { href: "/panel/politica", etiqueta: "Anticipo y cancelaciones", Icono: CalendarX2 },
+          { href: "/panel/cobros", etiqueta: "Pago en línea", Icono: CreditCard },
           { href: "/panel/pagos", etiqueta: "Medios de pago", Icono: HandCoins },
           { href: "/panel/cumplimiento", etiqueta: "Cumplimiento", Icono: ClipboardCheck },
           { href: "/panel/suscripcion", etiqueta: "Mi Plan", Icono: Crown },

@@ -151,7 +151,7 @@ function SeccionPrecios({ d }: { d: DatosConfigAdicionales }) {
   return (
     <Card className="flex flex-col gap-3 p-5">
       <h2 className="section">Precio por plan</h2>
-      <p className="sn-meta">Un precio por plan y país (hoy 51.900 COP para los cuatro planes en Colombia). Un país sin precio no puede contratar. Sin descuento Founder en adicionales.</p>
+      <p className="sn-meta">Un precio por plan y país (hoy 14.900 COP (cifra aprobada, migración 242) para los cuatro planes en Colombia). Un país sin precio no puede contratar. Sin descuento Founder en adicionales.</p>
       {d.paises
         .filter((p) => d.precios.some((x) => x.pais_codigo === p) || p === "CO")
         .flatMap((pais) =>

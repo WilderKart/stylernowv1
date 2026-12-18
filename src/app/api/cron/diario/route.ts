@@ -1,7 +1,10 @@
 import { funcionHabilitada } from "@/lib/alcance/fuera-de-alcance";
 import { procesarNotificacionesCumplimiento } from "@/lib/cumplimiento/notificaciones";
 import { ejecutarFacturacion } from "@/lib/facturacion/ejecutar";
+import { ejecutarCicloFE } from "@/lib/fe/ciclo";
 import { procesarOutbox } from "@/lib/notificaciones/worker";
+import { procesarReembolsosPendientes } from "@/lib/pagos/reembolsos";
+import { reconciliarPagosPendientes, reconciliarReintegros } from "@/lib/pagos/sincronizar";
 import { reconciliarCobrosBold } from "@/lib/pagos/bold/servicio";
 import { ejecutarCicloSuscripciones } from "@/lib/planes/ciclo-suscripciones";
 import { portadorCoincide } from "@/lib/seguridad/secreto-portador";
@@ -126,12 +129,14 @@ export async function GET(request: NextRequest) {
     if (error) throw new Error(error.message);
     return data;
   });
+  resultado.conciliacion_pagos = await ejecutarTarea("conciliacion_pagos", async () => reconciliarPagosPendientes(30));
   resultado.conciliacion_bold = await ejecutarTarea("conciliacion_bold", async () => reconciliarCobrosBold(30));
   resultado.adicionales = await ejecutarTarea("adicionales", async () => {
     const { data, error } = await (admin as unknown as RpcSinTipos).rpc("adicional_mantenimiento_srv", {});
     if (error) throw new Error(error.message);
     return data;
   });
+  resultado.reembolsos = await ejecutarTarea("reembolsos", async () => procesarReembolsosPendientes(50));
   resultado.notificaciones = await ejecutarTarea("notificaciones", async () => procesarOutbox(200));
   resultado.registros_abandonados = await ejecutarTarea("registros_abandonados", async () => {
     const { data, error } = await (admin as unknown as RpcSinTipos).rpc("cuentas_registro_abandonado", { p_horas: 24, p_limite: 50 });
@@ -145,6 +150,13 @@ export async function GET(request: NextRequest) {
   });
 
   // Al FINAL y con tiempo acotado: un proveedor fiscal lento no deja sin ejecutar las demás tareas (además la base lo despierta cada 5 min).
+  resultado.reintegros_facturados = await ejecutarTarea("reintegros_facturados", async () => reconciliarReintegros(10, 10_000));
+  // Facturación electrónica por barbería: vence adicionales impagos y corre el ciclo (preparación, KIAI, correos y alertas). Idempotente.
+  resultado.fe_adicional_vencidos = await ejecutarTarea("fe_adicional_vencidos", async () => {
+    const { data } = await (createAdminClient() as unknown as { rpc: (n: string) => Promise<{ data: unknown }> }).rpc("fe_adicional_marcar_vencidos");
+    return data;
+  });
+  resultado.fe_ciclo = await ejecutarTarea("fe_ciclo", async () => ejecutarCicloFE());
   resultado.facturacion = await ejecutarTarea("facturacion", async () => ejecutarFacturacion(3, 15_000));
 
   const duracion_ms = Date.now() - inicioCron;

@@ -10,7 +10,6 @@ import "server-only";
  * `STYLERNOW_FUNCIONES_HABILITADAS` (lista separada por comas). Por defecto todas quedan apagadas.
  */
 export type FuncionFueraDeAlcance =
-  | "COBRO_RESERVAS_MERCADOPAGO"
   | "COMISION_RESERVAS"
   | "PUBLICIDAD"
   | "ADICIONALES"
@@ -41,7 +40,6 @@ const CONCEPTOS_PUBLICIDAD = new Set(["ADS_RECARGA"]);
 
 /** Qué función fuera de alcance representa un cobro, según su tipo y su concepto; null si está permitido. */
 export function funcionDeCobro(tipo: string, concepto: string | null | undefined): FuncionFueraDeAlcance | null {
-  if (tipo === "SENA" || tipo === "SALDO") return "COBRO_RESERVAS_MERCADOPAGO";
   const c = (concepto ?? "").toUpperCase();
   if (CONCEPTOS_ADICIONALES.has(c)) return "ADICIONALES";
   if (CONCEPTOS_PUBLICIDAD.has(c)) return "PUBLICIDAD";
