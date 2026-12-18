@@ -102,7 +102,7 @@ export async function confirmarCobroBold(
   const { data: pagoData } = await admin.from("pago").select("id, negocio_id, monto, pasarela, metadata").eq("id", pagoId).maybeSingle();
   const pagoFila = pagoData as { negocio_id: string; monto: number | string; pasarela: string | null; metadata: { concepto?: string } | null } | null;
   if (!pagoFila) return { resultado: { estado: "SIN_CAMBIOS", motivo: "PAGO_NO_ENCONTRADO" }, traza };
-  if (pagoFila.pasarela !== "BOLD" || pagoFila.negocio_id !== b.negocio_id || Number(pagoFila.monto) !== Number(b.monto) || pagoFila.metadata?.concepto !== "PLAN") {
+  if (pagoFila.pasarela !== "BOLD" || pagoFila.negocio_id !== b.negocio_id || Number(pagoFila.monto) !== Number(b.monto) || !["PLAN", "FE_ADICIONAL"].includes(pagoFila.metadata?.concepto ?? "")) {
     await abrirRevision(admin, pagoId, "CUENTA_NO_COINCIDE", b.transaction_id ?? "", { motivo: "ASOCIACION_NO_COINCIDE" });
     return { resultado: { estado: "REQUIERE_REVISION", motivo: "ASOCIACION_NO_COINCIDE" }, traza };
   }

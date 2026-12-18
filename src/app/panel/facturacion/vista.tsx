@@ -6,7 +6,8 @@ import { formatCOP } from "@/lib/utils";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { guardarPerfilTributario, solicitarAdicionalFacturacion, type DocumentoFiscal } from "./actions";
+import { guardarPerfilTributario, type DocumentoFiscal } from "./actions";
+import { iniciarPagoAdicionalFacturacionBold } from "./bold-actions";
 
 const ESTADOS_HAB: Record<string, string> = {
   SIN_CONFIGURAR: "Sin configurar", INCOMPLETO: "Datos incompletos", PENDIENTE_AUTORIZACION: "Pendiente de autorización de StylerNow",
@@ -40,12 +41,15 @@ export function VistaFacturacion({ negocioId, esDueno, perfil, adicional, docume
     if (!r.ok) return toast.error(r.error);
     toast.success("Datos fiscales guardados.");
   }
-  async function contratar() {
+  /** Pago con Bold: el servidor fija el monto y crea el enlace; el servicio se activa solo cuando Bold confirma el pago. */
+  async function pagarConBold() {
     setOcupado(true);
-    const r = await solicitarAdicionalFacturacion(negocioId);
-    setOcupado(false);
-    if (!r.ok) return toast.error(r.error);
-    toast.success("Solicitud registrada. El adicional se activa cuando se confirme el pago; no se cobra nada automáticamente.");
+    const r = await iniciarPagoAdicionalFacturacionBold(negocioId);
+    if (!r.ok) {
+      setOcupado(false);
+      return toast.error(r.mensaje);
+    }
+    window.location.href = r.url;
   }
   const campo = (k: keyof Perfil, etiqueta: string) => (
     <label className="block text-[12px] font-semibold text-text-muted">{etiqueta}
@@ -63,10 +67,16 @@ export function VistaFacturacion({ negocioId, esDueno, perfil, adicional, docume
       <Card>
         <p className="text-[13px] font-bold text-text">Adicional Facturación electrónica</p>
         <p className="mt-1 text-[12.5px] text-text-muted">Estado: <strong>{ESTADOS_ADICIONAL[estadoAdicional]}</strong> · {formatCOP(adicional?.precio_mensual ?? 109900)}/mes, sujeto a habilitación y condiciones. Incluye la integración con tu NIT, no documentos ilimitados.</p>
-        {estadoAdicional === "NO_CONTRATADO" || estadoAdicional === "CANCELADO" ? (
-          <Button className="mt-3" disabled={!esDueno} loading={ocupado} onClick={contratar}>Solicitar el adicional</Button>
+        {["NO_CONTRATADO", "CANCELADO", "PENDIENTE_PAGO", "PAGO_VENCIDO"].includes(estadoAdicional) ? (
+          <Button className="mt-3" disabled={!esDueno} loading={ocupado} onClick={pagarConBold}>
+            {estadoAdicional === "PAGO_VENCIDO" ? "Renovar con Bold" : "Contratar y pagar con Bold"} · {formatCOP(adicional?.precio_mensual ?? 109900)}
+          </Button>
         ) : null}
-        {estadoAdicional === "PENDIENTE_PAGO" ? <p className="mt-2 text-[12px] text-text-faint">Pendiente de pago: el equipo de StylerNow confirmará el pago para activarlo.</p> : null}
+        {estadoAdicional === "ACTIVO" && adicional?.activo_hasta ? (
+          <p className="mt-2 text-[12px] text-text-faint">Vigente hasta el {new Date(adicional.activo_hasta).toLocaleDateString("es-CO")}. Podrás renovarlo en los 7 días anteriores.</p>
+        ) : null}
+        {estadoAdicional === "PENDIENTE_PAGO" ? <p className="mt-2 text-[12px] text-text-faint">Pendiente de pago: se activa automáticamente cuando Bold confirme el pago. El dinero es de TAWILSTACK por el servicio; no es dinero de tus clientes.</p> : null}
+        {estadoAdicional === "SUSPENDIDO" ? <p className="mt-2 text-[12px] text-text-faint">Servicio suspendido. Escríbele a soporte.</p> : null}
       </Card>
 
       <Card>

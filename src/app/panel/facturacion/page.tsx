@@ -1,6 +1,7 @@
 import { PanelNav } from "@/components/panel/panel-nav";
 import { verificarAccesoPanel } from "@/lib/auth/verificar-acceso-panel";
 import { createClient } from "@/lib/supabase/server";
+import { reconciliarPendientesDeNegocio } from "@/lib/pagos/bold/servicio";
 import { listarDocumentosFiscales } from "./actions";
 import { VistaFacturacion } from "./vista";
 
@@ -11,6 +12,8 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
   const contexto = await verificarAccesoPanel(["BARBERIA", "GUARDIAN"], "/panel/facturacion");
   const negocioId = contexto.negocioId!;
   const { q } = await searchParams;
+  // Al volver de Bold (o por PSE, sin modal) se confirma contra Bold el pago pendiente de este negocio antes de leer el estado.
+  await reconciliarPendientesDeNegocio(negocioId);
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;

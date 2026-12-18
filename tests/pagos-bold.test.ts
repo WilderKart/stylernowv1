@@ -555,7 +555,7 @@ describe("Mercado Pago solo para cobros de barberías (no de TAWILSTACK)", () =>
   });
   it("un pago que no es de una barbería nunca se opera con Mercado Pago", () => {
     expect(readFileSync("src/lib/pagos/conexiones.ts", "utf8")).toMatch(/PAGO_NO_ES_DE_BARBERIA/);
-    expect(readFileSync("src/lib/pagos/cobro.ts", "utf8")).toMatch(/SENA.*SALDO.*PROPINA.*GIFT_CARD.*MEMBRESIA/s);
+    expect(readFileSync("src/lib/pagos/cobro.ts", "utf8")).toMatch(/SENA[sS]*SALDO[sS]*PROPINA[sS]*GIFT_CARD[sS]*MEMBRESIA/);
   });
   it("los flujos de Bold (suscripción, adicionales, facturación) no importan Mercado Pago", () => {
     for (const n of readdirSync("src/lib/pagos/bold")) expect(readFileSync(`src/lib/pagos/bold/${n}`, "utf8"), n).not.toMatch(/mercadopago/i);

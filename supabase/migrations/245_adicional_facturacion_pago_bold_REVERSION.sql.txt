@@ -1,0 +1,6 @@
+-- Reversión de 245 (solo si no hay cobros FE_ADICIONAL aprobados).
+drop function if exists public.bold_solicitar_pago_fe_adicional(uuid);
+drop function if exists public.aplicar_evento_pago(uuid, text, public.pago_estado, jsonb);
+alter function public._aplicar_evento_pago_plataforma(uuid, text, public.pago_estado, jsonb) rename to aplicar_evento_pago;
+grant execute on function public.aplicar_evento_pago(uuid, text, public.pago_estado, jsonb) to service_role;
+-- La lista de conceptos y las funciones parcheadas (bold_solicitar_pago_plan, bold_registrar_enlace) se restauran reaplicando 228.
