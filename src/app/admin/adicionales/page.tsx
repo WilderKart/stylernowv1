@@ -12,7 +12,7 @@ export default async function AdminAdicionalesPage({ searchParams }: { searchPar
   const res = await obtenerAdicionalesAdmin({ estado: q.estado, negocioId: q.negocio, texto: q.texto, venceAntes: q.vence });
 
   return (
-    <main className="w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 2xl:max-w-[1400px]">
       <EncabezadoAdmin
         seccion="Ingresos y producto"
         titulo="Barberos"

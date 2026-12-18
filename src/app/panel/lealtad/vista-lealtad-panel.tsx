@@ -80,7 +80,7 @@ export function VistaLealtadPanel(props: {
   const [tab, setTab] = useState<Tab>(() => TABS.find((t) => !(REQUIERE[t] && !props.funciones[REQUIERE[t]!])) ?? "Gift Cards");
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-10">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-10 lg:max-w-6xl 2xl:max-w-[1400px]">
       <h1 className="font-display mb-1 text-[22px] font-bold uppercase text-text">Lealtad</h1>
       <p className="mb-6 text-[12px] text-text-faint">Membresías, Gift Cards, Referidos, Sellos, Cashback, Club VIP, Familias, Empresas y el motor de recompensas — ADR-011.</p>
 

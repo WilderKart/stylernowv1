@@ -19,7 +19,7 @@ export default async function AdicionalesPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <BarraSuperior titulo="Barberos adicionales" volverA="/panel/staff" />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-6 sm:px-10">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-6 sm:px-10 lg:max-w-6xl 2xl:max-w-[1400px]">
         {res.ok ? (
           <Suspense fallback={null}>
             <VistaAdicionales negocioId={negocioId} inicial={res.data} />

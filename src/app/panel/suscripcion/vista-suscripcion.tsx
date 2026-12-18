@@ -305,7 +305,7 @@ export function VistaSuscripcion({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl min-w-0 flex-1 px-4 py-8 sm:px-8">
+    <main className="mx-auto w-full max-w-2xl min-w-0 flex-1 px-4 py-8 sm:px-8 lg:max-w-6xl 2xl:max-w-[1400px]">
       <AvisoPago aviso={aviso} onCerrar={() => setAviso(null)} />
       <ModalPagoBold
         key={cobroBold?.pagoId ?? "sin-cobro-bold"}
@@ -332,7 +332,7 @@ export function VistaSuscripcion({
           <Status tone={estadoInfo.tono}>{estadoInfo.texto}</Status>
         </div>
 
-        <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="sn-meta">{T.ciclo}</dt>
             <dd className="text-[15px] font-bold">{suscripcion.ciclo === "ANUAL" ? "Anual" : "Mensual"}</dd>

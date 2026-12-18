@@ -57,7 +57,7 @@ export default async function CumplimientoPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-8 lg:max-w-6xl 2xl:max-w-[1400px]">
         <h1 className="font-display mb-1 text-[24px] font-bold uppercase text-text">Cumplimiento de citas</h1>
         <p className="mb-5 text-[12.5px] text-text-muted">
           {estado.operativo

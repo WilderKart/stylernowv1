@@ -93,7 +93,7 @@ function useAccion() {
 export function VistaWhatsApp({ resumen, errorInicial }: { resumen: ResumenPanelWhatsApp | null; errorInicial: string | null }) {
   if (!resumen) {
     return (
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10 lg:max-w-4xl">
         <h1 className="font-display mb-4 text-[22px] font-bold uppercase text-text">WhatsApp</h1>
         <p className="text-[12.5px] font-semibold text-danger">{errorInicial ?? "No pudimos cargar el módulo de WhatsApp."}</p>
       </main>
@@ -101,7 +101,7 @@ export function VistaWhatsApp({ resumen, errorInicial }: { resumen: ResumenPanel
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 py-8 sm:px-10">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 py-8 sm:px-10 lg:max-w-4xl">
       <div>
         <h1 className="font-display mb-1 text-[22px] font-bold uppercase text-text">WhatsApp</h1>
         <p className="text-[12px] text-text-faint">

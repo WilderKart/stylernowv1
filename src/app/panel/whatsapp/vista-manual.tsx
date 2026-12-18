@@ -15,7 +15,7 @@ type Plantilla = { tipo: TipoMensaje; cuerpo: string; personalizada: boolean };
  */
 export function VistaWhatsAppManual({ negocioId, plantillas, errorInicial }: { negocioId: string; plantillas: Plantilla[] | null; errorInicial: string | null }) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 py-8 sm:px-10">
+    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 py-8 sm:px-10 lg:max-w-4xl">
       <div>
         <h1 className="font-display mb-1 text-[22px] font-bold uppercase text-text">WhatsApp</h1>
         <p className="text-[12px] text-text-faint">Prepara mensajes para tus clientes con los datos reales de la reserva y ábrelos en WhatsApp.</p>

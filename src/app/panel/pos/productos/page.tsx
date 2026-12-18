@@ -14,7 +14,7 @@ export default async function ProductosPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <BarraSuperior titulo="Productos" volverA="/panel/pos" />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10 lg:max-w-4xl">
         <ListaProductos negocioId={negocioId} productosIniciales={res.ok ? res.data : []} />
       </main>
     </div>

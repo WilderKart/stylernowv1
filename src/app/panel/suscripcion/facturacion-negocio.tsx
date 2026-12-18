@@ -58,7 +58,7 @@ export function FacturacionNegocio({ negocioId, perfil, documentos }: { negocioI
     });
 
   return (
-    <section id="datos-facturacion" className="mx-auto w-full max-w-2xl min-w-0 scroll-mt-24 px-4 pb-10 sm:px-8">
+    <section id="datos-facturacion" className="mx-auto w-full max-w-2xl min-w-0 scroll-mt-24 px-4 pb-10 sm:px-8 lg:max-w-6xl 2xl:max-w-[1400px]">
       <h2 className="section mb-3">Datos de facturación</h2>
       <p className="sn-meta mb-3">Con estos datos StylerNow te emite la factura electrónica de lo que le compras. No son los de las facturas que tú entregas a tus clientes.</p>
       <form

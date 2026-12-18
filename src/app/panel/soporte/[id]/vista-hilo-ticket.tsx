@@ -49,7 +49,7 @@ export function VistaHiloTicket({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-8 sm:px-10">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-8 sm:px-10 lg:max-w-4xl">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h1 className="font-display text-[18px] font-bold text-text">{ticket.asunto}</h1>
         <Badge tone={ESTADO_TONO[ticket.estado] ?? "accent"}>{ticket.estado.replace("_", " ")}</Badge>

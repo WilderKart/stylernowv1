@@ -38,7 +38,7 @@ export function SelectorPlanes({
   const hayCupos = pais.cuposFundadorRestantes > 0;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="@container flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented
           aria-label="Ciclo de facturación"
@@ -65,7 +65,7 @@ export function SelectorPlanes({
         <p className="sn-meta">Promoción de lanzamiento: puede cambiar o retirarse sin previo aviso. No cambia lo ya pagado.</p>
       ) : null}
 
-      <div className="grid gap-3">
+      <div className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
         {planes.map((p) => {
           const activo = value === p.codigo;
           const cotizar = p.precioMensual === null;

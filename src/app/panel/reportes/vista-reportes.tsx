@@ -84,7 +84,7 @@ export function VistaReportes({
   const paramsExport = `${funciones.periodo ? `&agrupacion=${agrupacion}` : ""}${sedeId ? `&sedeId=${sedeId}` : ""}`;
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-10">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-10 lg:max-w-6xl 2xl:max-w-[1400px]">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-[22px] font-bold uppercase text-text">Reportes</h1>
         <div className="flex gap-2">

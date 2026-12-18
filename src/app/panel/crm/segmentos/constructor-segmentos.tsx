@@ -81,7 +81,7 @@ export function ConstructorSegmentos({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10">
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10 lg:max-w-4xl">
       <p className="mb-4 text-[12.5px] text-text-muted">
         Combina filtros para armar una lista de Clientes — útil para campañas de
         notificación cuando ese módulo exista (Fase 6). Los segmentos siempre excluyen

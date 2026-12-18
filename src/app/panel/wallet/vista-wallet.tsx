@@ -28,7 +28,7 @@ export function VistaWallet({
   movimientosIniciales: MovimientoWallet[];
 }) {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10">
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10 lg:max-w-4xl">
       <h1 className="font-display mb-1 text-[22px] font-bold uppercase text-text">Mi Wallet</h1>
       <p className="mb-6 text-[12px] text-text-faint">
         Saldo neto de comisión de plataforma ya descontada. El pago físico a tu Staff ocurre fuera de StylerNow.

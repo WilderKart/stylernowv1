@@ -39,7 +39,7 @@ export default async function NuevaSedePage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <BarraSuperior titulo="Nueva sede" volverA="/panel/sedes" />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10 lg:max-w-4xl">
         {limiteAlcanzado ? (
           <OfertaSedeExtra negocioId={negocio.id} oferta={oferta} planNombre={plan?.nombre ?? negocio.plan_codigo} limite={plan?.limite_sedes ?? null} modo="limite" />
         ) : (

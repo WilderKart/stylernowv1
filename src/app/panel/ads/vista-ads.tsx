@@ -46,7 +46,7 @@ export function VistaAds({
   const error = errorInicial;
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10">
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10 lg:max-w-4xl">
       <div className="mb-1 flex items-center justify-between">
         <h1 className="font-display text-[22px] font-bold uppercase text-text">Publicidad</h1>
         {!planInsuficiente ? (

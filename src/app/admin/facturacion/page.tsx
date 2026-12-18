@@ -29,7 +29,7 @@ export default async function AdminFacturacionPage({ searchParams }: { searchPar
   const instalado = await tabla("facturacion_control").select("*").limit(1);
   if (instalado.error) {
     return (
-      <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+      <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 2xl:max-w-[1400px]">
         <EncabezadoAdmin seccion="Facturación" titulo="Módulo sin" resaltado="instalar." descripcion="La base de datos todavía no tiene las migraciones 219 a 221." />
       </main>
     );
@@ -49,7 +49,7 @@ export default async function AdminFacturacionPage({ searchParams }: { searchPar
   const exportar = new URLSearchParams(Object.entries(filtros).filter((e): e is [string, string] => !!e[1])).toString();
 
   return (
-    <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 2xl:max-w-[1400px]">
       <EncabezadoAdmin
         seccion="Facturación"
         titulo="Factura electrónica de"

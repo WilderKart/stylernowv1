@@ -22,7 +22,7 @@ export default async function AdminConfiguracionPage() {
   ]);
 
   return (
-    <main className="w-full max-w-5xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full max-w-5xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 lg:max-w-6xl 2xl:max-w-[1400px]">
       <EncabezadoAdmin seccion="Configuración" titulo="Configuración" resaltado="global." />
       <VistaConfiguracion
         comisionInicial={comision.ok ? comision.data : 8}

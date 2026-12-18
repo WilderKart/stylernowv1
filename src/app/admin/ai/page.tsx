@@ -18,7 +18,7 @@ export default async function AdminAiPage() {
   ]);
 
   return (
-    <main className="w-full max-w-5xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full max-w-5xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 lg:max-w-6xl 2xl:max-w-[1400px]">
       <EncabezadoAdmin seccion="IA Center" titulo="Motor de" resaltado="IA." />
       <p className="-mt-3 mb-6 max-w-3xl text-[13px] text-text-muted">
         Costos por acción, orden de proveedores y funciones por plan. La venta de créditos de IA está retirada de la oferta.

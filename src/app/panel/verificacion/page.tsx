@@ -30,7 +30,7 @@ export default async function VerificacionPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10 lg:max-w-4xl">
         <VistaVerificacion negocioId={negocioId} inicial={inicial} estadoNegocio={negocio?.estado ?? null} almacenamiento={await almacenamientoDeImagenesDisponible()} />
       </main>
     </div>
