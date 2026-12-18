@@ -59,6 +59,7 @@ const SECCIONES: Seccion[] = [
   { href: "/panel", titulo: "Resumen", grupo: "Panel", claves: "inicio panel indicadores cifras bienvenida", nivel: "operativo" },
   { href: "/panel/agenda", titulo: "Agenda", grupo: "Agenda", claves: "citas calendario dia semana mes reservas horarios", nivel: "operativo" },
   { href: "/panel/crm", titulo: "Clientes", grupo: "Agenda", claves: "crm clientes contactos fidelidad etiquetas notas", nivel: "operativo" },
+  { href: "/panel/pos/ventas", titulo: "Historial de ventas y devoluciones", grupo: "Agenda", claves: "ventas historial devolucion devolver reembolso nota credito", nivel: "operativo" },
   { href: "/panel/pos", titulo: "Caja", grupo: "Agenda", claves: "pos cobrar venta ventas punto de venta propinas", nivel: "operativo" },
   { href: "/panel/facturacion", titulo: "Facturación electrónica", grupo: "Agenda", claves: "factura electronica comprobante dian kiai facturar nota credito", nivel: "operativo" },
   { href: "/panel/inventario", titulo: "Inventario", grupo: "Agenda", claves: "productos stock existencias insumos", nivel: "operativo" },
