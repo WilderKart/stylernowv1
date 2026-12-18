@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 /**
  * Acciones del dueño para facturación electrónica y comprobantes. TODA regla vive en la base (migración 243): aquí solo se
@@ -58,7 +59,11 @@ export const prepararFactura = (reservaId: string, comprador: CompradorFactura, 
   rpc<DocumentoFiscal>("fe_preparar_factura", { p_reserva_id: reservaId, p_comprador: comprador, p_guardar_cliente: guardarCliente });
 export const confirmarEmision = async (documentoId: string): Promise<Resultado<DocumentoFiscal>> => {
   const r = await rpc<DocumentoFiscal>("fe_confirmar_emision", { p_documento_id: documentoId });
-  if (r.ok) revalidatePath("/panel/facturacion");
+  if (r.ok) {
+    revalidatePath("/panel/facturacion");
+    // La factura sale a KIAI de inmediato, sin esperar al cron; si falla, el cron la retoma (el ciclo es idempotente).
+    after(async () => { const { ejecutarCicloFE } = await import("@/lib/fe/ciclo"); await ejecutarCicloFE().catch(() => undefined); });
+  }
   return r;
 };
 export const guardarPerfilTributario = async (negocioId: string, datos: Record<string, unknown>) => {

@@ -39,6 +39,12 @@ export async function procesarFacturas(opciones: { cfg?: ConfigKiai; transporte?
 
     const res = await emitirDocumento(cfg, cuerpo, t);
     if (!res.ok) {
+      // Credenciales rechazadas o falla de comunicación: se avisa al SuperAdmin (alerta deduplicada y persistente).
+      if (res.tipo === "HTTP_4XX" && (res.estado === 401 || res.estado === 403)) {
+        await db.rpc("fe_alerta_emitir", { p_tipo: "KIAI_CREDENCIALES", p_severidad: "CRITICA", p_titulo: "KIAI rechazó las credenciales (401/403)", p_detalle: { estado: res.estado }, p_clave: "KIAI_CREDENCIALES" });
+      } else if (res.tipo === "TIMEOUT" || res.tipo === "RED" || res.tipo === "HTTP_5XX") {
+        await db.rpc("fe_alerta_emitir", { p_tipo: "KIAI_COMUNICACION", p_severidad: "AVISO", p_titulo: "Falla de comunicación con KIAI", p_detalle: { tipo: res.tipo, estado: res.estado ?? null }, p_clave: "KIAI_COMUNICACION" });
+      }
       // Timeout/red/5xx: el envío PUDO salir. Se deja ENVIANDO; fe_marcar_inciertos lo pasa a consulta, no a reenvío ciego.
       if (res.tipo === "HTTP_4XX" || res.tipo === "RESPUESTA_INVALIDA") {
         await db.rpc("fe_registrar_resultado", { p_documento_id: id, p_estado: "ERROR_TECNICO", p_motivo: `KIAI_${res.tipo}_${res.estado ?? ""}: ${res.detalle ?? ""}`.slice(0, 400) });
