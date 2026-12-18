@@ -2,7 +2,7 @@ import { requireSuperSU } from "@/lib/auth/require-supersu";
 import { createClient } from "@/lib/supabase/server";
 import { EncabezadoAdmin } from "../_componentes/encabezado-admin";
 import { Caja, TituloCaja } from "../_componentes/ui-admin";
-import { conciliarConsumoKiai } from "./actions";
+import { conciliarConsumoKiai, gestionarAlertaKiai, guardarConfigAlertasKiai } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "KIAI: consumo y costos" };
@@ -16,11 +16,39 @@ export default async function KiaiAdminPage({ searchParams }: { searchParams: Pr
   const anio = Number(sp.anio) || ahora.getFullYear(), mes = Number(sp.mes) || ahora.getMonth() + 1;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: c, error } = await (await createClient() as any).rpc("fe_consumo_mensual", { p_anio: anio, p_mes: mes });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = await createClient() as any;
+  const [{ data: alertasR }, { data: cfg }] = await Promise.all([
+    db.from("fe_alerta").select("id,tipo,severidad,titulo,estado,ocurrencias,ultima_vez,negocio_id").neq("estado", "RESUELTA").order("ultima_vez", { ascending: false }).limit(100),
+    db.from("fe_config").select("alerta_correos,alerta_pendiente_horas,alerta_cercania_pct").maybeSingle(),
+  ]);
+  const peso: Record<string, number> = { CRITICA: 0, AVISO: 1, INFO: 2 };
+  const alertas = ((alertasR ?? []) as Array<Record<string, unknown>>).sort((a, b) => (peso[String(a.severidad)] ?? 3) - (peso[String(b.severidad)] ?? 3));
   const negocios = (c?.por_negocio ?? []) as Array<Record<string, unknown>>;
   return (
     <>
       <EncabezadoAdmin seccion="Ingresos y producto" titulo="KIAI: consumo y costos" descripcion="Solo cuentan las facturas aceptadas por la DIAN. Los comprobantes internos y los rechazos no se cuentan. El costo por barbería es analítica interna." />
       <form className="mb-4 flex gap-2 text-[13px]"><input name="anio" defaultValue={anio} className="h-9 w-24 rounded border border-border px-2" /><input name="mes" defaultValue={mes} className="h-9 w-16 rounded border border-border px-2" /><button className="rounded bg-primary px-3 text-white">Ver</button></form>
+      <Caja className="mb-4"><TituloCaja>Alertas de facturación ({alertas.length} abiertas)</TituloCaja>
+        {alertas.length === 0 ? <p className="text-[12.5px] text-text-faint">Sin alertas abiertas.</p> : (
+          <ul className="divide-y divide-border text-[12.5px]">
+            {alertas.map((a) => (
+              <li key={String(a.id)} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span><strong className={a.severidad === "CRITICA" ? "text-danger" : ""}>{String(a.severidad)}</strong> · {String(a.titulo)} <span className="text-text-faint">· {String(a.ocurrencias)} vez/veces · {new Date(String(a.ultima_vez)).toLocaleString("es-CO")} · {String(a.estado).toLowerCase()}</span></span>
+                <form action={gestionarAlertaKiai} className="flex gap-2"><input type="hidden" name="id" value={String(a.id)} />
+                  {a.estado === "ABIERTA" ? <button name="accion" value="reconocer" className="rounded border border-border px-2 py-1">Reconocer</button> : null}
+                  <button name="accion" value="resolver" className="rounded border border-border px-2 py-1">Resolver</button></form>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form action={guardarConfigAlertasKiai} className="mt-3 grid gap-2 text-[12.5px] sm:grid-cols-3">
+          <label className="sm:col-span-3">Correos que reciben las alertas (máx. 10, separados por coma)<input name="correos" defaultValue={((cfg?.alerta_correos ?? []) as string[]).join(", ")} className="mt-1 h-9 w-full rounded border border-border px-2" /></label>
+          <label>Horas para avisar de un documento detenido<input name="horas" type="number" min={1} max={168} defaultValue={cfg?.alerta_pendiente_horas ?? 6} className="mt-1 h-9 w-full rounded border border-border px-2" /></label>
+          <label>% de cercanía al cambio de tarifa<input name="pct" type="number" min={1} max={100} step="1" defaultValue={cfg?.alerta_cercania_pct ?? 90} className="mt-1 h-9 w-full rounded border border-border px-2" /></label>
+          <button className="self-end rounded bg-primary px-3 py-2 text-white">Guardar configuración</button>
+        </form>
+      </Caja>
       {error || !c ? <p className="text-danger">No se pudo calcular el consumo.</p> : (
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-4">
