@@ -62,7 +62,7 @@ export function VistaFacturacion({ negocioId, esDueno, perfil, adicional, docume
 
       <Card>
         <p className="text-[13px] font-bold text-text">Adicional Facturación electrónica</p>
-        <p className="mt-1 text-[12.5px] text-text-muted">Estado: <strong>{ESTADOS_ADICIONAL[estadoAdicional]}</strong> · {formatCOP(adicional?.precio_mensual ?? 99000)}/mes, sujeto a habilitación y condiciones. Incluye la integración con tu NIT, no documentos ilimitados.</p>
+        <p className="mt-1 text-[12.5px] text-text-muted">Estado: <strong>{ESTADOS_ADICIONAL[estadoAdicional]}</strong> · {formatCOP(adicional?.precio_mensual ?? 109900)}/mes, sujeto a habilitación y condiciones. Incluye la integración con tu NIT, no documentos ilimitados.</p>
         {estadoAdicional === "NO_CONTRATADO" || estadoAdicional === "CANCELADO" ? (
           <Button className="mt-3" disabled={!esDueno} loading={ocupado} onClick={contratar}>Solicitar el adicional</Button>
         ) : null}

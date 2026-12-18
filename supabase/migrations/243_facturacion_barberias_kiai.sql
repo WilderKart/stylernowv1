@@ -7,7 +7,7 @@
 --   · Comprobante interno: documento local con consecutivo propio, leyenda obligatoria, sin CUFE ni QR. No se transmite ni cuenta como consumo KIAI.
 --   · Factura: borrador → confirmación explícita → cola → envío por el servidor a KIAI → validación. «Aceptada» solo cuando el servidor lo registra
 --     tras consultar a KIAI; nunca por la respuesta inicial. Una sola factura por venta (índice único) y clave de idempotencia estable.
---   · Adicional «StylerNow Facturación Electrónica» ($99.000/mes): estados propios; se activa solo con pago confirmado (función solo de servicio).
+--   · Adicional «StylerNow Facturación Electrónica» ($109.900/mes): estados propios; se activa solo con pago confirmado (función solo de servicio).
 --     El enlace con la pasarela Bold queda PENDIENTE a propósito: exige extender aplicar_evento_pago y la cola fiscal 219-221 (flujo de cobro del plan).
 --   · Devoluciones: ajusta comisiones en proporción (conserva la original) y prepara —no emite— la nota crédito si hay factura aceptada.
 --   · Consumo KIAI para el superadministrador: solo facturas aceptadas (según propuesta), sin comprobantes internos ni POS electrónico.
