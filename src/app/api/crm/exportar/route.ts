@@ -1,4 +1,4 @@
-import { listarClientesCRM } from "@/app/panel/crm/actions";
+import { consultarDirectorio, type FiltrosDirectorio } from "@/lib/crm/directorio";
 import { resolverContexto } from "@/lib/auth/resolver-contexto";
 import { generarExcel } from "@/lib/export/excel";
 import { generarReportePdf } from "@/lib/export/pdf";
@@ -15,10 +15,15 @@ import type { NextRequest } from "next/server";
  * nunca de un parámetro del cliente — evita que alcance un negocio ajeno
  * simplemente cambiando el query string.
  */
+// Neutraliza fórmulas de hoja de cálculo (=, +, -, @, tab, retorno) en celdas con texto escrito por clientes.
+const FORMULA = ["=", "+", "-", "@", String.fromCharCode(9), String.fromCharCode(13)].join("");
+const BOM = String.fromCharCode(0xfeff);
+const CRLF = String.fromCharCode(13, 10);
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const formato = searchParams.get("formato"); // "excel" | "pdf"
-  if (formato !== "excel" && formato !== "pdf") {
+  if (formato !== "excel" && formato !== "pdf" && formato !== "csv") {
     return new Response("Parámetros inválidos", { status: 400 });
   }
 
@@ -28,9 +33,22 @@ export async function GET(request: NextRequest) {
     return new Response("No tienes permiso para exportar clientes.", { status: 403 });
   }
 
+  // Mismos filtros que ve la persona en pantalla (el negocio sale del contexto, no del query string).
+  const g = (k: string) => searchParams.get(k) || undefined;
+  const filtros: FiltrosDirectorio = {
+    q: g("q"),
+    letra: g("letra"),
+    etiqueta: g("etiqueta"),
+    soloVip: searchParams.get("vip") === "1",
+    ultimaVisita: g("ultima") as FiltrosDirectorio["ultimaVisita"],
+    visitas: g("visitas") as FiltrosDirectorio["visitas"],
+    contacto: g("contacto") as FiltrosDirectorio["contacto"],
+    orden: g("orden") as FiltrosDirectorio["orden"],
+    limite: 5000,
+  };
   const supabase = await createClient();
   const [res, { data: negocio }] = await Promise.all([
-    listarClientesCRM({ negocioId: contexto.negocioId, limite: 5000 }),
+    consultarDirectorio(supabase, filtros, contexto.negocioId, null),
     supabase.from("negocio").select("nombre").eq("id", contexto.negocioId).single(),
   ]);
   if (!res.ok) {
@@ -38,15 +56,36 @@ export async function GET(request: NextRequest) {
     return new Response("No se pudo generar la exportación.", { status: 403 });
   }
 
-  const filas = res.data.items.map((c) => ({
+  const filas = res.items.map((c) => ({
     nombre: c.nombre,
     telefono: c.telefono ?? "",
+    email: c.email ?? "",
     visitas: c.visitas,
     ltv: c.ltv,
     ultimaVisita: c.ultimaVisita ? c.ultimaVisita.slice(0, 10) : "",
     etiquetas: c.etiquetas.join(" | "),
   }));
   const nombreArchivo = `clientes-${contexto.negocioId.slice(0, 8)}-${new Date().toISOString().slice(0, 10)}`;
+
+  if (formato === "csv") {
+    // Se neutralizan fórmulas (=,+,-,@) para que abrir el CSV en Excel no ejecute contenido ingresado por clientes.
+    const celda = (v: string | number) => {
+      const t = String(v);
+      const seguro = t !== "" && FORMULA.includes(t[0]) ? "'" + t : t;
+      return '"' + seguro.replaceAll('"', '""') + '"';
+    };
+    const lineas = [
+      ["Nombre", "Teléfono", "Email", "Visitas", "LTV", "Última visita", "Etiquetas"].map(celda).join(","),
+      ...filas.map((f) => [f.nombre, f.telefono, f.email, f.visitas, f.ltv, f.ultimaVisita, f.etiquetas].map(celda).join(",")),
+    ];
+    return new Response(BOM + lineas.join(CRLF), {
+      headers: {
+        "Cache-Control": "private, no-store, max-age=0, must-revalidate",
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${nombreArchivo}.csv"`,
+      },
+    });
+  }
 
   if (formato === "excel") {
     const buffer = await generarExcel(
@@ -56,6 +95,7 @@ export async function GET(request: NextRequest) {
           columnas: [
             { header: "Nombre", key: "nombre", width: 26 },
             { header: "Teléfono", key: "telefono", width: 16 },
+            { header: "Email", key: "email", width: 28 },
             { header: "Visitas", key: "visitas", width: 10 },
             { header: "LTV", key: "ltv", width: 14, formato: "moneda" },
             { header: "Última visita", key: "ultimaVisita", width: 14 },
@@ -78,7 +118,7 @@ export async function GET(request: NextRequest) {
   const pdfBytes = await generarReportePdf({
     titulo: "Clientes",
     negocioNombre: negocio?.nombre ?? "StylerNow",
-    filtros: [`${filas.length} clientes`],
+    filtros: [`${filas.length} clientes${res.total > filas.length ? ` de ${res.total}` : ""}`],
     columnas: [
       { header: "Nombre", key: "nombre", width: 150 },
       { header: "Teléfono", key: "telefono", width: 85 },
