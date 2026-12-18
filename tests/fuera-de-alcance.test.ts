@@ -53,8 +53,8 @@ describe("funciones fuera de alcance · reglas", () => {
   });
 
   it("clasifica cada cobro por tipo y concepto", () => {
-    expect(funcionDeCobro("SENA", null)).toBe("COBRO_RESERVAS_MERCADOPAGO");
-    expect(funcionDeCobro("SALDO", null)).toBe("COBRO_RESERVAS_MERCADOPAGO");
+    expect(funcionDeCobro("SENA", null)).toBeNull();
+    expect(funcionDeCobro("SALDO", null)).toBeNull();
     expect(funcionDeCobro("SUSCRIPCION", "MI_MARCA")).toBe("ADICIONALES");
     expect(funcionDeCobro("SUSCRIPCION", "STAFF_EXTRA")).toBe("ADICIONALES");
     expect(funcionDeCobro("SUSCRIPCION", "SEDE_EXTRA")).toBe("ADICIONALES");
@@ -67,8 +67,7 @@ describe("funciones fuera de alcance · reglas", () => {
 
 describe("funciones fuera de alcance · único punto de cobro (servidor)", () => {
   it.each([
-    ["SENA", undefined],
-    ["SALDO", undefined],
+    ["SUSCRIPCION", "PLAN"],
     ["SUSCRIPCION", "MI_MARCA"],
     ["SUSCRIPCION", "STAFF_EXTRA"],
     ["SUSCRIPCION", "SEDE_EXTRA"],
@@ -77,5 +76,11 @@ describe("funciones fuera de alcance · único punto de cobro (servidor)", () =>
     pagoActual.valor = pago(tipo, concepto);
     await expect(crearPreferenciaDePago(DATOS)).rejects.toBeInstanceOf(CobroNoDisponible);
     expect(crearPreferencia).not.toHaveBeenCalled();
+  });
+
+  it.each([["SENA"], ["SALDO"], ["GIFT_CARD"], ["MEMBRESIA"]])("el cobro de barbería %s sí llega a Mercado Pago (cuenta de la barbería)", async (tipo) => {
+    pagoActual.valor = pago(tipo, undefined);
+    await expect(crearPreferenciaDePago(DATOS)).resolves.toBeDefined();
+    expect(crearPreferencia).toHaveBeenCalled();
   });
 });

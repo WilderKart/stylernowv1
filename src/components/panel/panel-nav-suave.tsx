@@ -143,6 +143,7 @@ function construirMenu(rol: RolPanel, prestaServicios: boolean, puedePagos = fal
           { href: "/panel/ganancias", etiqueta: "Ganancias del equipo", Icono: HandCoins },
           { href: "/panel/reportes", etiqueta: "Reportes", Icono: ChartColumn },
           { href: "/panel/politica", etiqueta: "Anticipo y cancelaciones", Icono: CalendarX2 },
+          { href: "/panel/cobros", etiqueta: "Pago en línea", Icono: CreditCard },
           { href: "/panel/pagos", etiqueta: "Medios de pago", Icono: HandCoins },
           { href: "/panel/cumplimiento", etiqueta: "Cumplimiento", Icono: ClipboardCheck },
           { href: "/panel/suscripcion", etiqueta: "Mi Plan", Icono: Crown },

@@ -86,6 +86,9 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
   if (reportado && reportado.length > 0) redirect(`/reserva/${id}`);
 
   const [estadoPago, clavePush] = await Promise.all([consultarEstadoPagoDirecto(id), vapidPublica()]);
+  // Pago en línea (Mercado Pago de la barbería, migración 244): se ofrece junto al pago directo; el servidor lo vuelve a verificar al cobrar.
+  // (RPC nueva aún sin tipos generados.)
+  const { data: conMercadoPago } = await (supabase as unknown as { rpc: (n: string, a: object) => Promise<{ data: unknown }> }).rpc("negocio_cobra_con_mercadopago", { p_negocio_id: reserva.negocio_id });
   let { data: mediosJson } = await supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id });
   // Negocios con el modelo anterior: se copian cifrados una sola vez y se vuelve a consultar.
   if (((mediosJson as unknown as MediosDirectos | null)?.medios ?? []).length === 0) {
@@ -144,6 +147,7 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
         politica: negocio ? resumenPoliticaCompacta(negocio) : [],
         // Solo para mostrar el botón; la base lo vuelve a verificar al confirmar.
         anticipoOpcional: negocio?.anticipo_modo === "OPCIONAL",
+        cobraConMercadoPago: conMercadoPago === true,
         negocioId: reserva.negocio_id,
         estadoPago: estadoPago.ok ? estadoPago.estado : null,
         vapidPublica: clavePush,

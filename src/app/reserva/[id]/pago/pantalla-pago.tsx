@@ -17,7 +17,7 @@ import { Check, ChevronDown, Clock, Info, ShieldCheck, Store, Wallet } from "luc
 import { formatCOP } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { confirmarSinAnticipo, type EstadoPagoDirectoCliente } from "./actions";
+import { confirmarSinAnticipo, iniciarPagoSena, type EstadoPagoDirectoCliente } from "./actions";
 import { TemporizadorPago } from "@/components/pagos/temporizador-pago";
 import { useT } from "@/lib/i18n/proveedor";
 import estilos from "./pago.module.css";
@@ -36,6 +36,8 @@ export interface ResumenPago {
   expiraAt: string | null;
   politica: string[];
   anticipoOpcional?: boolean;
+  /** La barbería conectó SU cuenta de Mercado Pago: se ofrece pago en línea (tarjeta, PSE) junto al pago directo. */
+  cobraConMercadoPago?: boolean;
   negocioId?: string;
   saldoPendiente?: number;
   directo?: MediosDirectosVista | null;
@@ -83,6 +85,21 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
   const [intento, setIntento] = useState(false);
   const zonaAceptar = useRef<HTMLDivElement>(null);
   const [pagaTodoDirecto, setPagaTodoDirecto] = useState(false);
+  /** Pago en línea: el servidor crea el cobro en la cuenta de la barbería y devuelve la URL de Mercado Pago. */
+  async function pagarEnLinea() {
+    if (!acepta) return faltaAceptar();
+    setIniciando(true);
+    setError(null);
+    const r = await iniciarPagoSena(resumen.reservaId, acepta);
+    if (!r.ok) {
+      setIniciando(false);
+      if (r.yaPagada) return router.replace(`/reserva/${resumen.reservaId}`);
+      if (r.expirada) return router.refresh();
+      return setError(r.mensaje);
+    }
+    window.location.href = r.url;
+  }
+
   async function reservarSinAnticipo() {
     setIniciando(true);
     setError(null);
@@ -248,6 +265,22 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
 
       {resumen.directo && resumen.negocioId ? (
         <PagoDirecto reservaId={resumen.reservaId} negocioId={resumen.negocioId} montoSena={resumen.montoSena} montoTotal={resumen.montoTotal} medios={resumen.directo} acepta={acepta} aceptaInfo={aceptaInfo} pagaTodo={pagaTodoDirecto} onFaltaAceptar={faltaAceptar} />
+      ) : null}
+
+      {resumen.cobraConMercadoPago ? (
+        <div className="px-4 pt-4">
+          <Filas>
+            <Fila
+              icono={<ShieldCheck aria-hidden className="size-5" />}
+              titulo="Paga en línea"
+              meta="Tarjeta o PSE con Mercado Pago. El pago llega directo a la cuenta del negocio; StylerNow no lo retiene."
+              derecha={<span className="sn-price">{formatCOP(resumen.montoSena)}</span>}
+            />
+          </Filas>
+          <Button size="lg" className="mt-2 w-full" loading={iniciando} disabled={iniciando} onClick={pagarEnLinea}>
+            Pagar {formatCOP(resumen.montoSena)} en línea
+          </Button>
+        </div>
       ) : null}
 
       {error ? (
