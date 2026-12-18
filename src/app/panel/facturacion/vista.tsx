@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatCOP } from "@/lib/utils";
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { guardarPerfilTributario, type DocumentoFiscal } from "./actions";
+import { guardarPerfilTributario } from "./actions";
+import { GestionDocumentos } from "./gestion-documentos";
 import { iniciarPagoAdicionalFacturacionBold } from "./bold-actions";
 
 const ESTADOS_HAB: Record<string, string> = {
@@ -16,18 +16,15 @@ const ESTADOS_HAB: Record<string, string> = {
 const ESTADOS_ADICIONAL: Record<string, string> = {
   NO_CONTRATADO: "No contratado", PENDIENTE_PAGO: "Pendiente de pago", ACTIVO: "Activo", PAGO_VENCIDO: "Pago vencido", SUSPENDIDO: "Suspendido", CANCELADO: "Cancelado",
 };
-const ESTADOS_DOC: Record<string, string> = {
-  GENERADO: "Generado", BORRADOR: "Borrador", PREPARADA: "Preparada", EN_COLA: "En cola", ENVIANDO: "Enviando", EN_VALIDACION: "En proceso de validación",
-  ACEPTADA: "Aceptada por la DIAN", RECHAZADA: "Rechazada", ERROR_TECNICO: "Error técnico",
-};
 const caja = "h-10 w-full rounded-lg border border-border bg-bg px-2 text-[12.5px] text-text";
 
 interface Perfil { nit?: string; dv?: string; razon_social?: string; tipo_identificacion?: string; responsabilidades?: string[]; direccion?: string; ciudad?: string; email?: string; rut_cargado?: boolean;
   obligacion_facturar?: string; obligacion_fuente?: string; obligacion_at?: string; siempre_emitir?: boolean; responsable_iva?: boolean; estado_habilitacion?: string; ambiente?: string }
 
-export function VistaFacturacion({ negocioId, esDueno, perfil, adicional, documentos, pendientes, busqueda }: {
+export function VistaFacturacion({ negocioId, esDueno, perfil, adicional, pendientes, sedes, profesionales }: {
   negocioId: string; esDueno: boolean; perfil: Perfil | null; adicional: { estado: string; precio_mensual: number; activo_hasta: string | null } | null;
-  documentos: DocumentoFiscal[]; pendientes: Array<{ id: string; hora_inicio: string; monto_total: number }>; busqueda: string;
+  pendientes: Array<{ id: string; hora_inicio: string; monto_total: number }>; busqueda?: string; documentos?: unknown;
+  sedes: Array<{ id: string; nombre: string }>; profesionales: Array<{ id: string; nombre: string }>;
 }) {
   const [p, setP] = useState<Perfil>({ tipo_identificacion: "NIT", obligacion_facturar: "INDETERMINADA", siempre_emitir: false, responsable_iva: false, rut_cargado: false, ...perfil });
   const [ocupado, setOcupado] = useState(false);
@@ -109,31 +106,7 @@ export function VistaFacturacion({ negocioId, esDueno, perfil, adicional, docume
         </Card>
       ) : null}
 
-      <Card>
-        <p className="text-[13px] font-bold text-text">Historial de documentos</p>
-        <form className="mt-2 flex gap-2" action="/panel/facturacion">
-          <input name="q" defaultValue={busqueda} placeholder="Cliente, número o CUFE" className={caja} />
-          <Button type="submit" variant="secondary">Buscar</Button>
-        </form>
-        {documentos.length === 0 ? <p className="mt-3 text-[12.5px] text-text-faint">Aún no hay documentos.</p> : (
-          <ul className="mt-3 flex flex-col divide-y divide-border">
-            {documentos.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-[12.5px]">
-                <span className="text-text">
-                  {d.tipo === "FACTURA" ? `Factura ${d.prefijo ?? ""}${d.consecutivo ?? ""}` : d.tipo === "NOTA_CREDITO" ? "Nota crédito" : `Comprobante interno N.º ${d.numero_interno}`}
-                  {d.comprador?.razon_social ? ` · ${d.comprador.razon_social}` : ""}
-                </span>
-                <span className="flex items-center gap-3">
-                  <strong className={d.estado === "RECHAZADA" || d.estado === "ERROR_TECNICO" ? "text-danger" : "text-text"}>{ESTADOS_DOC[d.estado] ?? d.estado}</strong>
-                  {d.tipo === "COMPROBANTE_INTERNO" ? <Link className="font-semibold text-primary" href={`/panel/facturacion/interno/${d.id}`}>Ver / imprimir</Link> : null}
-                  {d.tipo === "FACTURA" && d.estado === "ACEPTADA" ? <Link className="font-semibold text-primary" href={`/api/fe/documento/${d.id}/pdf`}>Descargar PDF</Link> : null}
-                </span>
-                {d.motivo_rechazo ? <span className="w-full text-[11.5px] text-danger">{d.motivo_rechazo}</span> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <GestionDocumentos negocioId={negocioId} esDueno={esDueno} sedes={sedes} profesionales={profesionales} />
     </div>
   );
 }

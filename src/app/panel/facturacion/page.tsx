@@ -17,14 +17,19 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
-  const [perfil, adicional, docs, ventas] = await Promise.all([
+  const [perfil, adicional, docs, ventas, sedesR, vincR] = await Promise.all([
     db.from("fe_perfil_tributario").select("*").eq("negocio_id", negocioId).maybeSingle(),
     db.from("fe_adicional").select("estado,precio_mensual,activo_hasta").eq("negocio_id", negocioId).maybeSingle(),
     listarDocumentosFiscales(q),
     // Ventas cobradas sin comprobante decidido (para retomar el modal cerrado).
     db.from("reserva").select("id,hora_inicio,monto_total").eq("negocio_id", negocioId).eq("estado", "COMPLETADA").order("hora_inicio", { ascending: false }).limit(30),
+    db.from("sede").select("id,nombre").eq("negocio_id", negocioId).order("nombre"),
+    db.from("vinculo_staff_negocio").select("staff_id").eq("negocio_id", negocioId).neq("estado", "RETIRADO"),
   ]);
   const conDoc = new Set(((docs.ok ? docs.data : []) as Array<{ reserva_id: string }>).map((d) => d.reserva_id));
+  const staffIds = ((vincR.data ?? []) as Array<{ staff_id: string }>).map((v) => v.staff_id);
+  const { data: staffRows } = staffIds.length ? await db.from("staff").select("usuario_id,nombre").in("usuario_id", staffIds) : { data: [] };
+  const profesionales = ((staffRows ?? []) as Array<{ usuario_id: string; nombre: string }>).map((x) => ({ id: x.usuario_id, nombre: x.nombre }));
   const pendientes = ((ventas.data ?? []) as Array<{ id: string; hora_inicio: string; monto_total: number }>).filter((v) => !conDoc.has(v.id));
 
   return (
@@ -39,6 +44,8 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
           documentos={docs.ok ? docs.data : []}
           pendientes={adicional.data?.estado === "ACTIVO" ? pendientes : []}
           busqueda={q ?? ""}
+          sedes={(sedesR.data ?? []) as Array<{ id: string; nombre: string }>}
+          profesionales={profesionales}
         />
       </main>
     </div>
