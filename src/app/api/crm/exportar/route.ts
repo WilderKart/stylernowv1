@@ -43,6 +43,7 @@ export async function GET(request: NextRequest) {
     ultimaVisita: g("ultima") as FiltrosDirectorio["ultimaVisita"],
     visitas: g("visitas") as FiltrosDirectorio["visitas"],
     contacto: g("contacto") as FiltrosDirectorio["contacto"],
+    estado: g("estado") as FiltrosDirectorio["estado"],
     orden: g("orden") as FiltrosDirectorio["orden"],
     limite: 5000,
   };

@@ -9,6 +9,7 @@ export type OrdenDirectorio = "nombre_asc" | "nombre_desc" | "recientes" | "anti
 export type UltimaVisitaRango = "7d" | "30d" | "90d" | "180d" | "mas180d";
 export type VisitasRango = "0" | "1" | "2-5" | "6-10" | "11+";
 export type ContactoFiltro = "telefono" | "email" | "sin";
+export type EstadoFiltro = "activo" | "inactivo" | "sin_visitas";
 
 export interface FiltrosDirectorio {
   q?: string;
@@ -18,6 +19,7 @@ export interface FiltrosDirectorio {
   ultimaVisita?: UltimaVisitaRango;
   visitas?: VisitasRango;
   contacto?: ContactoFiltro;
+  estado?: EstadoFiltro;
   orden?: OrdenDirectorio;
   offset?: number;
   limite?: number;
@@ -33,6 +35,8 @@ export interface ClienteDirectorio {
   ultimaVisita: string | null;
   primeraVisita: string | null;
   ltv: number;
+  /** Promedio de las reseñas visibles del cliente a este negocio (1–5); null si no ha dejado ninguna. */
+  valoracion: number | null;
   etiquetas: string[];
   esVip: boolean;
 }
@@ -68,6 +72,7 @@ export function parametrosDirectorio(f: FiltrosDirectorio, negocioId: string, se
     p_visitas_min: vMin,
     p_visitas_max: vMax,
     p_contacto: f.contacto === "telefono" || f.contacto === "email" || f.contacto === "sin" ? f.contacto : null,
+    p_estado: f.estado === "activo" || f.estado === "inactivo" || f.estado === "sin_visitas" ? f.estado : null,
     p_umbral_vip: UMBRAL_VIP_DIRECTORIO,
     letra: letra && /\p{L}/u.test(letra) ? letra : null,
     orden: q && !f.orden ? "relevancia" : f.orden && ORDENES.includes(f.orden) ? f.orden : q ? "relevancia" : "nombre_asc",
@@ -110,6 +115,7 @@ export async function consultarDirectorio(
       ultimaVisita: (r.ultima_visita as string | null) ?? null,
       primeraVisita: (r.primera_visita as string | null) ?? null,
       ltv: Number(r.ltv ?? 0),
+      valoracion: r.valoracion == null ? null : Number(r.valoracion),
       etiquetas: (r.etiquetas as string[]) ?? [],
       esVip: !!r.es_vip,
     })),

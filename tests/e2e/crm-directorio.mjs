@@ -27,13 +27,13 @@ const buscar = p.getByLabel("Buscar cliente por nombre, teléfono o correo");
 for (const q of ["pdro", "alavro", "Alvaro", "Maria", "nino", "3001", "@"]) { await buscar.fill(q); await espera(); await log("búsqueda " + q); }
 await buscar.fill(""); await espera();
 for (const l of ["A", "B", "M", "Ñ", "Z"]) { await p.getByRole("button", { name: new RegExp(`inicial ${l}:`) }).click(); await espera(); await log("letra " + l); }
-await p.getByRole("button", { name: "Todos", exact: true }).click(); await espera();
-await p.getByRole("button", { name: "Solo VIP" }).click(); await espera(); await log("VIP");
+await p.getByRole("button", { name: /inicial Z:/ }).click(); await espera();
+await p.getByRole("switch", { name: "Solo VIP" }).click(); await espera(); await log("VIP");
 await p.getByRole("button", { name: /inicial M:/ }).click(); await espera(); await log("VIP + M");
 await p.getByRole("button", { name: "Limpiar filtros" }).first().click(); await espera(); await log("limpiar");
-await p.getByLabel("Segmento").selectOption({ label: /Frecuente/ }).catch(async () => { const o = await p.getByLabel("Segmento").locator("option").allTextContents(); console.log("opciones segmento:", o); });
+await p.getByLabel("Segmento", { exact: true }).selectOption("Frecuente").catch(async () => { const o = await p.getByLabel("Segmento", { exact: true }).locator("option").allTextContents(); console.log("opciones segmento:", o); });
 await espera(); await log("segmento Frecuente");
-await p.getByLabel("Visitas").first().selectOption("11+"); await espera(); await log("segmento+visitas 11+");
+await p.getByRole("button", { name: /Más filtros/ }).click(); await p.getByLabel("Número de visitas").selectOption("11+"); await espera(); await log("segmento+visitas 11+");
 await p.getByRole("button", { name: "Limpiar filtros" }).first().click(); await espera();
 await p.getByLabel("Clientes por página").selectOption("8"); await espera(); await log("8 por página");
 await p.getByRole("button", { name: "Siguiente" }).click(); await espera(); await log("pág 2");
