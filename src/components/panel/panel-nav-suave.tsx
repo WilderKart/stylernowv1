@@ -43,6 +43,7 @@ import {
   Wallet,
   X,
   type LucideIcon,
+  Receipt,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -98,6 +99,7 @@ function construirMenu(rol: RolPanel, prestaServicios: boolean, puedePagos = fal
         { href: "/panel/agenda", etiqueta: "Agenda", Icono: CalendarDays },
         { href: "/panel/crm", etiqueta: "Clientes", Icono: Users },
         { href: "/panel/pos", etiqueta: "Caja", Icono: Calculator },
+        { href: "/panel/facturacion", etiqueta: "Facturación", Icono: Receipt },
         { href: "/panel/inventario", etiqueta: "Inventario", Icono: Package },
         ...(prestaServicios && dueno ? [{ href: "/staff", etiqueta: "Mi agenda", Icono: CalendarDays }] : []),
       ],

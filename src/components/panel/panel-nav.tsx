@@ -86,6 +86,7 @@ function PanelNavClasica({ rol, prestaServicios = false }: { rol: RolPanel; pres
               { href: "/panel/lista-espera", etiqueta: "Lista de espera" },
               { href: "/panel/crm", etiqueta: "Clientes" },
               { href: "/panel/pos", etiqueta: "Caja" },
+              { href: "/panel/facturacion", etiqueta: "Facturación" },
               { href: "/panel/inventario", etiqueta: "Inventario" },
               ...(prestaServicios && dueno ? [{ href: "/staff", etiqueta: "Mi agenda" }] : []),
             ],

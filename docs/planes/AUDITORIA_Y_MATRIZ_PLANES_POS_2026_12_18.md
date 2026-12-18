@@ -23,13 +23,13 @@ El HTML `REVISION_PLANES_PDF_VS_SISTEMA_2026_12_17.html` no se tomó como prueba
 
 ## 2. Estructura comercial (Fase 2): diferencias con la base, NO modificadas
 
-El prompt marca esta tabla como oficial y a la vez pide no cambiar precios ni límites sin autorización. Por eso **no se tocó** y queda para que lo confirmes:
+**ACTUALIZADO 2026-12-18: el propietario autorizó las cifras del prompt.** Aplicadas en la migración 242 (local, sin producción). Gift cards se mantienen en los 4 planes. Tabla con el estado anterior y el nuevo:
 
 | Dato | Prompt | Base de producción hoy |
 |---|---|---|
-| Barberos incluidos Essential | 2 | 1 |
+| Barberos incluidos Essential | 2 | 1 → **2 (migración 242)** |
 | Barberos incluidos Signature | 50 | 50 (coincide) |
-| Barbero adicional | $14.900 | $51.900 (decisión del 17-nov) |
+| Barbero adicional | $14.900 | $51.900 → **$14.900 en los 4 planes (migración 242)** |
 | Sede adicional | no definida en el prompt | $90.000 / $90.000 / $50.000 / sin precio |
 | Máximo de profesionales por plan | no definido en el prompt | no existe |
 

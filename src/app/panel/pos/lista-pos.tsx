@@ -18,6 +18,7 @@ import {
   type ResultadoVenta,
 } from "./actions";
 import { toast } from "sonner";
+import { ComprobanteModal } from "./comprobante-modal";
 
 export function ListaPOS({
   negocioId,
@@ -134,6 +135,7 @@ function ModalCobro({
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResultadoVenta | null>(null);
+  const [comprobantePendiente, setComprobantePendiente] = useState(true);
 
   useEffect(() => {
     obtenerPuntosDisponibles(negocioId, reserva.clienteId).then((res) => {
@@ -194,6 +196,7 @@ function ModalCobro({
             ) : null}
             <div className="flex justify-between"><span className="text-text-faint">Puntos otorgados</span><span className="font-bold text-text">+{resultado.puntosOtorgados}</span></div>
           </div>
+          {comprobantePendiente ? <ComprobanteModal reservaId={reserva.id} total={resultado.saldoCobrado} onCerrar={() => setComprobantePendiente(false)} /> : null}
           <Button className="mt-5 w-full" onClick={() => onCobrado(reserva.id)}>
             Listo
           </Button>
