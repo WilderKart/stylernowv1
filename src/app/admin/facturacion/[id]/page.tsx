@@ -32,7 +32,7 @@ export default async function DocumentoFiscalPage({ params }: { params: Promise<
     ["Correo", `${s(d.correo_estado)} · ${fecha(d.correo_at)}${d.correo_error ? ` · ${String(d.correo_error)}` : ""}`],
   ];
   return (
-    <main className="w-full min-w-0 max-w-5xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full min-w-0 max-w-5xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 lg:max-w-6xl 2xl:max-w-[1400px]">
       <EncabezadoAdmin seccion="Facturación" titulo={d.tipo === "FACTURA" ? "Factura" : "Nota crédito"} acciones={<Link href="/admin/facturacion" className="inline-flex min-h-11 items-center border-2 border-border px-3.5 font-mono text-[11.5px] font-bold uppercase text-text">Volver</Link>} />
       <Caja destacada>
         <TituloCaja>Ciclo del documento</TituloCaja>

@@ -108,7 +108,7 @@ export function DetalleStaff({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10">
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10 lg:max-w-4xl">
 
       {confirmar ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4" role="dialog" aria-modal="true">

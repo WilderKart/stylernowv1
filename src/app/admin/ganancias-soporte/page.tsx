@@ -41,7 +41,7 @@ export default async function SoporteGananciasPage(props: { searchParams: Promis
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8">
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 lg:max-w-6xl 2xl:max-w-[1400px]">
       <h1 className="poster-3 mb-4">Soporte de ganancias</h1>
       <p className="mb-4 text-[13px] text-text-muted">Solo aparecen accesos que el propietario pidió y autorizó, por tiempo limitado y en solo lectura.</p>
       {accesos.length === 0 ? (

@@ -65,7 +65,7 @@ export default async function AdminUsuarioDetallePage(props: PageProps<"/admin/u
   const rol = u.es_supersu ? "Super Admin" : u.negocios.length > 0 ? "Barbería" : u.vinculos.length > 0 ? "Staff" : "Cliente";
 
   return (
-    <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 2xl:max-w-[1400px]">
       <Link href="/admin/usuarios" className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-text-muted hover:text-accent">
         <ArrowLeft className="size-4" aria-hidden /> Usuarios
       </Link>

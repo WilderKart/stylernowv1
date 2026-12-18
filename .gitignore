@@ -58,3 +58,4 @@ next-env.d.ts
 
 # Herramientas locales de agentes
 .serena/
+docs/responsive/capturas/

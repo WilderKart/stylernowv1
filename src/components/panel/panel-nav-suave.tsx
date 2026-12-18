@@ -434,7 +434,7 @@ export function PanelNavSuave({ rol, prestaServicios = false }: { rol: RolPanel;
 
       {/* Escritorio: banner de la categoría y módulos hermanos (como en la referencia de Finanzas). */}
       {grupoActivo && grupoActivo.items.length > 1 ? (
-        <div className="mx-auto hidden w-full max-w-6xl flex-wrap items-center gap-4 px-4 pt-6 sm:px-8 lg:flex">
+        <div className="mx-auto hidden w-full max-w-6xl flex-wrap items-center gap-4 px-4 pt-6 sm:px-8 lg:flex 2xl:max-w-[1400px]">
           <div className="pn-card min-w-[280px] flex-1 bg-[image:var(--hero-gradient)] px-6 py-4 text-[var(--hero-text)] shadow-[var(--sn-shadow-hard-sm)]">
             <p className="text-[24px] font-extrabold leading-tight">{grupoActivo.titulo}</p>
             {grupoActivo.descripcion ? <p className="mt-0.5 text-[13.5px] leading-snug opacity-85">{grupoActivo.descripcion}</p> : null}

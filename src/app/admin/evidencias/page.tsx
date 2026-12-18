@@ -11,7 +11,7 @@ export const metadata = { title: "Evidencias legales" };
 export default async function AdminEvidenciasPage() {
   await requireSuperSU();
   return (
-    <main className="w-full max-w-4xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full max-w-4xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 lg:max-w-6xl 2xl:max-w-[1400px]">
       <EncabezadoAdmin seccion="Evidencias legales" titulo="Centro de" resaltado="evidencias." />
       <p className="-mt-3 mb-6 max-w-3xl text-[13px] text-text-muted">
         Aceptaciones, autorizaciones, revocaciones y solicitudes de los titulares, con el texto exacto y su huella. Repositorio

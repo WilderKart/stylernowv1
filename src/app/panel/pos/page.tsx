@@ -24,7 +24,7 @@ export default async function POSPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-10">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-10 lg:max-w-6xl 2xl:max-w-[1400px]">
         <ListaPOS
           negocioId={negocioId}
           capacidades={capacidades}

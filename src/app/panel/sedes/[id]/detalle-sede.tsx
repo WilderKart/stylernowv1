@@ -118,7 +118,7 @@ export function DetalleSede({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10">
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-10 lg:max-w-4xl">
       {error ? (
         <p role="alert" className="mb-4 text-[12.5px] font-semibold text-danger">
           {error}

@@ -40,7 +40,7 @@ export default async function ExpedienteVerificacionPage({ params }: PageProps<"
   const vigentes = data.documentos.filter((d) => !d.retirado_at);
 
   return (
-    <main className="w-full max-w-4xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full max-w-4xl min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 lg:max-w-6xl 2xl:max-w-[1400px]">
       <Link href="/admin/verificaciones" className="mb-4 inline-block text-[12px] font-bold text-text underline underline-offset-4">
         ← Todas las verificaciones
       </Link>

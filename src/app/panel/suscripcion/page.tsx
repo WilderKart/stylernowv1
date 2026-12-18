@@ -36,7 +36,7 @@ export default async function SuscripcionPage() {
     return (
       <div className="flex min-h-dvh flex-col bg-app">
         <PanelNav rol={contexto.rol} />
-        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8">
+        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8 lg:max-w-6xl 2xl:max-w-[1400px]">
           <EmptyState
             big="Error"
             title="No pudimos cargar tu plan"

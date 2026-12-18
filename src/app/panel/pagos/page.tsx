@@ -23,7 +23,7 @@ export default async function PagosPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-8 lg:max-w-6xl 2xl:max-w-[1400px]">
         <VistaPagos
           medios={medios && medios.ok ? medios.data : null}
           errorMedios={medios && !medios.ok ? medios.error : null}

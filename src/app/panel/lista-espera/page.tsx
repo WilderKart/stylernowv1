@@ -32,7 +32,7 @@ export default async function ListaEsperaPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 lg:max-w-6xl 2xl:max-w-[1400px]">
         <h1 className="text-[22px] font-black uppercase">Lista de espera</h1>
         <p className="mt-1 mb-5 text-[13px] text-text-muted">
           Clientes que se anotaron cuando no había cupo. Si se cancela una cita, avisamos automáticamente al primero de la fila y tiene 15 minutos para reservar.

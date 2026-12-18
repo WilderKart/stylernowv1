@@ -17,7 +17,7 @@ export default async function AdminMarketingPage() {
   const res = await rpcAdmin<Resumen>("admin_marketing_resumen");
 
   return (
-    <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+    <main className="w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10 2xl:max-w-[1400px]">
       <EncabezadoAdmin
         seccion="Marketing"
         titulo="Audiencia y"

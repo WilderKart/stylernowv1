@@ -16,7 +16,7 @@ export default async function PoliticaPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8 lg:max-w-4xl">
         {a.ok ? (
           <div className="mb-10">
             <VistaAnticipo anticipo={a.data.anticipo} />
