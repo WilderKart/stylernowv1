@@ -76,6 +76,8 @@ export interface StaffItem {
   nivel: "PRO" | "EXPERT" | "MASTER" | null;
   esAdmin: boolean;
   prestaServicios: boolean;
+  /** Nombres de los servicios activos que tiene asignados (tarjetas del escritorio). */
+  servicios: string[];
   /** Rol derivado de capacidades (el propietario se reconoce por ser el dueño del negocio). */
   rol: RolEquipo;
 }
@@ -86,6 +88,8 @@ export interface FiltroStaff {
   estado?: "ACTIVO" | "SUSPENDIDO" | "INVITADO" | "RETIRADO" | "TODOS";
   esGuardian?: boolean;
   sedeId?: string;
+  /** Filtra por la profesión (especialidad) exacta. */
+  profesion?: string;
   orden?: "nombre_asc" | "nombre_desc" | "reciente" | "antiguo";
   offset?: number;
   limite?: number;
@@ -111,6 +115,7 @@ export async function listarStaff(
     }
     if (filtro.esGuardian !== undefined) q = q.eq("es_guardian", filtro.esGuardian);
     if (filtro.sedeId) q = q.eq("sede_id", filtro.sedeId);
+    if (filtro.profesion) q = q.eq("especialidad", filtro.profesion);
     if (filtro.busqueda?.trim()) {
       const b = filtro.busqueda.trim().replace(/[%_,()]/g, " ").trim();
       if (b) q = q.or(`nombre.ilike.%${patronSinTildes(b)}%,especialidad.ilike.%${patronSinTildes(b)}%,email.ilike.%${b}%`);
@@ -142,6 +147,24 @@ export async function listarStaff(
     if (error) return { ok: false, error: error.message };
     const propietarioId = negocioDueno?.owner_user_id ?? null;
 
+    // Servicios asignados a los profesionales de esta página (una sola consulta; RLS decide qué se ve).
+    const idsStaff = (data ?? []).map((r) => r.staff_id!).filter(Boolean);
+    const serviciosPorStaff = new Map<string, string[]>();
+    if (idsStaff.length > 0) {
+      const { data: asignados } = await supabase
+        .from("staff_servicio")
+        .select("staff_id, servicio:servicio_id (nombre, estado, negocio_id)")
+        .in("staff_id", idsStaff);
+      for (const a of asignados ?? []) {
+        const sv = a.servicio as unknown as { nombre: string; estado: string; negocio_id: string } | null;
+        if (!sv || sv.estado !== "ACTIVO" || sv.negocio_id !== filtro.negocioId) continue;
+        const arr = serviciosPorStaff.get(a.staff_id) ?? [];
+        arr.push(sv.nombre);
+        serviciosPorStaff.set(a.staff_id, arr);
+      }
+      for (const arr of serviciosPorStaff.values()) arr.sort((x, y) => x.localeCompare(y, "es"));
+    }
+
     // La vista hace join/left join sobre columnas que en la práctica nunca
     // son null (vinculo_id, staff_id, nombre, es_guardian, estado vienen de
     // un `join` interno, no de un `left join`) — Postgres igual las tipa
@@ -163,6 +186,7 @@ export async function listarStaff(
       nivel: r.nivel,
       esAdmin: r.es_admin ?? false,
       prestaServicios: r.presta_servicios ?? true,
+      servicios: serviciosPorStaff.get(r.staff_id!) ?? [],
       rol: derivarRolEquipo({
         esPropietario: propietarioId !== null && r.staff_id === propietarioId,
         esAdmin: r.es_admin ?? false,

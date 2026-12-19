@@ -9,8 +9,10 @@ import { Input } from "@/components/ui/input";
 import type { PermisosPanel } from "@/lib/auth/resolver-contexto";
 import { ETIQUETA_ROL, type RolAsignable } from "@/lib/auth/roles-equipo";
 import { useEnLinea } from "@/lib/hooks/use-en-linea";
+import { Plus, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DirectorioStaffEscritorio } from "./directorio-staff";
 import {
   cancelarInvitacion,
   listarStaff,
@@ -59,6 +61,7 @@ export function ListaStaff({
   negocioId,
   sedeIdFijo,
   sedes,
+  profesiones = [],
   permisos,
   avisoCupo = null,
   resumenCupo = null,
@@ -73,6 +76,8 @@ export function ListaStaff({
   /** Guardian: su única sede — el filtro de sede no aplica, siempre queda fijo. */
   sedeIdFijo: string | null;
   sedes: { id: string; nombre: string }[];
+  /** Profesiones (especialidades) distintas del equipo, para el filtro de escritorio. */
+  profesiones?: string[];
   permisos: PermisosPanel;
   /** Texto de «equipo completo» si el plan ya no admite más profesionales; null si hay cupo. */
   avisoCupo?: string | null;
@@ -171,8 +176,8 @@ export function ListaStaff({
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-[22px] font-bold uppercase text-text">Staff</h1>
-          <p className="mt-1 text-[12.5px] text-text-muted">
+          <h1 className="font-display text-[22px] font-bold uppercase text-text md:text-[34px] md:normal-case md:leading-none">Staff</h1>
+          <p className="mt-1 text-[12.5px] text-text-muted md:mt-2 md:text-[15px]">
             {total} persona{total === 1 ? "" : "s"} en el equipo{resumenCupo ? ` · ${resumenCupo}` : ""}
           </p>
         </div>
@@ -180,25 +185,28 @@ export function ListaStaff({
           {puedeContratarAdicionales ? (
             <Link
               href="/panel/staff/adicionales"
-              className="shrink-0 border-2 border-border px-4 py-2.5 text-[12.5px] font-bold uppercase text-text hover:bg-text hover:text-bg"
+              className="shrink-0 border-2 border-border px-4 py-2.5 text-[12.5px] font-bold uppercase text-text hover:bg-text hover:text-bg md:flex md:h-12 md:items-center md:gap-2 md:rounded-xl md:border md:border-border-subtle md:bg-surface md:px-5 md:text-[14px] md:normal-case md:shadow-sm md:hover:bg-surface md:hover:text-text md:hover:border-accent/50"
             >
+              <UserPlus className="hidden h-5 w-5 md:block" aria-hidden />
               Agregar barberos adicionales
             </Link>
           ) : null}
           {permisos.invitarStaff ? (
             <Link
               href="/panel/staff/nuevo"
-              className="shrink-0 rounded-none bg-accent px-4 py-2.5 text-[12.5px] font-bold text-ink hover:bg-accent-hover"
+              className="shrink-0 rounded-none bg-accent px-4 py-2.5 text-[12.5px] font-bold text-ink hover:bg-accent-hover md:flex md:h-12 md:items-center md:gap-2 md:rounded-xl md:px-5 md:text-[14px] md:normal-case md:shadow-sm"
             >
-              + INVITAR AL EQUIPO
+              <Plus className="hidden h-5 w-5 md:block" aria-hidden />
+              <span className="md:hidden">+ INVITAR AL EQUIPO</span>
+              <span className="hidden md:inline">Invitar al equipo</span>
             </Link>
           ) : null}
         </div>
       </div>
 
       {avisoCupo ? (
-        <Card className="mb-4 border-accent bg-app">
-          <p className="text-[12.5px] leading-relaxed text-text-muted">{avisoCupo}</p>
+        <Card className="mb-4 border-accent bg-app md:rounded-2xl md:border md:bg-accent-soft md:px-5 md:py-4">
+          <p className="text-[12.5px] leading-relaxed text-text-muted md:text-[14px] md:text-text">{avisoCupo}</p>
           <Link href={puedeContratarAdicionales ? "/panel/staff/adicionales" : "/panel/suscripcion"} className="mt-2 inline-block text-[12px] font-bold uppercase text-accent">
             {puedeContratarAdicionales ? aplicarTerminologia("Agregar barberos adicionales", tm) : "Ver mi plan"}
           </Link>
@@ -252,6 +260,7 @@ export function ListaStaff({
         </section>
       ) : null}
 
+      <div className="md:hidden">
       <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-border-subtle bg-surface p-3.5">
         <Input
           placeholder="Buscar por nombre, profesión o correo..."
@@ -367,6 +376,16 @@ export function ListaStaff({
           ) : null}
         </>
       )}
+      </div>
+      <DirectorioStaffEscritorio
+        negocioId={negocioId}
+        sedeIdFijo={sedeIdFijo}
+        sedes={sedes}
+        profesiones={profesiones}
+        totalEquipo={totalInicial}
+        autorizaciones={autorizaciones}
+        puedeContratarAdicionales={puedeContratarAdicionales}
+      />
     </div>
   );
 }

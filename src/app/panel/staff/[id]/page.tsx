@@ -95,6 +95,7 @@ export default async function StaffDetallePage(props: PageProps<"/panel/staff/[i
       // Sedes donde todas las filas son heredadas: la persona no tiene horario propio allí.
       const heredanDeSede = [...new Set((filas ?? []).map((f) => f.sede_id))].filter((sid) => (filas ?? []).filter((f) => f.sede_id === sid).every((f) => f.heredado));
       bloqueHorario = (
+        <div id="horario" className="scroll-mt-24">
         <HorarioDelStaff
           vinculoId={id}
           nombre={staff.nombre ?? "Esta persona"}
@@ -104,6 +105,7 @@ export default async function StaffDetallePage(props: PageProps<"/panel/staff/[i
           heredanDeSede={heredanDeSede}
           serviciosAsignados={serviciosAsignables ? serviciosAsignables.filter((s) => s.asignado).length : null}
         />
+        </div>
       );
     }
   }
