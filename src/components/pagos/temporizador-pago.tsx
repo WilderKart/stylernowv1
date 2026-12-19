@@ -97,7 +97,12 @@ export function TemporizadorPago({ reservaId, inicial, vapidPublica }: { reserva
   const ultima = useRef(0);
   const enCurso = useRef(false);
   const yaRedirigido = useRef(false);
-// Al montar: mide el desfase real contra la hora del servidor recibida en el HTML y pinta con el reloj del navegador.  useEffect(() => {    const t = setTimeout(() => { setDesfase(desfaseReloj(inicial.ahoraMs, Date.now())); setAhora(Date.now()); }, 0);    return () => clearTimeout(t);  // eslint-disable-next-line react-hooks/exhaustive-deps  }, []);
+  // Al montar: mide el desfase real contra la hora del servidor recibida en el HTML y pinta con el reloj del navegador.
+  useEffect(() => {
+    const t = setTimeout(() => { setDesfase(desfaseReloj(inicial.ahoraMs, Date.now())); setAhora(Date.now()); }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sincronizar = useCallback(async (forzar = false) => {
     if (enCurso.current || !puedeConsultar(ultima.current, Date.now(), MIN_ENTRE_CONSULTAS_MS, forzar)) return;
