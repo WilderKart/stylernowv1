@@ -15,3 +15,6 @@ Decisión del propietario: Wompi (llaves propias de cada barbería, comisión 0 
 
 ## Textos legales
 Integrados y publicados por la migración 251 (TERMINOS 6, POLITICA_DATOS 4); detalle en `docs/legal/BORRADOR_RETIRO_MERCADO_PAGO_2026_12_18.md`. SQL listo para pegar: `docs/planes/PEGAR_EN_SUPABASE_250_251.sql`.
+
+## Limpieza total (migración 252)
+Por decisión del propietario se borra el último pago de Mercado Pago (SANDBOX, rechazado) y sus movimientos de libro, se reemplazan los valores `MERCADOPAGO` de países (CO→BOLD, MX→MANUAL) y restricciones, se retiran las funciones obsoletas y el trigger pasa a llamarse `trg_validar_pasarela_pago`. Se conservan, por ser prueba de auditoría/aceptación legal: `evento_auditoria`, `evidencia_legal` y las versiones anteriores de `texto_legal`. Prueba: `tests/sql/correr_252.sh`.

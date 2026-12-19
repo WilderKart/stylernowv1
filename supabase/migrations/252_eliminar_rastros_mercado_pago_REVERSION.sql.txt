@@ -1,0 +1,2 @@
+-- 252 borra datos (1 pago SANDBOX rechazado y 3 movimientos de libro) y funciones obsoletas: NO es reversible sin respaldo.
+-- Código previo de las funciones: migraciones 119–249 en el historial de git.
