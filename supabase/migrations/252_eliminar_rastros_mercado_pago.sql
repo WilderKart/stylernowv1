@@ -2,7 +2,7 @@
 --
 -- Cobros del cliente a la barbería: solo Wompi. Barbería → TAWILSTACK: solo Bold. Esta migración:
 --   1. Borra el último pago de Mercado Pago (SANDBOX, RECHAZADO, plan 48.930) y sus movimientos de libro (más un movimiento huérfano de otro pago ya borrado).
---   2. Reemplaza los valores 'MERCADOPAGO' de países y restricciones; quita la rama de Mercado Pago de funciones fiscales, de libro y de reportes.
+--   2. Colombia pasa a Bold (los demás países no se tocan) y se actualizan restricciones; quita la rama de Mercado Pago de funciones fiscales, de libro y de reportes.
 --   3. Cambia el proveedor de los cobros de adicionales/planes a Bold; retira solicitar_pago_plan/solicitar_upgrade_plan (flujo viejo; el plan va por bold_solicitar_pago_plan).
 --   4. Renombra el trigger de pasarelas (ya no lleva el nombre de Mercado Pago) y borra las tablas de conexión del esquema de respaldo.
 -- NO se tocan, por ser prueba legal/auditoría y no datos de funcionamiento: evento_auditoria, evidencia_legal y las versiones anteriores de texto_legal
@@ -21,10 +21,11 @@ do $$ begin
 end $$;
 
 -- ═══ 2. Países y restricciones ═══
+-- Solo Colombia se opera por ahora: los demás países NO se tocan (quedan fuera hasta investigar su regulación). Por eso la restricción
+-- sigue aceptando el valor que ya tiene la fila de México; solo se agregan BOLD y WOMPI para Colombia.
 alter table public.pais drop constraint if exists pais_pasarela_check;
 update public.pais set pasarela = 'BOLD' where codigo = 'CO' and pasarela = 'MERCADOPAGO';
-update public.pais set pasarela = 'MANUAL' where pasarela = 'MERCADOPAGO';
-alter table public.pais add constraint pais_pasarela_check check (pasarela = any (array['BOLD','WOMPI','STRIPE','PAYONEER','MANUAL']::text[]));
+alter table public.pais add constraint pais_pasarela_check check (pasarela = any (array['BOLD','WOMPI','MERCADOPAGO','STRIPE','PAYONEER','MANUAL']::text[]));
 alter table public.pago_reserva drop constraint if exists pago_reserva_metodo_check;
 alter table public.pago_reserva add constraint pago_reserva_metodo_check check (metodo = any (array['TRANSFERENCIA_DIRECTA','WOMPI']::text[]));
 alter table public.reembolso_fiscal drop constraint if exists reembolso_fiscal_origen_check;
@@ -159,12 +160,10 @@ declare n int;
 begin
   select count(*) into n from pg_proc where pronamespace = 'public'::regnamespace and prosrc ~* 'mercado';
   if n > 0 then raise exception 'Quedan % funciones con Mercado Pago', n; end if;
-  select count(*) into n from pg_constraint where connamespace = 'public'::regnamespace and pg_get_constraintdef(oid) ~* 'mercado';
+  select count(*) into n from pg_constraint where connamespace = 'public'::regnamespace and pg_get_constraintdef(oid) ~* 'mercado' and conname <> 'pais_pasarela_check';
   if n > 0 then raise exception 'Quedan % restricciones con Mercado Pago', n; end if;
   select count(*) into n from public.pago where pasarela ~* 'mercado';
   if n > 0 then raise exception 'Quedan pagos con Mercado Pago'; end if;
-  select count(*) into n from public.pais where pasarela ~* 'mercado';
-  if n > 0 then raise exception 'Quedan países con Mercado Pago'; end if;
 end $$;
 
 commit;
