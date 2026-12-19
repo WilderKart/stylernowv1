@@ -48,3 +48,20 @@ Retorno del checkout: reservas `/api/pagos/wompi/retorno/{reservaId}`; gift card
 Qué quedó de Mercado Pago (se retira cuando Wompi esté validado con sandbox real): módulo `lib/pagos/mercadopago*`, OAuth y webhooks `/api/webhooks/{mercadopago,pasarela/mercadopago}`, tablas de conexión (244), `crearPreferenciaDePago` (aún referenciada por pantallas de pagos a TAWILSTACK, que la base ya rechaza), modal MP y la pantalla `vista-cobros`. Los `pago` antiguos de Mercado Pago siguen pudiendo cerrarse por su camino viejo (`lib/pagos/cobro-cliente.ts`).
 
 Pruebas: `tests/sql/correr_248.sh` (5 bloques: proveedor, creación con Wompi, rechazo sin Wompi sin residuos, permisos de los tres roles, confirmación de gift card y membresía idempotente).
+
+
+## Validación contra el sandbox REAL de Wompi (2026-12-18)
+
+Hecha con llaves sandbox del propietario (no se guardan en el repositorio). Resultados:
+
+| Suposición | Resultado |
+|---|---|
+| `GET /merchants/{pub}` | 200; devuelve nombre, `accepted_payment_methods` (CARD, NEQUI, PSE, DAVIPLATA, BANCOLOMBIA…) y `acceptance_token` ✔ |
+| «Probar conexión» de la llave privada con `GET /transactions/<inexistente>` | **FALSA**: responde 404 aun con una llave privada inventada (no valida nada). Se cambió a `GET /transactions?reference=…`: 200 con llave válida, 401 con inválida ✔ |
+| «No se puede consultar por referencia» | **FALSA**: `GET /transactions?reference=` existe y funciona con la llave privada. Ahora es el respaldo de `sincronizarWompi` cuando no hay id de transacción |
+| Firma de integridad `SHA-256(ref+centavos+COP[+expiración]+secreto)` | Wompi acepta la correcta y rechaza una mala con 422 «La firma es inválida» ✔ |
+| Web Checkout con `public-key`, `currency`, `amount-in-cents`, `reference`, `signature:integrity`, `redirect-url`, `expiration-time`, `customer-data:email` | Abre sin error: muestra el comercio, el contador de expiración y Tarjeta, Nequi, DaviPlata, PSE, Bancolombia ✔ |
+| Transacción con tarjeta de pruebas y consulta por referencia/id | APPROVED, monto y referencia coinciden ✔ |
+| Cadena completa en la app local (panel → guardar llaves cifradas → probar conexión → activar → cobro → webhook) | pago APROBADO, reserva CONFIRMADA, checksum malo → 401, evento repetido → sin efecto ✔ |
+
+**Aún sin comprobar con Wompi real:** el cuerpo exacto del evento que Wompi envía a la URL de eventos (se probó con el formato de su documentación: `signature.properties` + `timestamp` + secreto). Se verifica al configurar la URL en el panel de Wompi y hacer un pago: el panel de la barbería mostrará «evento recibido». Mientras tanto, el retorno del checkout y el polling confirman el pago por consulta directa.

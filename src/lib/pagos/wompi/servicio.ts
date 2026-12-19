@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { leerCredenciales } from "./credenciales";
-import { CHECKOUT_WOMPI, ErrorWompi, consultarTransaccion, entornoPermitido, type TransaccionWompi } from "./cliente";
+import { CHECKOUT_WOMPI, ErrorWompi, consultarPorReferencia, consultarTransaccion, entornoPermitido, type TransaccionWompi } from "./cliente";
 import { firmaIntegridad } from "./firma";
 
 type Rpc = { rpc: (n: string, a?: object) => Promise<{ data: unknown; error: { message: string } | null }>;
@@ -79,17 +79,18 @@ export async function sincronizarWompi(pagoId: string, transaccionId?: string | 
   const cred = await leerCredenciales(pago.negocio_id);
   if (!cred) return { estado: "SIN_CAMBIOS", motivo: "SIN_CREDENCIALES" };
 
-  let txId = transaccionId ?? null;
-  if (!txId) {   // Wompi no permite consultar por referencia: se usa la transacción que ya vimos en el último intento.
-    const { data: i } = await (createAdminClient() as unknown as { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { not: (c: string, o: string, v: null) => { order: (c: string, o: object) => { limit: (n: number) => Promise<{ data: Array<{ transaccion_id: string }> | null }> } } } } } })
-      .from("wompi_intento").select("transaccion_id").eq("pago_id", pagoId).not("transaccion_id", "is", null).order("n", { ascending: false }).limit(1);
-    txId = i?.[0]?.transaccion_id ?? null;
-  }
-  if (!txId) return { estado: "PENDIENTE" };
-
-  let tx: TransaccionWompi;
-  try { tx = await consultarTransaccion(cred.entorno, cred.llavePrivada, txId); }
-  catch (e) { return { estado: "SIN_CAMBIOS", motivo: e instanceof ErrorWompi ? e.codigo : "WOMPI_ERROR" }; }
+  // Sin id de transacción (webhook que no llegó y retorno sin `?id=`): se busca por la referencia del último intento, que Wompi sí permite consultar.
+  let tx: TransaccionWompi | null = null;
+  try {
+    if (transaccionId) tx = await consultarTransaccion(cred.entorno, cred.llavePrivada, transaccionId);
+    else {
+      const { data: i } = await (createAdminClient() as unknown as { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { order: (c: string, o: object) => { limit: (n: number) => Promise<{ data: Array<{ referencia: string }> | null }> } } } } })
+        .from("wompi_intento").select("referencia").eq("pago_id", pagoId).order("n", { ascending: false }).limit(1);
+      const ref = i?.[0]?.referencia;
+      if (ref) tx = await consultarPorReferencia(cred.entorno, cred.llavePrivada, ref);
+    }
+  } catch (e) { return { estado: "SIN_CAMBIOS", motivo: e instanceof ErrorWompi ? e.codigo : "WOMPI_ERROR" }; }
+  if (!tx) return { estado: "PENDIENTE" };
 
   // La transacción debe pertenecer a un intento de ESTE pago (impide aplicar la transacción de otro pago o de otra barbería).
   const { data: intento } = await (createAdminClient() as unknown as { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { eq: (c: string, v: string) => { maybeSingle: () => Promise<{ data: unknown }> } } } } })

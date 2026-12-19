@@ -1,7 +1,7 @@
 import { vi as vitest } from "vitest";
 vitest.mock("server-only", () => ({}));
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { consultarTransaccion, entornoDeLlavePublica, entornoPermitido, probarCredenciales } from "@/lib/pagos/wompi/cliente";
+import { consultarPorReferencia, consultarTransaccion, entornoDeLlavePublica, entornoPermitido, probarCredenciales } from "@/lib/pagos/wompi/cliente";
 
 afterEach(() => vi.unstubAllGlobals());
 const respuesta = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
@@ -28,8 +28,8 @@ describe("Wompi · probar conexión", () => {
     expect(r.ok).toBe(false);
     expect(f).not.toHaveBeenCalled();
   });
-  it("válida: comercio existe y la llave privada no es rechazada (404 en la transacción de prueba)", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(respuesta(200, { data: { name: "Barbería X" } })).mockResolvedValueOnce(respuesta(404, {})));
+  it("válida: el comercio existe y la consulta por referencia con la llave privada responde 200", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(respuesta(200, { data: { name: "Barbería X" } })).mockResolvedValueOnce(respuesta(200, { data: [] })));
     expect(await probarCredenciales("pub_test_abc", "prv_test_abc")).toEqual({ ok: true, mensaje: "Conexión válida con Barbería X." });
   });
   it("falla si Wompi no reconoce la llave pública o rechaza la privada", async () => {
@@ -41,6 +41,20 @@ describe("Wompi · probar conexión", () => {
   it("falla de forma controlada si Wompi no responde", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("red")));
     expect((await probarCredenciales("pub_test_abc", "prv_test_abc")).ok).toBe(false);
+  });
+});
+
+describe("Wompi · consulta por referencia", () => {
+  it("devuelve la transacción de esa referencia y null si aún no hay", async () => {
+    const tx = { id: "tx-9", reference: "SN-abc-1", status: "APPROVED", amount_in_cents: 100, currency: "COP" };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(respuesta(200, { data: [tx] })));
+    expect((await consultarPorReferencia("SANDBOX", "prv_test_x", "SN-abc-1"))?.id).toBe("tx-9");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(respuesta(200, { data: [] })));
+    expect(await consultarPorReferencia("SANDBOX", "prv_test_x", "SN-abc-1")).toBeNull();
+  });
+  it("una llave privada inválida (401) lanza; no se confunde con «sin transacción»", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(respuesta(401, {})));
+    await expect(consultarPorReferencia("SANDBOX", "prv_test_mala", "SN-abc-1")).rejects.toThrow("WOMPI_LLAVE_PRIVADA_RECHAZADA");
   });
 });
 

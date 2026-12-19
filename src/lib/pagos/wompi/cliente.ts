@@ -55,12 +55,23 @@ export async function consultarTransaccion(entorno: EntornoWompi, llavePrivada: 
   return data;
 }
 
+/** Busca por referencia (la del intento) con la llave PRIVADA; devuelve la transacción más reciente o null si aún no hay ninguna. */
+export async function consultarPorReferencia(entorno: EntornoWompi, llavePrivada: string, referencia: string): Promise<TransaccionWompi | null> {
+  if (!/^[A-Za-z0-9_-]{3,80}$/.test(referencia)) throw new ErrorWompi("REFERENCIA_INVALIDA");
+  const { http, json } = await pedir(entorno, `/transactions?reference=${encodeURIComponent(referencia)}`, llavePrivada);
+  if (http === 401 || http === 403) throw new ErrorWompi("WOMPI_LLAVE_PRIVADA_RECHAZADA", http);
+  const lista = (json as { data?: TransaccionWompi[] } | null)?.data;
+  if (http !== 200 || !Array.isArray(lista)) throw new ErrorWompi("WOMPI_RESPUESTA_INVALIDA", http);
+  return lista.find((t) => t.reference === referencia) ?? null;
+}
+
 export interface ResultadoPrueba { ok: boolean; mensaje: string }
 
 /**
  * «Probar conexión»: valida contra Wompi lo que Wompi permite validar.
  *  - Llave pública: GET /merchants/{pub} debe devolver el comercio (si no existe, 404).
- *  - Llave privada: una consulta a una transacción inexistente responde 404 si la llave es válida y 401/403 si no.
+ *  - Llave privada: GET /transactions?reference=… responde 200 (lista vacía) con una llave válida y 401 con una inválida. OJO: consultar una
+ *    transacción inexistente NO sirve para esto (verificado en el sandbox real: responde 404 aunque la llave sea falsa).
  * Los secretos de integridad y de eventos NO se pueden validar a distancia: el de eventos queda comprobado con el primer webhook firmado.
  */
 export async function probarCredenciales(llavePublica: string, llavePrivada: string): Promise<ResultadoPrueba> {
@@ -72,9 +83,9 @@ export async function probarCredenciales(llavePublica: string, llavePrivada: str
     const comercio = await pedir(entorno, `/merchants/${encodeURIComponent(llavePublica)}`);
     const data = (comercio.json as { data?: { name?: string; presigned_acceptance?: unknown } } | null)?.data;
     if (comercio.http !== 200 || !data) return { ok: false, mensaje: "Wompi no reconoce esa llave pública." };
-    const privada = await pedir(entorno, "/transactions/00000-0000000000-00000", llavePrivada);
+    const privada = await pedir(entorno, "/transactions?reference=SN-PRUEBA-DE-CONEXION", llavePrivada);
     if (privada.http === 401 || privada.http === 403) return { ok: false, mensaje: "Wompi rechazó la llave privada." };
-    if (privada.http >= 500) return { ok: false, mensaje: "Wompi no respondió bien. Intenta de nuevo en unos minutos." };
+    if (privada.http !== 200) return { ok: false, mensaje: "Wompi no respondió bien. Intenta de nuevo en unos minutos." };
     return { ok: true, mensaje: `Conexión válida${data.name ? ` con ${data.name}` : ""}.` };
   } catch {
     return { ok: false, mensaje: "No pudimos comunicarnos con Wompi. Intenta de nuevo." };
