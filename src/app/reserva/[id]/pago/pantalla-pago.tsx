@@ -13,7 +13,8 @@ import {
 } from "@/app/lealtad/ui-cliente";
 import { Status } from "@/components/brutal";
 import { Button } from "@/components/ui/button";
-import { Check, ChevronDown, Clock, Info, ShieldCheck, Store, Wallet } from "lucide-react";
+import { CalendarCheck, Check, ChevronDown, CircleDollarSign, Clock, Info, Lock, ShieldCheck, Star, Store, Wallet } from "lucide-react";
+import Image from "next/image";
 import { formatCOP } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
@@ -85,6 +86,8 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
   const [intento, setIntento] = useState(false);
   const zonaAceptar = useRef<HTMLDivElement>(null);
   const [pagaTodoDirecto, setPagaTodoDirecto] = useState(false);
+  /** El pago manual llega plegado cuando hay pago en línea; si la barbería no tiene Wompi es la única vía y llega abierto. */
+  const [abiertaManual, setAbiertaManual] = useState(!resumen.cobraEnLinea);
   /** Pago en línea: el servidor crea el cobro en la cuenta de la barbería y devuelve la URL del checkout de Wompi. */
   async function pagarEnLinea() {
     if (!acepta) return faltaAceptar();
@@ -134,8 +137,10 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
       : "Antes de reservar, acepta la información de «Sobre tu pago».";
 
   return (
-    <Pantalla>
+    <Pantalla className="lg:max-w-[1180px]">
       <Top titulo={t("pago.top")} volverA={volverA} />
+      <div className="lg:grid lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:px-6">
+      <div className="min-w-0">
       <div className={`p-steps ${estilos.pasos}`} aria-label={t("pago.pasos")}>
         <span className="is-done">{t("pago.p1")}</span>
         <span className="is-done">{t("pago.p2")}</span>
@@ -263,31 +268,119 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
         ) : null}
       </div>
 
-      {resumen.directo && resumen.negocioId ? (
-        <PagoDirecto reservaId={resumen.reservaId} negocioId={resumen.negocioId} montoSena={resumen.montoSena} montoTotal={resumen.montoTotal} medios={resumen.directo} acepta={acepta} aceptaInfo={aceptaInfo} pagaTodo={pagaTodoDirecto} onFaltaAceptar={faltaAceptar} />
-      ) : null}
+      </div>
 
-      {resumen.cobraEnLinea ? (
-        <div className="px-4 pt-4">
-          <Filas>
-            <Fila
-              icono={<ShieldCheck aria-hidden className="size-5" />}
-              titulo="Paga en línea"
-              meta="Tarjeta, PSE o Nequi con Wompi. El pago llega directo a la cuenta del negocio; StylerNow no lo retiene."
-              derecha={<span className="sn-price">{formatCOP(aPagarAhora)}</span>}
-            />
-          </Filas>
-          <Button size="lg" className="mt-2 w-full" loading={iniciando} disabled={iniciando} onClick={pagarEnLinea}>
-            Pagar {formatCOP(aPagarAhora)} en línea
-          </Button>
-        </div>
-      ) : null}
+      {/* Columna derecha en escritorio: pago en línea (recomendado) y, plegado, el pago manual. */}
+      <div className="min-w-0 pt-3 lg:pt-4">
+        {resumen.cobraEnLinea ? (
+          <>
+            <section className={`mx-4 border-2 border-signal/60 bg-bg p-4 lg:mx-0 lg:p-5 ${estilos.r16}`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-signal px-2.5 py-1 text-[11px] font-bold tracking-wide text-paper uppercase">
+                  <Star aria-hidden className="size-3" fill="currentColor" />
+                  Recomendado
+                </span>
+                <span className="inline-flex items-center gap-1 text-[12px] text-text-muted">
+                  <Lock aria-hidden className="size-3.5" />
+                  Pago seguro
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+                <div className="min-w-0">
+                  <h2 className="m-0 text-[22px] leading-tight font-bold normal-case">Pagar en línea</h2>
+                  <p className="m-0 mt-0.5 font-sans text-[13px] text-text-muted normal-case">Confirmación inmediata con tarjeta, PSE o Nequi.</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Medios aceptados: Visa, Mastercard, PSE y Nequi">
+                    {["VISA", "Mastercard", "PSE"].map((m) => (
+                      <span key={m} className={`inline-flex h-9 items-center border border-border bg-white px-3 text-[13px] font-extrabold text-ink ${estilos.r8}`}>{m}</span>
+                    ))}
+                    <span className={`inline-flex h-9 items-center border border-border bg-white px-2 ${estilos.r8}`}>
+                      <Image src="/pagos/nequi.webp" alt="Nequi" width={24} height={24} className="size-6" />
+                    </span>
+                  </div>
+                </div>
+                <Button size="lg" className="w-full lg:w-auto" loading={iniciando} disabled={iniciando} onClick={pagarEnLinea}>
+                  Pagar {formatCOP(aPagarAhora)} →
+                </Button>
+              </div>
+              <p className="m-0 mt-3 font-sans text-[12px] leading-snug text-text-muted normal-case">
+                El pago llega directo a la cuenta del negocio con Wompi; StylerNow no lo retiene.
+              </p>
+            </section>
 
-      {error ? (
-        <div className="px-4 pt-4">
-          <ErrorAviso>{error}</ErrorAviso>
-        </div>
-      ) : null}
+            <ul className="m-0 mx-4 mt-3 hidden list-none grid-cols-3 gap-3 border border-border p-3 lg:mx-0 lg:grid">
+              {[
+                { i: <ShieldCheck aria-hidden className="size-6" />, t: "Reserva protegida", d: "Tu cupo queda asegurado al instante" },
+                { i: <Clock aria-hidden className="size-6" />, t: "Sin filas ni esperas", d: "Llega directo a la hora de tu cita" },
+                { i: <Lock aria-hidden className="size-6" />, t: "Pagos encriptados", d: "Tus datos financieros están 100% seguros" },
+              ].map((b) => (
+                <li key={b.t} className="flex items-start gap-2">
+                  <span className="flex-none text-signal">{b.i}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-bold">{b.t}</span>
+                    <span className="block font-sans text-[11.5px] leading-snug text-text-muted normal-case">{b.d}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+
+        {resumen.directo && resumen.negocioId ? (
+          <>
+            {resumen.cobraEnLinea ? (
+              <div className="mx-4 my-4 flex items-center gap-3 lg:mx-0" role="separator">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-[13px] font-bold text-text-muted">ó Prefieres otro método de pago</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+            ) : null}
+            <section className={`mx-4 border-2 border-ink lg:mx-0 ${estilos.r16}`}>
+              <button
+                type="button"
+                aria-expanded={abiertaManual}
+                aria-controls="pago-manual"
+                onClick={() => setAbiertaManual((v) => !v)}
+                className="flex h-auto min-h-0 w-full items-center gap-3 border-0 bg-transparent p-4 text-left leading-tight tracking-normal normal-case shadow-none"
+              >
+                <CircleDollarSign aria-hidden className="size-9 flex-none text-signal" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[18px] font-bold text-text">Pago manual (transferencia u otros medios)</span>
+                  <span className="mt-0.5 block font-sans text-[12.5px] font-normal text-text-muted">
+                    Si prefieres pagar por transferencia, Nequi, Daviplata o con otro medio, realiza el pago y sube tu comprobante.
+                  </span>
+                </span>
+                <ChevronDown aria-hidden className={`size-6 flex-none transition-transform ${abiertaManual ? "rotate-180" : ""}`} />
+              </button>
+            </section>
+            {/* Montado siempre (solo oculto) para no perder el comprobante ni lo digitado al plegar. */}
+            <div id="pago-manual" hidden={!abiertaManual} className="lg:-mx-4">
+              <PagoDirecto reservaId={resumen.reservaId} negocioId={resumen.negocioId} montoSena={resumen.montoSena} montoTotal={resumen.montoTotal} medios={resumen.directo} acepta={acepta} aceptaInfo={aceptaInfo} pagaTodo={pagaTodoDirecto} onFaltaAceptar={faltaAceptar} />
+            </div>
+            {!abiertaManual ? (
+              <div className={`relative mx-4 mt-4 hidden overflow-hidden lg:mx-0 lg:block ${estilos.r16}`}>
+                <Image src="/images/reserva-banner.webp" alt="" width={2172} height={724} sizes="(min-width: 1024px) 680px, 0px" className="h-auto w-full" />
+                <div className="absolute inset-y-0 left-0 flex w-[58%] flex-col justify-center gap-2 pl-[5%]">
+                  <CalendarCheck aria-hidden className="size-[clamp(22px,2.6vw,36px)] text-signal" strokeWidth={1.8} />
+                  <p className="m-0 font-sans text-[clamp(18px,2.3vw,30px)] leading-[1.05] font-extrabold tracking-tight text-white normal-case">
+                    Reserva tu servicio <span className="text-signal">desde donde estés</span>
+                  </p>
+                  <p className="m-0 font-sans text-[clamp(11px,1.15vw,15px)] leading-snug text-white/85 normal-case">
+                    Asegura tu cita en tu barbería favorita, rápido, fácil y sin complicaciones.
+                  </p>
+                  <span className="mt-1 h-[3px] w-16 rounded-full bg-signal" />
+                </div>
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
+        {error ? (
+          <div className="px-4 pt-4 lg:px-0">
+            <ErrorAviso>{error}</ErrorAviso>
+          </div>
+        ) : null}
+      </div>
+      </div>
 
       <div className="flex-1" />
       {/* Un solo botón de pago, deshabilitado tras el primer tap (05-API/01_Standards.md). */}
