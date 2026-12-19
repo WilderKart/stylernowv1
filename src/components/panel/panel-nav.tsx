@@ -122,6 +122,7 @@ function PanelNavClasica({ rol, prestaServicios = false }: { rol: RolPanel; pres
                     { href: "/panel/reportes", etiqueta: "Reportes" },
                     { href: "/panel/politica", etiqueta: "Anticipo y cancelaciones" },
                     { href: "/panel/cobros", etiqueta: "Pago en línea (Wompi)" },
+                    { href: "/panel/devoluciones", etiqueta: "Devoluciones" },
                     { href: "/panel/pagos", etiqueta: "Medios de pago" },
                     { href: "/panel/suscripcion", etiqueta: "Mi Plan" },
                   ],

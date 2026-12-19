@@ -3,7 +3,6 @@ import { procesarNotificacionesCumplimiento } from "@/lib/cumplimiento/notificac
 import { ejecutarFacturacion } from "@/lib/facturacion/ejecutar";
 import { ejecutarCicloFE } from "@/lib/fe/ciclo";
 import { procesarOutbox } from "@/lib/notificaciones/worker";
-import { procesarReembolsosPendientes } from "@/lib/pagos/reembolsos";
 import { reconciliarCobrosWompi } from "@/lib/pagos/wompi/reconciliar";
 import { reconciliarCobrosBold } from "@/lib/pagos/bold/servicio";
 import { ejecutarCicloSuscripciones } from "@/lib/planes/ciclo-suscripciones";
@@ -136,7 +135,6 @@ export async function GET(request: NextRequest) {
     if (error) throw new Error(error.message);
     return data;
   });
-  resultado.reembolsos = await ejecutarTarea("reembolsos", async () => procesarReembolsosPendientes(50));
   resultado.notificaciones = await ejecutarTarea("notificaciones", async () => procesarOutbox(200));
   resultado.registros_abandonados = await ejecutarTarea("registros_abandonados", async () => {
     const { data, error } = await (admin as unknown as RpcSinTipos).rpc("cuentas_registro_abandonado", { p_horas: 24, p_limite: 50 });

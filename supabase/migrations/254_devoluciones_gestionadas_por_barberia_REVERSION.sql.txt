@@ -1,0 +1,6 @@
+drop trigger if exists trg_notif_reembolso_negocio on public.reembolso;
+drop function if exists public.trg_notif_reembolso_negocio();
+delete from public.notificacion_plantilla where codigo = 'NEGOCIO_DEVOLUCION_PENDIENTE';
+delete from public.notificacion_evento where codigo = 'NEGOCIO_DEVOLUCION_PENDIENTE';
+drop function if exists public.reembolso_confirmar_negocio(uuid, text);
+drop function if exists public.reembolsos_negocio(text);

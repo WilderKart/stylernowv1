@@ -91,6 +91,7 @@ export const RUTAS: RutaRegistro[] = [
   { path: "/panel/whatsapp", publica: false, roles: ["barberia"] },
   { path: "/panel/politica", publica: false, roles: ["barberia"] },
   { path: "/panel/cobros", publica: false, roles: ["barberia"] },
+  { path: "/panel/devoluciones", publica: false, roles: ["barberia"] },
   { path: "/panel/libro", publica: false, roles: ["barberia"] },
 
   // Staff

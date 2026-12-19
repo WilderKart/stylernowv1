@@ -74,6 +74,7 @@ const SECCIONES: Seccion[] = [
   { href: "/panel/ia", titulo: "IA", grupo: "Marketing", claves: "inteligencia artificial asistente sugerencias", nivel: "dueno" },
   { href: "/panel/pagos", titulo: "Medios de pago", grupo: "Finanzas", claves: "cobros pagos directos transferencias nequi daviplata llave cuenta pagos por revisar metodos de pago", nivel: "dueno" },
   { href: "/panel/cobros", titulo: "Pago en línea (Wompi)", grupo: "Finanzas", claves: "wompi conectar cuenta llaves cobros en linea pse tarjeta pago en linea", nivel: "dueno" },
+  { href: "/panel/devoluciones", titulo: "Devoluciones a clientes", grupo: "Finanzas", claves: "devoluciones reembolsos cancelacion devolver dinero cliente wompi", nivel: "dueno" },
   { href: "/panel/libro", titulo: "Libro contable", grupo: "Finanzas", claves: "libro contable movimientos ingresos egresos", nivel: "dueno" },
   { href: "/panel/wallet", titulo: "Wallet", grupo: "Finanzas", claves: "wallet saldo billetera retiros", nivel: "dueno" },
   { href: "/panel/reportes", titulo: "Reportes", grupo: "Finanzas", claves: "reportes estadisticas ingresos ranking servicios top resenas", nivel: "guardian" },
