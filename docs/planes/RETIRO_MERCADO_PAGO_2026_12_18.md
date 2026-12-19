@@ -13,5 +13,5 @@ Decisión del propietario: Wompi (llaves propias de cada barbería, comisión 0 
 - **Adicionales barbería → TAWILSTACK** (barberos extra, sedes, Mi Marca, WhatsApp, Ads): siguen apagados; si se activan sin Bold responden «Este pago con Bold todavía no está habilitado».
 - Pruebas SQL: `tests/sql/correr_250.sh`. Los scripts SQL de migraciones anteriores (119–245) que insertan fixtures de Mercado Pago son históricos y solo valen antes de aplicar 250.
 
-## Pendiente de revisión jurídica
-Ver `docs/legal/BORRADOR_RETIRO_MERCADO_PAGO_2026_12_18.md`.
+## Textos legales
+Integrados y publicados por la migración 251 (TERMINOS 6, POLITICA_DATOS 4); detalle en `docs/legal/BORRADOR_RETIRO_MERCADO_PAGO_2026_12_18.md`. SQL listo para pegar: `docs/planes/PEGAR_EN_SUPABASE_250_251.sql`.
