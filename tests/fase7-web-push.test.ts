@@ -148,7 +148,7 @@ describe("Fase 7 · envío Web Push", () => {
     expect(init.body).toBeInstanceOf(Uint8Array);
     const headers = init.headers as Record<string, string>;
     expect(headers.TTL).toBe("86400");
-    expect(headers.Urgency).toBe("normal");
+    expect(headers.Urgency).toBe("high");
     expect(headers["Content-Type"]).toBe("application/octet-stream");
     expect(headers["Content-Encoding"]).toBe("aes128gcm");
     expect(headers.Authorization).toMatch(/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=[\w-]+$/);

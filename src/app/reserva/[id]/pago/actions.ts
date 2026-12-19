@@ -23,7 +23,9 @@ export type ResultadoInicioPago =
  */
 export async function iniciarPagoSena(
   reservaId: string,
-  aceptaPolitica: boolean
+  aceptaPolitica: boolean,
+  /** «Solo anticipo» o «Pago total»: el cliente solo elige; el monto lo fija la base (migración 253). */
+  tipoPago: "ANTICIPO" | "TOTAL" = "ANTICIPO"
 ): Promise<ResultadoInicioPago> {
   const supabase = await createClient();
 
@@ -49,9 +51,9 @@ export async function iniciarPagoSena(
     return { ok: false, mensaje: "No pudimos registrar tu aceptación. Intenta de nuevo." };
   }
 
-  const { data: pago, error } = await supabase.rpc("crear_pago_sena", {
-    p_reserva_id: reservaId,
-  });
+  const { data: pago, error } = await (supabase as unknown as {
+    rpc: (n: string, a: object) => Promise<{ data: { id: string; pasarela?: string | null } | null; error: { message: string } | null }>;
+  }).rpc("crear_pago_sena", tipoPago === "TOTAL" ? { p_reserva_id: reservaId, p_tipo_pago: "TOTAL" } : { p_reserva_id: reservaId });
 
   if (error) {
     if (error.message.includes("PAGO_YA_PROCESADO")) {

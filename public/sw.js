@@ -12,7 +12,7 @@
  * nombre (_next/static, inmutables por definición de Next.js).
  */
 
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE_SHELL = `stylernow-shell-${VERSION}`;
 
 // Nunca cachear estas rutas, aunque coincidan por método/origen: son siempre
@@ -56,25 +56,33 @@ self.addEventListener("push", (event) => {
   const ruta = rutaSegura(datos.ruta);
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
-      // Si ya estás mirando justo esa pantalla, la app te lo muestra y suena sola: no se duplica con otra notificación.
-      const viendola = ventanas.some((v) => {
-        if (v.visibilityState !== "visible" || !v.url.startsWith(self.location.origin)) return false;
+      // Si ya estás mirando justo esa pantalla (ventana visible Y con foco), no se repite con una notificación del sistema: se le pide a la
+      // página que lo muestre con sonido, vibración y un aviso en pantalla (componente AvisosGlobales).
+      const viendola = ventanas.filter((v) => {
+        if (v.visibilityState !== "visible" || !v.focused || !v.url.startsWith(self.location.origin)) return false;
         try {
           return new URL(v.url).pathname === ruta;
         } catch {
           return false;
         }
       });
-      if (viendola) return undefined;
+      if (viendola.length > 0) {
+        viendola.forEach((v) => v.postMessage({ tipo: "sn-push", id: datos.id, titulo, cuerpo, ruta }));
+        return undefined;
+      }
       return self.registration.showNotification(titulo, {
         body: cuerpo,
         icon: "/icons/icon-192.png",
         badge: "/icons/icon-192.png",
         // Con tag, el sistema agrupa; renotify hace que vuelva a sonar y vibrar aunque ya hubiera una igual.
-        tag: typeof datos.id === "string" ? datos.id : undefined,
-        renotify: typeof datos.id === "string",
+        tag: typeof datos.id === "string" ? datos.id : "stylernow",
+        renotify: true,
         silent: false,
-        vibrate: [200, 100, 200],
+        // Se queda en pantalla hasta que la persona la atienda (flujo en vivo: pago, confirmación, cita).
+        requireInteraction: true,
+        // Vibración larga y reconocible (Android; iOS no la permite). El sonido es el predeterminado del sistema para notificaciones.
+        vibrate: [300, 120, 300, 120, 600],
+        actions: [{ action: "abrir", title: "Abrir" }],
         timestamp: Date.now(),
         data: { ruta },
       });

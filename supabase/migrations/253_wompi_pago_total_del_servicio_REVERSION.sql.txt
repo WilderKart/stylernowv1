@@ -1,0 +1,3 @@
+-- Reversión de 253: vuelve a crear_pago_sena(uuid) de la migración 249 (siempre el anticipo) y _anticipo_descontado_reserva de la 229.
+drop function if exists public.crear_pago_sena(uuid, text);
+-- Re-aplicar crear_pago_sena de 249_wompi_unico_canal_cobros_cliente.sql y _anticipo_descontado_reserva de su definición anterior.

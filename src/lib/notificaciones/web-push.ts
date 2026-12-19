@@ -165,7 +165,9 @@ export async function enviarPushA(
       signal: AbortSignal.timeout(10_000),
       headers: {
         TTL: "86400",
-        Urgency: "normal",
+        // "high": el push service lo entrega de inmediato aunque el teléfono esté en reposo (con "normal" Android/iOS lo retienen
+        // hasta que el equipo despierta, y el aviso llega minutos tarde). Todos los avisos de StylerNow son de flujo en vivo (reserva, pago, cita).
+        Urgency: "high",
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "aes128gcm",
         Authorization: `vapid t=${jwt}, k=${claves.publicaB64}`,

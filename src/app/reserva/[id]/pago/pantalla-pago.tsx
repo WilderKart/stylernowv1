@@ -90,7 +90,7 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
     if (!acepta) return faltaAceptar();
     setIniciando(true);
     setError(null);
-    const r = await iniciarPagoSena(resumen.reservaId, acepta);
+    const r = await iniciarPagoSena(resumen.reservaId, acepta, pagaTodoDirecto ? "TOTAL" : "ANTICIPO");
     if (!r.ok) {
       setIniciando(false);
       if (r.yaPagada) return router.replace(`/reserva/${resumen.reservaId}`);
@@ -171,7 +171,7 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
       </div>
 
       {/* El método se elige primero; el resumen de abajo (anticipo / en el local) cambia según la elección. */}
-      {resumen.directo && resumen.negocioId && resumen.montoTotal > resumen.montoSena ? (
+      {(resumen.directo || resumen.cobraEnLinea) && resumen.negocioId && resumen.montoTotal > resumen.montoSena ? (
         <SelectorModoPago
           modo={pagaTodoDirecto ? "TOTAL" : "ANTICIPO"}
           onChange={(m) => setPagaTodoDirecto(m === "TOTAL")}
@@ -274,11 +274,11 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
               icono={<ShieldCheck aria-hidden className="size-5" />}
               titulo="Paga en línea"
               meta="Tarjeta, PSE o Nequi con Wompi. El pago llega directo a la cuenta del negocio; StylerNow no lo retiene."
-              derecha={<span className="sn-price">{formatCOP(resumen.montoSena)}</span>}
+              derecha={<span className="sn-price">{formatCOP(aPagarAhora)}</span>}
             />
           </Filas>
           <Button size="lg" className="mt-2 w-full" loading={iniciando} disabled={iniciando} onClick={pagarEnLinea}>
-            Pagar {formatCOP(resumen.montoSena)} en línea
+            Pagar {formatCOP(aPagarAhora)} en línea
           </Button>
         </div>
       ) : null}

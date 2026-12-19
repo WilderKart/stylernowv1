@@ -4,6 +4,7 @@ import { BannerCookies } from "@/components/privacidad/banner-cookies";
 import { IdiomaProvider } from "@/lib/i18n/proveedor";
 import { obtenerIdioma } from "@/lib/i18n/servidor";
 import { PwaManager } from "@/components/pwa/pwa-manager";
+import { AvisosGlobales } from "@/components/notificaciones/avisos-globales";
 import { SistemaCliente } from "@/components/sistema";
 import { Toaster } from "@/components/ui/sonner";
 import type { Metadata, Viewport } from "next";
@@ -111,6 +112,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${archivo.variable} ${spaceMono.variable} ${fraunces.variable} ${cormorant.variable} ${jost.variable} ${sacramento.variable} ${italiana.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-app text-text">
+        <AvisosGlobales />
         <IdiomaProvider idioma={idioma}>{children}</IdiomaProvider>
         <ConfirmHost />
         <SincronizarTema modoInicial={modoTema} />
