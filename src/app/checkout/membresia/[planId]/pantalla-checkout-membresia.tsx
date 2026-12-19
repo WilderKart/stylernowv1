@@ -98,7 +98,7 @@ export function PantallaCheckoutMembresia({ resumen }: { resumen: ResumenCompraM
       <Filas>
         <Fila
           icono={<ShieldCheck aria-hidden className="size-5" />}
-          titulo="Mercado Pago"
+          titulo="Wompi"
           meta={t("co.mp_meta")}
           derecha={
             <Status tone="ok" icon={<Check aria-hidden className="size-3.5" />}>

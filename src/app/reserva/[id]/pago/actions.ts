@@ -1,20 +1,14 @@
 "use server";
 
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
-import { sincronizarPago } from "@/lib/pagos/sincronizar";
-import { CobroWompiNoDisponible, crearCheckoutWompi, sincronizarWompi } from "@/lib/pagos/wompi/servicio";
+import { sincronizarCobroCliente } from "@/lib/pagos/cobro-cliente";
+import { CobroWompiNoDisponible, crearCheckoutWompi } from "@/lib/pagos/wompi/servicio";
 import { MENSAJES_COMPROBANTE, marcarComprobanteVerificado, verificarComprobanteEnServidor } from "@/lib/pagos-directos/comprobante";
 import { traducirErrorPagos } from "@/lib/pagos-directos/errores";
 import { createClient } from "@/lib/supabase/server";
 
-/** Base pública del sitio, usada por back_urls y notification_url de la pasarela. */
+/** Base pública del sitio, usada por la URL de retorno del checkout. */
 function urlSitio() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-}
-
-/** ISO 8601 con offset explícito: Mercado Pago no acepta el sufijo "Z". */
-function isoConOffset(fecha: string) {
-  return new Date(fecha).toISOString().replace("Z", "+00:00");
 }
 
 export type ResultadoInicioPago =
@@ -70,7 +64,7 @@ export async function iniciarPagoSena(
         expirada: true,
       };
     }
-    if (error.message.includes("NEGOCIO_SIN_CUENTA_PAGO")) {
+    if (error.message.includes("NEGOCIO_SIN_CUENTA_PAGO") || error.message.includes("NEGOCIO_SIN_PAGO_EN_LINEA")) {
       return { ok: false, mensaje: "Este negocio todavía no recibe pagos en línea. Contáctalo para confirmar tu cita." };
     }
     if (error.message.includes("POLITICA_NO_ACEPTADA")) {
@@ -81,14 +75,7 @@ export async function iniciarPagoSena(
   if (!pago) return { ok: false, mensaje: "No se pudo iniciar el cobro." };
 
   // Datos de presentación del checkout (el monto ya lo fijó la base, no el cliente).
-  const { data: reserva } = await supabase
-    .from("reserva")
-    .select("expira_at, negocio:negocio_id (nombre)")
-    .eq("id", reservaId)
-    .single();
-
-  const nombreNegocio =
-    (reserva?.negocio as { nombre: string } | null)?.nombre ?? "StylerNow";
+  const { data: reserva } = await supabase.from("reserva").select("expira_at").eq("id", reservaId).single();
 
   const sitio = urlSitio();
 
@@ -103,22 +90,8 @@ export async function iniciarPagoSena(
       });
       return { ok: true, url: w.url, pagoId: pago.id, expiraAt: reserva?.expira_at ?? null };
     }
-    // Se cobra con el token de la cuenta de Mercado Pago DEL NEGOCIO (migración 119): el
-    // anticipo nunca entra a la cuenta de StylerNow. Monto y comisión los fijó la base.
-    const preferencia = await crearPreferenciaDePago({
-      pagoId: pago.id,
-      titulo: `Anticipo · ${nombreNegocio}`,
-      emailPagador: user.email,
-      urlRetorno: `${sitio}/reserva/${reservaId}?desde=pago`,
-      expiraEn: reserva?.expira_at ? isoConOffset(reserva.expira_at) : null,
-    });
-
-    return {
-      ok: true,
-      url: preferencia.url,
-      pagoId: pago.id,
-      expiraAt: reserva?.expira_at ?? null,
-    };
+    // Wompi es el único canal en línea: un anticipo pendiente de otra pasarela (anterior a la 248) no se reutiliza.
+    return { ok: false, mensaje: "Este pago ya no puede continuar en línea. Vuelve a la reserva e inténtalo de nuevo." };
   } catch (e) {
     return {
       ok: false,
@@ -160,8 +133,7 @@ export async function consultarEstadoPago(reservaId: string): Promise<EstadoPago
 
   if (pago && pago.estado === "PENDIENTE") {
     try {
-      if (pago.pasarela === "WOMPI") await sincronizarWompi(pago.id);
-      else await sincronizarPago(pago.id);
+      await sincronizarCobroCliente(pago.id);
       return consultarEstadoLocal(reservaId);
     } catch (e) {
       console.error("[pago] no se pudo reconciliar con la pasarela", e);

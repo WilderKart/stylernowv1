@@ -28,3 +28,23 @@ SQL `tests/sql/wompi_247.sql` (7 bloques OK, 244 sigue OK); Vitest `wompi.test.t
 
 ## Para activar
 Variables ya existentes: `PAGOS_CIFRADO_CLAVE`, `NEXT_PUBLIC_SITE_URL`. Cada barbería carga sus 4 llaves en `/panel/cobros`, pega la URL de eventos en su panel de Wompi, prueba la conexión y activa.
+
+---
+
+## Ampliación 2026-12-18 (migración 248): Wompi, único canal en línea cliente → barbería
+
+Regla definitiva: **barbería → TAWILSTACK = solo Bold** (sin tocar). **Cliente → barbería = Wompi (llaves de la barbería) o pago directo con comprobante** (sin tocar). Mercado Pago ya no crea cobros nuevos.
+
+| Cobro | Estado |
+|---|---|
+| Anticipo / seña | Wompi (`crear_pago_sena`); sin Wompi activo la base responde `NEGOCIO_SIN_PAGO_EN_LINEA` y el cliente solo ve pago directo |
+| Gift card | Wompi (`crear_gift_card`); sin Wompi no se crea ni la tarjeta |
+| Membresía del cliente | Wompi (`suscribirse_membresia`) |
+| Saldo / pago completo / propina | Misma base lista (beneficiario NEGOCIO, trigger de 247, `crearCheckoutWompi` genérico), **pero hoy no existe pantalla de pago en línea**: se cobran en el local (POS) o por pago directo |
+| Productos de inventario | **No existe compra en línea de productos**: el inventario se vende solo en el POS (presencial) |
+
+Retorno del checkout: reservas `/api/pagos/wompi/retorno/{reservaId}`; gift cards y membresías `/api/pagos/wompi/retorno-compra/{pagoId}` (comprueba que el pago es del comprador, confirma contra Wompi con la llave de la barbería y redirige a la pantalla de la compra).
+
+Qué quedó de Mercado Pago (se retira cuando Wompi esté validado con sandbox real): módulo `lib/pagos/mercadopago*`, OAuth y webhooks `/api/webhooks/{mercadopago,pasarela/mercadopago}`, tablas de conexión (244), `crearPreferenciaDePago` (aún referenciada por pantallas de pagos a TAWILSTACK, que la base ya rechaza), modal MP y la pantalla `vista-cobros`. Los `pago` antiguos de Mercado Pago siguen pudiendo cerrarse por su camino viejo (`lib/pagos/cobro-cliente.ts`).
+
+Pruebas: `tests/sql/correr_248.sh` (5 bloques: proveedor, creación con Wompi, rechazo sin Wompi sin residuos, permisos de los tres roles, confirmación de gift card y membresía idempotente).

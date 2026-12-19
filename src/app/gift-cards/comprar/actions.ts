@@ -1,15 +1,16 @@
 "use server";
 import { patronSinTildes } from "@/lib/busqueda/sin-tildes";
 
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { sincronizarCobroCliente } from "@/lib/pagos/cobro-cliente";
 import { leerPagoPropio } from "@/lib/pagos/leer-pago-propio";
-import { sincronizarPago } from "@/lib/pagos/sincronizar";
+import { crearCheckoutWompi } from "@/lib/pagos/wompi/servicio";
 import { createClient } from "@/lib/supabase/server";
 
 const MENSAJES_ERROR: Record<string, string> = {
   MONTO_INVALIDO: "Elige un monto válido.",
   PIN_INVALIDO: "El PIN debe tener al menos 4 dígitos.",
   NEGOCIO_NO_DISPONIBLE: "Ese Negocio no está disponible.",
+  NEGOCIO_SIN_PAGO_EN_LINEA: "Este negocio todavía no recibe pagos en línea, así que no puede vender Gift Cards por ahora.",
 };
 function traducirError(mensaje: string) {
   const clave = Object.keys(MENSAJES_ERROR).find((k) => mensaje.includes(k));
@@ -61,20 +62,12 @@ export async function iniciarCompraGiftCard(datos: DatosCompraGiftCard): Promise
   if (error) return { ok: false, mensaje: traducirError(error.message) };
   if (!pago) return { ok: false, mensaje: "No se pudo iniciar la compra." };
 
-  const { data: negocio } = await supabase.from("negocio").select("nombre").eq("id", datos.negocioId).single();
-
   const sitio = urlSitio();
 
   try {
-    // Monto, comisión y cuenta de cobro salen del `pago` en la base (lib/pagos/cobro.ts).
-    const preferencia = await crearPreferenciaDePago({
-      pagoId: pago.id,
-      titulo: `Gift Card ${negocio?.nombre ?? "StylerNow"}`,
-      emailPagador: user.email,
-      urlRetorno: `${sitio}/gift-cards/comprar?desde=pago&pagoId=${pago.id}`,
-    });
-
-    return { ok: true, url: preferencia.url, pagoId: pago.id };
+    // Wompi con las llaves de la barbería: monto y cuenta de cobro salen del `pago` que fijó la base.
+    const w = await crearCheckoutWompi({ pagoId: pago.id, emailPagador: user.email, urlRetorno: `${sitio}/api/pagos/wompi/retorno-compra/${pago.id}` });
+    return { ok: true, url: w.url, pagoId: pago.id };
   } catch (e) {
     return { ok: false, mensaje: e instanceof Error ? e.message : "La pasarela no respondió. Intenta de nuevo." };
   }
@@ -95,7 +88,7 @@ export async function consultarEstadoCompraGiftCard(pagoId: string): Promise<Est
 
   if (pago.estado === "PENDIENTE") {
     try {
-      await sincronizarPago(pagoId);
+      await sincronizarCobroCliente(pagoId);
     } catch (e) {
       console.error("[gift-cards/comprar] no se pudo reconciliar el pago", e);
     }
