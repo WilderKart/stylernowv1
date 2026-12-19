@@ -1,0 +1,44 @@
+-- Reversión de 248. Primero desactivar cobros Wompi pendientes: no debe haber `pago` con pasarela 'WOMPI' en estado PENDIENTE.
+-- (Los pagos WOMPI ya aprobados se conservan: la reversión no toca el historial.)
+create or replace function public.crear_pago_sena(p_reserva_id uuid)
+returns public.pago language plpgsql security definer set search_path = public as $$
+declare v_cliente uuid := auth.uid(); v_reserva public.reserva; v_pago public.pago;
+begin
+  perform public._exigir_operativo_reserva(p_reserva_id);
+  perform pg_advisory_xact_lock(hashtextextended('sena:' || p_reserva_id::text, 0));
+  if v_cliente is null then raise exception 'NO_AUTENTICADO'; end if;
+  select * into v_reserva from public.reserva where id = p_reserva_id and cliente_id = v_cliente;
+  if not found then raise exception 'RESERVA_NO_ENCONTRADA'; end if;
+  if exists (select 1 from public.pago where reserva_id = p_reserva_id and tipo = 'SENA' and estado = 'APROBADO') then raise exception 'PAGO_YA_PROCESADO'; end if;
+  if v_reserva.estado <> 'PENDIENTE_PAGO' then raise exception 'RESERVA_NO_PAGABLE'; end if;
+  select * into v_pago from public.pago where reserva_id = p_reserva_id and tipo = 'SENA' and estado = 'PENDIENTE' order by created_at desc limit 1;
+  if found then return v_pago; end if;
+  insert into public.pago (reserva_id, negocio_id, tipo, monto, estado, pasarela)
+  values (p_reserva_id, v_reserva.negocio_id, 'SENA', v_reserva.monto_sena, 'PENDIENTE', 'MERCADO_PAGO') returning * into v_pago;
+  return v_pago;
+end $$;
+create or replace function public._pago_proveedor(p public.pago) returns text language sql immutable set search_path = public as
+$$ select case when upper(coalesce(p.pasarela, '')) = 'BOLD' then 'BOLD' else 'MERCADOPAGO' end $$;
+create or replace function public.negocio_cobra_en_linea(p_negocio_id uuid) returns boolean language sql stable security definer set search_path = public as
+$$ select public.negocio_acepta_anticipo(p_negocio_id) or public.negocio_cobra_con_mercadopago(p_negocio_id) $$;
+create or replace function public.trg_bloquear_mercadopago() returns trigger language plpgsql set search_path = public as $$
+declare v text;
+begin
+  if tg_table_name = 'pago' then
+    v := upper(replace(coalesce(new.pasarela, ''), '_', ''));
+    if v = 'MERCADOPAGO' and public.beneficiario_pago(new.tipo) is distinct from 'NEGOCIO' then raise exception 'MERCADOPAGO_SOLO_COBROS_DE_BARBERIA'; end if;
+  end if;
+  return new;
+end $$;
+-- trg_pago_cuenta_cobro: volver a la versión de la migración 119 (sin la rama WOMPI).
+drop function if exists public.negocio_proveedor_en_linea(uuid);
+drop function if exists public.negocio_cobra_con_wompi(uuid);
+drop function if exists public.wompi_intento_actualizar(text, text, text);
+drop function if exists public.wompi_registrar_intento(uuid);
+drop function if exists public.wompi_marcar_eventos_verificados(uuid);
+drop function if exists public.wompi_marcar_verificada(uuid, boolean, text);
+drop function if exists public.wompi_credenciales_borrar(uuid);
+drop function if exists public.wompi_credenciales_activar(uuid, boolean);
+drop function if exists public.wompi_credenciales_estado(uuid);
+drop function if exists public.wompi_credenciales_guardar(uuid, text, text, text, text);
+-- Las tablas guardan secretos y evidencia: se conservan hasta decidir su destino (drop table wompi_intento, wompi_credencial).

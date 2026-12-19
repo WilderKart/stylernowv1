@@ -1,0 +1,7 @@
+-- Reversión de 249: vuelve a Mercado Pago como respaldo en anticipo, gift card y membresía (definiciones de 248/074/054).
+-- (No toca pagos ya creados con WOMPI.)
+create or replace function public.negocio_proveedor_en_linea(p_negocio_id uuid) returns text language sql stable security definer set search_path = public as
+$$ select case when public.negocio_cobra_con_wompi(p_negocio_id) then 'WOMPI' when public.negocio_cobra_con_mercadopago(p_negocio_id) then 'MERCADOPAGO' end $$;
+create or replace function public.negocio_cobra_en_linea(p_negocio_id uuid) returns boolean language sql stable security definer set search_path = public as
+$$ select public.negocio_acepta_anticipo(p_negocio_id) or public.negocio_cobra_con_mercadopago(p_negocio_id) or public.negocio_cobra_con_wompi(p_negocio_id) $$;
+-- crear_pago_sena, crear_gift_card y suscribirse_membresia: volver a aplicar 248 (sena), 074 (gift card) y 054 (membresía).

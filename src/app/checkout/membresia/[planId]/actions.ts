@@ -1,13 +1,14 @@
 "use server";
 
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { sincronizarCobroCliente } from "@/lib/pagos/cobro-cliente";
 import { leerPagoPropio } from "@/lib/pagos/leer-pago-propio";
-import { sincronizarPago } from "@/lib/pagos/sincronizar";
+import { crearCheckoutWompi } from "@/lib/pagos/wompi/servicio";
 import { createClient } from "@/lib/supabase/server";
 
 const MENSAJES_ERROR: Record<string, string> = {
   PLAN_NO_DISPONIBLE: "Este plan ya no está disponible.",
   YA_TIENE_MEMBRESIA_ACTIVA: "Ya tienes una Membresía activa en este Negocio.",
+  NEGOCIO_SIN_PAGO_EN_LINEA: "Este negocio todavía no recibe pagos en línea, así que no puede vender Membresías por ahora.",
 };
 function traducirError(mensaje: string) {
   const clave = Object.keys(MENSAJES_ERROR).find((k) => mensaje.includes(k));
@@ -32,21 +33,12 @@ export async function iniciarCompraMembresia(planId: string): Promise<ResultadoI
   if (error) return { ok: false, mensaje: traducirError(error.message) };
   if (!pago) return { ok: false, mensaje: "No se pudo iniciar la compra." };
 
-  const { data: plan } = await supabase.from("membresia_plan").select("nombre, negocio:negocio_id (nombre)").eq("id", planId).single();
-  const negocio = plan?.negocio as unknown as { nombre: string } | null;
-
   const sitio = urlSitio();
 
   try {
-    // Monto, comisión y cuenta de cobro salen del `pago` en la base (lib/pagos/cobro.ts).
-    const preferencia = await crearPreferenciaDePago({
-      pagoId: pago.id,
-      titulo: `Membresía ${plan?.nombre ?? ""} · ${negocio?.nombre ?? "StylerNow"}`,
-      emailPagador: user.email,
-      urlRetorno: `${sitio}/checkout/membresia/${planId}?desde=pago&pagoId=${pago.id}`,
-    });
-
-    return { ok: true, url: preferencia.url, pagoId: pago.id };
+    // Wompi con las llaves de la barbería: monto y cuenta de cobro salen del `pago` que fijó la base.
+    const w = await crearCheckoutWompi({ pagoId: pago.id, emailPagador: user.email, urlRetorno: `${sitio}/api/pagos/wompi/retorno-compra/${pago.id}` });
+    return { ok: true, url: w.url, pagoId: pago.id };
   } catch (e) {
     return { ok: false, mensaje: e instanceof Error ? e.message : "La pasarela no respondió. Intenta de nuevo." };
   }
@@ -67,7 +59,7 @@ export async function consultarEstadoCompraMembresia(pagoId: string): Promise<Es
 
   if (pago.estado === "PENDIENTE") {
     try {
-      await sincronizarPago(pagoId);
+      await sincronizarCobroCliente(pagoId);
     } catch (e) {
       console.error("[checkout/membresia] no se pudo reconciliar el pago", e);
     }

@@ -4,15 +4,15 @@ import { ETIQUETA_MEDIO } from "@/lib/pagos-directos/medios";
 import type { MediosPago } from "../pagos/actions";
 
 /**
- * Segunda forma de cobrar, junto a Mercado Pago: pago directo por Nequi, Daviplata, llave Bre-B o QR. El cliente transfiere a la
+ * Segunda forma de cobrar, junto a Wompi: pago directo por Nequi, Daviplata, llave Bre-B o QR. El cliente transfiere a la
  * cuenta DEL NEGOCIO y sube su comprobante; el turno queda apartado y la cita se confirma cuando el negocio verifica que el dinero llegó
  * (StylerNow nunca da el pago por hecho ni toca ese dinero). Aquí solo se resume el estado y se lleva a configurarlo.
  */
-export function MediosDirectos({ medios, mercadoPagoConectado, porRevisar }: { medios: MediosPago | null; mercadoPagoConectado: boolean; porRevisar: number }) {
+export function MediosDirectos({ medios, cobraEnLinea, porRevisar }: { medios: MediosPago | null; cobraEnLinea: boolean; porRevisar: number }) {
   const activos = medios?.medios.filter((m) => m.activo) ?? [];
   const configurados = activos.map((m) => ETIQUETA_MEDIO[m.tipo]);
   const directoActivo = activos.length > 0;
-  const puedeCobrar = mercadoPagoConectado || directoActivo;
+  const puedeCobrar = cobraEnLinea || directoActivo;
 
   return (
     <section aria-label="Pago directo" className="mt-6 flex flex-col gap-4">
@@ -22,7 +22,7 @@ export function MediosDirectos({ medios, mercadoPagoConectado, porRevisar }: { m
           <Badge tone={directoActivo ? "success" : "neutral"}>{directoActivo ? "Activo" : "Sin activar"}</Badge>
         </div>
         <p className="text-[13px] text-text-muted">
-          Si no conectas Mercado Pago, tus clientes pueden pagar el anticipo (o el servicio completo) transfiriendo a tu Nequi, Daviplata o llave Bre-B, y subir el
+          Si no activas Wompi, tus clientes pueden pagar el anticipo (o el servicio completo) transfiriendo a tu Nequi, Daviplata o llave Bre-B, y subir el
           comprobante desde su celular. El turno queda apartado y la cita se confirma cuando verificas que el dinero llegó a tu cuenta (en Pagos, dentro del plazo que definas).
         </p>
         {configurados.length > 0 ? (
@@ -44,7 +44,7 @@ export function MediosDirectos({ medios, mercadoPagoConectado, porRevisar }: { m
 
       {!puedeCobrar ? (
         <p role="status" className="border-2 border-danger p-3 text-[13px] font-semibold text-danger">
-          Hoy no tienes cómo cobrar anticipos: tus reservas se confirman sin cobro y el cliente paga todo en el local. Conecta Mercado Pago o activa el pago directo.
+          Hoy no tienes cómo cobrar anticipos: tus reservas se confirman sin cobro y el cliente paga todo en el local. Activa Wompi o el pago directo.
         </p>
       ) : null}
     </section>
