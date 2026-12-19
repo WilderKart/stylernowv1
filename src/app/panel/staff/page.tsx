@@ -18,7 +18,15 @@ export default async function StaffListaPage() {
 
   const cupo = contexto.permisos.invitarStaff ? await obtenerCupoPlan(negocioId) : null;
   const rpc = supabase as unknown as { rpc: (n: string, a: object) => Promise<{ data: unknown }> };
-  const [{ data: sedes }, resListado, resInvitaciones, { data: autorizaciones }] = await Promise.all([
+  let consultaProfesiones = supabase
+    .from("vista_staff_negocio")
+    .select("especialidad")
+    .eq("negocio_id", negocioId)
+    .neq("estado", "RETIRADO")
+    .not("especialidad", "is", null);
+  if (contexto.rol === "GUARDIAN" && contexto.sedeId) consultaProfesiones = consultaProfesiones.eq("sede_id", contexto.sedeId);
+  const [{ data: profesionesData }, { data: sedes }, resListado, resInvitaciones, { data: autorizaciones }] = await Promise.all([
+    consultaProfesiones,
     contexto.rol !== "GUARDIAN"
       ? supabase
           .from("sede")
@@ -34,6 +42,9 @@ export default async function StaffListaPage() {
       ? rpc.rpc("estado_autorizaciones_staff", { p_negocio: negocioId })
       : Promise.resolve({ data: [] }),
   ]);
+  const profesiones = [...new Set((profesionesData ?? []).map((p) => (p.especialidad ?? "").trim()).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, "es")
+  );
   const porStaff: Record<string, AutorizacionStaff> = {};
   for (const f of (autorizaciones ?? []) as Array<Record<string, unknown>>) {
     porStaff[f.staff_id as string] = {
@@ -53,6 +64,7 @@ export default async function StaffListaPage() {
           negocioId={negocioId}
           sedeIdFijo={contexto.rol === "GUARDIAN" ? contexto.sedeId : null}
           sedes={sedes ?? []}
+          profesiones={profesiones}
           permisos={contexto.permisos}
           avisoCupo={cupo ? (textoExcesoStaff(cupo, { esPropietario }) ?? (topeStaffAlcanzado(cupo) ? textoTopeStaff(cupo, { esPropietario }) : null)) : null}
           puedeContratarAdicionales={esPropietario}
