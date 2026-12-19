@@ -27,7 +27,7 @@ export default async function FavoritosPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app pb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom))]">
       <Header autenticado etiqueta={t("fav.etiqueta")} />
-      <main className="mx-auto w-full max-w-5xl flex-1">
+      <main className="mx-auto w-full max-w-5xl lg:max-w-6xl 2xl:max-w-[1400px] flex-1">
         <h1 className="poster-1 px-4 pb-4 pt-3 sm:px-6">
           {t("fav.t1")}
           <br />

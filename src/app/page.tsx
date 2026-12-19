@@ -195,7 +195,7 @@ export default async function HomePage(props: PageProps<"/">) {
       <Header autenticado={Boolean(user)} etiqueta={t("home.etiqueta")} />
 
       <SeleccionMapaProvider>
-      <main className="mx-auto w-full max-w-5xl flex-1">
+      <main className="mx-auto w-full max-w-5xl lg:max-w-6xl 2xl:max-w-[1400px] flex-1">
         {portada ? <Portada /> : null}
 
         <div data-tema-vista={verticalCliente ?? undefined}>

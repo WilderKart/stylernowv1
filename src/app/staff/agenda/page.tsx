@@ -16,7 +16,7 @@ export default async function AgendaStaffPage() {
   const res = await listarMisCitas(desde, hasta);
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-10">
+    <main className="mx-auto w-full max-w-2xl lg:max-w-6xl 2xl:max-w-[1400px] flex-1 px-5 py-8 sm:px-10">
       <h1 className="font-display mb-6 text-[22px] font-bold uppercase text-text">Mi Agenda</h1>
       <VistaAgendaStaff citasIniciales={res.ok ? res.data : []} errorInicial={res.ok ? null : res.error} fechaInicial={hoy} />
     </main>

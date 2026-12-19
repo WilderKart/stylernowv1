@@ -26,7 +26,7 @@ export default async function CatalogoServiciosPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-5xl lg:max-w-6xl 2xl:max-w-[1400px] min-w-0 flex-1 px-4 py-8 sm:px-8">
         <Link href="/panel/servicios" className="text-[12px] font-bold uppercase text-text-muted underline">
           ← Mis servicios
         </Link>

@@ -18,7 +18,7 @@ export function StaffNav({ negocioNombre, esGuardian }: { negocioNombre: string;
   const pathname = usePathname();
   return (
     <nav className="border-b border-border-subtle bg-surface">
-      <div className="mx-auto flex w-full max-w-3xl items-center gap-1 overflow-x-auto px-5 sm:px-10">
+      <div className="mx-auto flex w-full max-w-3xl lg:max-w-6xl 2xl:max-w-[1400px] items-center gap-1 overflow-x-auto px-5 sm:px-10">
         {ITEMS.map((item) => {
           const activo = pathname.startsWith(item.href);
           return (

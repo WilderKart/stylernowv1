@@ -94,7 +94,7 @@ export default async function PanelPage() {
     return (
       <div className="flex min-h-dvh flex-col bg-app">
         <PanelNav rol={contexto.rol} />
-        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-8 sm:px-10">
+        <div className="mx-auto flex w-full max-w-2xl lg:max-w-6xl 2xl:max-w-[1400px] flex-1 flex-col px-5 py-8 sm:px-10">
           <h1 className="font-display mb-1 text-[24px] font-bold uppercase text-text">
             {sede.nombre}
           </h1>

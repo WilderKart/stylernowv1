@@ -16,7 +16,7 @@ export default async function CobrosPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-2xl lg:max-w-6xl 2xl:max-w-[1400px] flex-1 px-4 py-8 sm:px-8">
         {wompi.ok ? <WompiConfig estado={wompi.data} /> : null}
         {wompi.ok ? null : <EmptyState big="Error" title="No pudimos cargar tus cobros" hint={wompi.error} />}
         <MediosDirectos

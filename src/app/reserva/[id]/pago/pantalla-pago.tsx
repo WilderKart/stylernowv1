@@ -137,9 +137,9 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
       : "Antes de reservar, acepta la información de «Sobre tu pago».";
 
   return (
-    <Pantalla className="lg:max-w-[1180px]">
+    <Pantalla className="md:max-w-2xl lg:w-[min(96vw,2000px)] lg:max-w-none 2xl:max-w-none">
       <Top titulo={t("pago.top")} volverA={volverA} />
-      <div className="lg:grid lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:px-6">
+      <div className="lg:grid lg:grid-cols-[minmax(380px,2fr)_minmax(0,3fr)] lg:items-start lg:gap-[clamp(20px,2.2vw,48px)] lg:px-[clamp(8px,1.5vw,32px)]">
       <div className="min-w-0">
       <div className={`p-steps ${estilos.pasos}`} aria-label={t("pago.pasos")}>
         <span className="is-done">{t("pago.p1")}</span>
@@ -357,17 +357,18 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
               <PagoDirecto reservaId={resumen.reservaId} negocioId={resumen.negocioId} montoSena={resumen.montoSena} montoTotal={resumen.montoTotal} medios={resumen.directo} acepta={acepta} aceptaInfo={aceptaInfo} pagaTodo={pagaTodoDirecto} onFaltaAceptar={faltaAceptar} />
             </div>
             {!abiertaManual ? (
-              <div className={`relative mx-4 mt-4 hidden overflow-hidden lg:mx-0 lg:block ${estilos.r16}`}>
-                <Image src="/images/reserva-banner.webp" alt="" width={2172} height={724} sizes="(min-width: 1024px) 680px, 0px" className="h-auto w-full" />
-                <div className="absolute inset-y-0 left-0 flex w-[58%] flex-col justify-center gap-2 pl-[5%]">
-                  <CalendarCheck aria-hidden className="size-[clamp(22px,2.6vw,36px)] text-signal" strokeWidth={1.8} />
-                  <p className="m-0 font-sans text-[clamp(18px,2.3vw,30px)] leading-[1.05] font-extrabold tracking-tight text-white normal-case">
+              <div style={{ containerType: "inline-size" }} className={`relative mx-4 mt-4 hidden overflow-hidden lg:mx-0 lg:block ${estilos.r16}`}>
+                <Image src="/images/reserva-banner.webp" alt="" width={2172} height={724} sizes="(min-width: 1024px) 58vw, 0px" className="h-auto w-full" />
+                {/* El texto se queda sobre la zona oscura de la foto (≈ 36 % izquierdo) y escala con el ancho del banner. */}
+                <div className="absolute inset-y-0 left-0 flex w-[38%] flex-col justify-center gap-[1.2cqw] pl-[5cqw]">
+                  <CalendarCheck aria-hidden className="text-signal" style={{ width: "4cqw", height: "4cqw" }} strokeWidth={1.8} />
+                  <p className="m-0 font-sans leading-[1.05] font-extrabold tracking-tight text-white normal-case" style={{ fontSize: "clamp(15px, 3.6cqw, 44px)" }}>
                     Reserva tu servicio <span className="text-signal">desde donde estés</span>
                   </p>
-                  <p className="m-0 font-sans text-[clamp(11px,1.15vw,15px)] leading-snug text-white/85 normal-case">
+                  <p className="m-0 font-sans leading-snug text-white/85 normal-case" style={{ fontSize: "clamp(10px, 1.5cqw, 17px)" }}>
                     Asegura tu cita en tu barbería favorita, rápido, fácil y sin complicaciones.
                   </p>
-                  <span className="mt-1 h-[3px] w-16 rounded-full bg-signal" />
+                  <span className="h-[3px] w-[7cqw] rounded-full bg-signal" />
                 </div>
               </div>
             ) : null}

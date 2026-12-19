@@ -35,7 +35,7 @@ export default async function GananciasStaffPage(props: { searchParams: Promise<
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-8 sm:px-8">
+    <main className="mx-auto w-full max-w-5xl lg:max-w-6xl 2xl:max-w-[1400px] min-w-0 flex-1 px-4 py-8 sm:px-8">
       <h1 className="font-display mb-4 text-[22px] font-bold uppercase text-text">Mis ganancias</h1>
       <FiltrosForm accion="/staff/ganancias" valores={filtros} />
       {resumen.ok ? <ResumenCards r={resumen.data} esProfesional /> : <p className="text-danger">{resumen.error}</p>}

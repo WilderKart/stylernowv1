@@ -14,7 +14,7 @@ export default async function DevolucionesPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-app">
       <PanelNav rol={contexto.rol} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-3xl lg:max-w-6xl 2xl:max-w-[1400px] flex-1 px-4 py-8 sm:px-8">
         {pendientes.ok && hechas.ok ? (
           <VistaDevoluciones pendientes={pendientes.data} hechas={hechas.data} />
         ) : (

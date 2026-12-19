@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export default function CargandoMarketplace() {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-6 sm:px-10">
+    <main className="mx-auto w-full max-w-5xl lg:max-w-6xl 2xl:max-w-[1400px] flex-1 px-5 py-6 sm:px-10">
       <Skeleton className="mb-4 h-10 w-full rounded-2xl" />
       <div className="mb-6 flex gap-2 overflow-hidden">
         {Array.from({ length: 4 }).map((_, i) => (

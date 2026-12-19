@@ -38,7 +38,7 @@ export function VistaMarca({
   marca: MarcaInicial | null;
 }) {
   return (
-    <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-5 py-8 sm:px-10">
+    <main className="mx-auto w-full max-w-5xl lg:max-w-6xl 2xl:max-w-[1400px] min-w-0 flex-1 px-5 py-8 sm:px-10">
       <Num>Add-on</Num>
       <Poster as="h1" size={3} className="mb-6 break-words">
         Mi Marca
