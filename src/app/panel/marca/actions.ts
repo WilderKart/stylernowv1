@@ -4,7 +4,7 @@ import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de
 import { resolverContexto } from "@/lib/auth/resolver-contexto";
 import { exigirOperativo } from "@/lib/suscripcion/estado-operativo";
 import { createClient } from "@/lib/supabase/server";
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { iniciarCobroPlataforma } from "@/lib/pagos/cobro-plataforma";
 import { revalidatePath } from "next/cache";
 
 type Resultado<T = undefined> =
@@ -103,7 +103,7 @@ export async function subirLogoMarca(dataUrl: string): Promise<Resultado<{ url: 
 }
 
 /**
- * Cobro mensual de Mi Marca por Mercado Pago (cuenta de StylerNow, sin split). La base fija el precio vigente del país y crea
+ * Cobro mensual de Mi Marca por Bold (cuenta de StylerNow, sin split). La base fija el precio vigente del país y crea
  * (o reutiliza) el cobro pendiente (migración 199); al aprobarse activa o extiende un mes. Nada de esto lo decide el navegador.
  */
 export async function iniciarPagoMiMarca(): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string }>> {
@@ -123,7 +123,7 @@ export async function iniciarPagoMiMarca(): Promise<Resultado<{ url: string; pre
     }
     if (error || !data) return { ok: false, error: traducirError(error?.message ?? "No se pudo iniciar el pago.") };
     const sitio = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-    const preferencia = await crearPreferenciaDePago({
+    const preferencia = await iniciarCobroPlataforma({
       pagoId: data.id,
       titulo: "Add-on Mi Marca (1 mes) · StylerNow",
       emailPagador: user?.email,

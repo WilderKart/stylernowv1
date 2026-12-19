@@ -11,7 +11,7 @@ type Resultado<T = undefined> =
 
 type PlanCodigo = Database["public"]["Enums"]["plan_codigo"];
 const PLANES: PlanCodigo[] = ["ESSENTIAL", "STUDIO", "PRESTIGE", "SIGNATURE"];
-const PASARELAS = ["MERCADOPAGO", "STRIPE", "PAYONEER", "MANUAL"] as const;
+const PASARELAS = ["BOLD", "WOMPI", "STRIPE", "PAYONEER", "MANUAL"] as const;
 const PAISES_VALIDOS = ["CO", "US", "MX", "ES"];
 
 async function usuarioActual() {

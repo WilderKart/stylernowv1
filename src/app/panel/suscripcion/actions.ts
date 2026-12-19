@@ -1,6 +1,6 @@
 "use server";
 
-import { sincronizarPago } from "@/lib/pagos/sincronizar";
+import { sincronizarCobroCliente } from "@/lib/pagos/cobro-cliente";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
@@ -216,7 +216,7 @@ export async function consultarEstadoUpgrade(pagoId: string): Promise<EstadoUpgr
 
   if (pago && pago.estado === "PENDIENTE") {
     try {
-      await sincronizarPago(pagoId);
+      await sincronizarCobroCliente(pagoId);
       const { data: actualizado } = await supabase.from("pago").select("estado").eq("id", pagoId).maybeSingle();
       return { pago: (actualizado?.estado as "APROBADO" | "RECHAZADO" | undefined) ?? "PENDIENTE" };
     } catch (e) {

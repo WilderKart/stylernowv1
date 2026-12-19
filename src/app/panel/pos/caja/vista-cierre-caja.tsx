@@ -98,7 +98,7 @@ export function VistaCierreCaja({
             <p className="mt-1 text-[20px] font-bold text-text">{formatCOP(cierre.efectivo)}</p>
           </Card>
           <Card>
-            <p className="text-[11.5px] font-bold uppercase tracking-wide text-text-muted">Digital (datáfono + Mercado Pago)</p>
+            <p className="text-[11.5px] font-bold uppercase tracking-wide text-text-muted">Digital (datáfono + pago en línea)</p>
             <p className="mt-1 text-[20px] font-bold text-text">{formatCOP(cierre.digital)}</p>
           </Card>
           <Card className="border-accent/30 bg-accent-soft">

@@ -22,7 +22,7 @@ const MENSAJES: Record<string, string> = {
   PAIS_INVALIDO: "País inválido.",
   CONFIG_INVALIDA: "La configuración no es coherente (el máximo por lote no puede superar el máximo por establecimiento).",
   VIGENCIA_INVALIDA: "La vigencia debe estar entre 1 día y el máximo configurado.",
-  REFERENCIA_REQUERIDA: "Indica la referencia (transferencia o id del reembolso en Mercado Pago).",
+  REFERENCIA_REQUERIDA: "Indica la referencia (transferencia o referencia del reembolso).",
   TRANSICION_NO_PERMITIDA: "Ese cambio de estado no está permitido desde el estado actual.",
   ADICIONAL_TRANSICION_NO_PERMITIDA: "Ese cambio de estado no está permitido desde el estado actual.",
   TRANSICION_REEMBOLSO_NO_PERMITIDA: "Ese paso del reembolso no está permitido desde su estado actual.",

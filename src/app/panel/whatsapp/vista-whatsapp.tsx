@@ -204,7 +204,7 @@ function SeccionRecargas({ resumen }: { resumen: ResumenPanelWhatsApp }) {
   const [cobro, setCobro] = useState<CobroModal | null>(null);
   const ultimaCompra = useRef<string | null>(null);
 
-  /** Abre el pago de una solicitud de recarga en el modal de Mercado Pago. */
+  /** Abre el pago de una solicitud de recarga con Bold. */
   function pagar(compraId: string) {
     ejecutar(
       () => iniciarPagoRecarga(compraId),
@@ -245,7 +245,7 @@ function SeccionRecargas({ resumen }: { resumen: ResumenPanelWhatsApp }) {
                 ejecutar(
                   () => solicitarRecarga(p.id),
                   (r) => {
-                    setAviso("Solicitud creada. Completa el pago en Mercado Pago.");
+                    setAviso("Solicitud creada. Completa el pago en Bold.");
                     if (r.ok) pagar(r.data.compraId);
                   }
                 )

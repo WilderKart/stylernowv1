@@ -1,0 +1,17 @@
+-- REVERSIÓN de 250. NO restaura los datos de conexión (tokens cifrados de Mercado Pago): esas tablas se eliminan por decisión y
+-- no hay respaldo. Solo restaura las funciones de trigger a su forma de 249 y quita reembolso_marcar_manual.
+-- Para recuperar las tablas y funciones de conexión hay que re-aplicar 119/244 desde el historial de git.
+drop function if exists public.reembolso_marcar_manual(uuid, text);
+-- Restaurar trg_bloquear_mercadopago a la versión de 248: MERCADOPAGO y WOMPI solo para cobros de barbería (no bloquea MP en sí).
+create or replace function public.trg_bloquear_mercadopago()
+returns trigger language plpgsql set search_path = public as $$
+declare v text;
+begin
+  if tg_table_name = 'pago' then
+    v := upper(replace(coalesce(new.pasarela, ''), '_', ''));
+    if v in ('MERCADOPAGO', 'WOMPI') and public.beneficiario_pago(new.tipo) is distinct from 'NEGOCIO' then
+      raise exception '%', case when v = 'WOMPI' then 'WOMPI_SOLO_COBROS_DE_BARBERIA' else 'MERCADOPAGO_SOLO_COBROS_DE_BARBERIA' end;
+    end if;
+  end if;
+  return new;
+end $$;

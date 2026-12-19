@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
 /**
- * Pago del plan con Bold (API Link de Pagos). Mercado Pago sigue en `actions.ts`, sin cambios.
+ * Pago del plan con Bold (API Link de Pagos).
  * El monto, el plan y la autorización los decide la base (`bold_solicitar_pago_plan`, con la sesión de la persona);
  * el estado lo decide Bold y lo confirma el servidor. Nada de esto sale del navegador.
  */

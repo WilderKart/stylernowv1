@@ -2,7 +2,7 @@ import "server-only";
 
 /**
  * Contrato de pasarela de pago de SUSCRIPCIONES (cobro recurrente). El único proveedor de cobros de TAWILSTACK es Bold
- * (Mercado Pago está retirado, migración 229). Bold API Link cobra por enlace y NO guarda tarjetas ni cobra solo, así que hoy ningún
+ * (Mercado Pago fue retirado de StylerNow). Bold API Link cobra por enlace y NO guarda tarjetas ni cobra solo, así que hoy ningún
  * proveedor soporta cobro recurrente; el contrato se conserva para el día en que Bold o un proveedor futuro lo permitan.
  */
 export type PasarelaId = "BOLD" | "STRIPE" | "PAYONEER" | "MANUAL";

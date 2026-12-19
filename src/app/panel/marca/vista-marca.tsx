@@ -57,7 +57,7 @@ export function VistaMarca({
 
 // ── Estado sin add-on: producto + solicitud ──────────────────────────────
 
-/** Botón de pago de Mi Marca (un mes) con el modal de Mercado Pago. */
+/** Botón de pago de Mi Marca (un mes) con Bold. */
 function useCobroMiMarca() {
   const [pendiente, iniciar] = useTransition();
   const [cobro, setCobro] = useState<CobroModal | null>(null);
@@ -129,7 +129,7 @@ function OfertaMarca({ precioTexto }: { precioTexto: string | null }) {
           <li>Tu logo y tus colores en lugar de los de StylerNow.</li>
           <li>Borrador y publicación: tú decides cuándo se ve.</li>
         </ul>
-        <Meta className="break-words">Pagas con Mercado Pago (tarjeta, PSE, Nequi o efectivo). Se activa por un mes apenas se aprueba el pago y puedes renovarlo aquí.</Meta>
+        <Meta className="break-words">Pagas con Bold (tarjeta, PSE, Nequi o efectivo). Se activa por un mes apenas se aprueba el pago y puedes renovarlo aquí.</Meta>
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={pagar} loading={pendiente} disabled={!precioTexto}>
             {precioTexto ? `Activar Mi Marca · ${precioTexto}` : "Activar Mi Marca"}

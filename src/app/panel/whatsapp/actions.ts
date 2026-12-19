@@ -5,7 +5,7 @@ import { bloqueoApiInactiva, whatsappApiActiva } from "@/lib/whatsapp/modo";
 import { normalizarSegmento } from "@/lib/whatsapp/reglas";
 import { llamarRpcWhatsApp, sesionDuenoWhatsApp } from "@/lib/whatsapp/servidor";
 import { CATEGORIAS, VARIABLES_PLANTILLA, type EstadoCampana, type ResumenPanelWhatsApp, type Resultado } from "@/lib/whatsapp/tipos";
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { iniciarCobroPlataforma } from "@/lib/pagos/cobro-plataforma";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -178,7 +178,7 @@ export async function solicitarRecarga(paqueteId: string): Promise<Resultado<{ c
 }
 
 /**
- * Cobro de una recarga por Mercado Pago (cuenta de StylerNow, sin split). La base crea (o reutiliza) el cobro pendiente por el
+ * Cobro de una recarga por Bold (cuenta de StylerNow, sin split). La base crea (o reutiliza) el cobro pendiente por el
  * precio de la solicitud (migración 199); el estado lo confirma el webhook o la conciliación, nunca el navegador.
  */
 export async function iniciarPagoRecarga(compraId: string): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string }>> {
@@ -200,7 +200,7 @@ export async function iniciarPagoRecarga(compraId: string): Promise<Resultado<{ 
     if (error || !data) return fallo(error ?? "SIN_DATOS");
     const conversaciones = data.metadata?.conversaciones;
     const sitio = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-    const preferencia = await crearPreferenciaDePago({
+    const preferencia = await iniciarCobroPlataforma({
       pagoId: data.id,
       titulo: `Recarga de ${conversaciones ?? ""} conversaciones de WhatsApp · StylerNow`.replace("  ", " "),
       emailPagador: user?.email,

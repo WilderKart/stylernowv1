@@ -220,7 +220,7 @@ export async function prepararEnlaceBold(
     throw new ErrorBold(resultado.estado === "APROBADO" ? "PAGO_YA_PROCESADO" : "ENLACE_CERRADO");
   }
 
-  // Antes de cobrar se pueden exigir los datos fiscales (ajuste de la consola; apagado por defecto), igual que en Mercado Pago.
+  // Antes de cobrar se pueden exigir los datos fiscales (ajuste de la consola; apagado por defecto).
   const permitido = await admin.rpc("fiscal_pago_puede_cobrarse", { p_pago_id: pagoId });
   if (permitido.data === false) throw new ErrorBold("DATOS_FISCALES_PENDIENTES");
 

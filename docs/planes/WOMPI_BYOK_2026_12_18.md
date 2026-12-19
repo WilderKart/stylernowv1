@@ -1,6 +1,6 @@
 # Wompi con credenciales propias de cada barbería (BYOK) — 2026-12-18
 
-Decisión del propietario: Wompi como pasarela principal de **cobros de barberías** (tarjeta, PSE, Nequi), comisión 0 %, mientras Mercado Pago sigue disponible (se retira cuando Wompi esté validado). Bold sigue siendo la única vía para lo que se le paga a TAWILSTACK.
+Decisión del propietario: Wompi como pasarela principal de **cobros de barberías** (tarjeta, PSE, Nequi), comisión 0 %, **Mercado Pago fue retirado por completo el 2026-12-18** (código y migración 250). Bold sigue siendo la única vía para lo que se le paga a TAWILSTACK.
 
 ## Qué se construyó (rama `feat/wompi-byok`, solo local; **no desplegado**)
 - **Migración 248** (+ reversión): `wompi_credencial` (llave pública + 3 secretos cifrados AES-256-GCM, formato `v1.`), `wompi_intento` (referencia única `SN-<pago>-<n>`), RPCs del dueño (guardar, estado sin secretos, activar, borrar) y del servidor (verificar, registrar intento), `negocio_cobra_con_wompi`, `negocio_proveedor_en_linea`, guardas en `pago` (Wompi solo para cobros de barbería y solo con cuenta activa y verificada; cuenta NEGOCIO, comisión 0) y `crear_pago_sena` que elige Wompi si la barbería lo tiene activo. Cambiar cualquier credencial desactiva el cobro hasta volver a probar la conexión.
@@ -8,7 +8,7 @@ Decisión del propietario: Wompi como pasarela principal de **cobros de barberí
 - **Webhook** `POST /api/webhooks/wompi/{slug}`: la barbería sale de la ruta; checksum con SU secreto de eventos; luego consulta la transacción a Wompi con SU llave privada; la referencia debe ser un intento de un pago de ESA barbería.
 - **Respaldo por retorno**: `redirect-url` → `/api/pagos/wompi/retorno/{reservaId}` y `GET /api/pagos/wompi/verificar?transaction_id&reserva_id` (con la sesión del cliente; el `transaction_id` del navegador solo se usa para preguntarle a Wompi).
 - **Panel** `/panel/cobros`: 4 campos, guardar (los secretos no vuelven a mostrarse), URL del webhook con «Copiar», «Probar conexión», activar/desactivar, eliminar.
-- **Checkout del cliente**: botón «Paga en línea» (Wompi tiene prioridad sobre Mercado Pago) que redirige al Web Checkout oficial de Wompi.
+- **Checkout del cliente**: botón «Paga en línea» que redirige al Web Checkout oficial de Wompi.
 
 ## Pruebas
 SQL `tests/sql/wompi_248.sql` (7 bloques OK, 244 sigue OK); Vitest `wompi.test.ts` y `wompi-cliente.test.ts` (17 pruebas); suite completa 652 OK. Prueba de punta a punta local con un Wompi simulado: guardar → probar → activar → `crear_pago_sena` elige WOMPI → webhook con firma inválida 401, barbería sin Wompi 404, evento válido → pago APROBADO y reserva CONFIRMADA, repetición idempotente, referencia desconocida ignorada, monto distinto → pago PENDIENTE + auditoría `WOMPI_MONTO_NO_COINCIDE`.
@@ -21,7 +21,7 @@ SQL `tests/sql/wompi_248.sql` (7 bloques OK, 244 sigue OK); Vitest `wompi.test.t
 
 ## Brechas conocidas
 - **Reembolsos**: la documentación de Wompi no muestra reembolso por API (solo anulación de tarjeta). Los pagos tardíos y las devoluciones de pagos Wompi quedan en auditoría y se devuelven a mano desde el panel de Wompi de la barbería.
-- Solo el **anticipo** (SENA) usa Wompi. Saldo, gift cards y membresías siguen en Mercado Pago hasta extender `crear_*` igual que `crear_pago_sena`.
+- Anticipo, gift cards y membresías usan Wompi (ver ampliación 249).
 - La cola `pago_revision` es solo de cobros de StylerNow: las discrepancias de cobros de barbería quedan en `evento_auditoria` (`WOMPI_*`); falta una pantalla que se las muestre a la barbería.
 - Un despliegue de producción solo acepta llaves `pub_prod_`.
 - `WOMPI_BASE_URL_PRUEBAS` (Wompi simulado) se ignora en producción.
@@ -45,7 +45,7 @@ Regla definitiva: **barbería → TAWILSTACK = solo Bold** (sin tocar). **Client
 
 Retorno del checkout: reservas `/api/pagos/wompi/retorno/{reservaId}`; gift cards y membresías `/api/pagos/wompi/retorno-compra/{pagoId}` (comprueba que el pago es del comprador, confirma contra Wompi con la llave de la barbería y redirige a la pantalla de la compra).
 
-Qué quedó de Mercado Pago (se retira cuando Wompi esté validado con sandbox real): módulo `lib/pagos/mercadopago*`, OAuth y webhooks `/api/webhooks/{mercadopago,pasarela/mercadopago}`, tablas de conexión (244), `crearPreferenciaDePago` (aún referenciada por pantallas de pagos a TAWILSTACK, que la base ya rechaza), modal MP y la pantalla `vista-cobros`. Los `pago` antiguos de Mercado Pago siguen pudiendo cerrarse por su camino viejo (`lib/pagos/cobro-cliente.ts`).
+Mercado Pago: retirado por completo (ver `docs/planes/RETIRO_MERCADO_PAGO_2026_12_18.md`).
 
 Pruebas: `tests/sql/correr_249.sh` (5 bloques: proveedor, creación con Wompi, rechazo sin Wompi sin residuos, permisos de los tres roles, confirmación de gift card y membresía idempotente).
 

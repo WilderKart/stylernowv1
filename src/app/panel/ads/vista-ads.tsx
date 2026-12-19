@@ -94,7 +94,7 @@ export function VistaAds({
   );
 }
 
-/** Saldo publicitario prepagado: se recarga por Mercado Pago (modal) y se consume por clic o impresión. */
+/** Saldo publicitario prepagado: se recarga por Bold y se consume por clic o impresión. */
 function SaldoPublicitarioPanel({ negocioId, inicial }: { negocioId: string; inicial: SaldoPublicitario }) {
   const [cobro, setCobro] = useState<CobroModal | null>(null);
   const [cargando, setCargando] = useState<string | null>(null);

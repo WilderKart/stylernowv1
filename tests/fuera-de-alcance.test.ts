@@ -2,42 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { pagoActual, crearPreferencia } = vi.hoisted(() => ({
-  pagoActual: { valor: null as Record<string, unknown> | null },
-  crearPreferencia: vi.fn(async () => ({ id: "pref-1", url: "https://mp.example/checkout" })),
-}));
-
-vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({
-    from: () => ({
-      select: () => ({ eq: () => ({ single: async () => ({ data: pagoActual.valor }) }) }),
-      update: () => ({ eq: async () => ({ error: null }) }),
-    }),
-    rpc: async () => ({ data: true }),
-  }),
-}));
-vi.mock("@/lib/pagos/conexiones", () => ({
-  ConexionNoDisponible: class extends Error {},
-  cuentaDePago: async () => ({ token: "token-prueba", conexionId: null }),
-}));
-vi.mock("@/lib/pagos/entorno", () => ({ entornoPagos: () => "sandbox", tiposExcluidosCobroNegocio: () => [] }));
-vi.mock("@/lib/pagos/mercadopago", () => ({ crearPreferencia }));
 
 import { exigirFuncion, funcionDeCobro, funcionHabilitada, FuncionNoDisponible } from "@/lib/alcance/fuera-de-alcance";
-import { CobroNoDisponible, crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { CobroNoDisponible, iniciarCobroPlataforma } from "@/lib/pagos/cobro-plataforma";
 
 const DATOS = { pagoId: "p1", titulo: "x", urlRetorno: "https://stylernow.com/x" };
-const pago = (tipo: string, concepto?: string) => ({
-  id: "p1",
-  monto: 10000,
-  estado: "PENDIENTE",
-  entorno: "sandbox",
-  tipo,
-  metadata: concepto ? { concepto } : {},
-});
-
 beforeEach(() => {
-  crearPreferencia.mockClear();
   vi.unstubAllEnvs();
   vi.stubEnv("STYLERNOW_FUNCIONES_HABILITADAS", "");
 });
@@ -65,22 +35,8 @@ describe("funciones fuera de alcance · reglas", () => {
   });
 });
 
-describe("funciones fuera de alcance · único punto de cobro (servidor)", () => {
-  it.each([
-    ["SUSCRIPCION", "PLAN"],
-    ["SUSCRIPCION", "MI_MARCA"],
-    ["SUSCRIPCION", "STAFF_EXTRA"],
-    ["SUSCRIPCION", "SEDE_EXTRA"],
-    ["SUSCRIPCION", "ADS_RECARGA"],
-  ])("rechaza crear el cobro %s/%s sin llegar a Mercado Pago", async (tipo, concepto) => {
-    pagoActual.valor = pago(tipo, concepto);
-    await expect(crearPreferenciaDePago(DATOS)).rejects.toBeInstanceOf(CobroNoDisponible);
-    expect(crearPreferencia).not.toHaveBeenCalled();
-  });
-
-  it.each([["SENA"], ["SALDO"], ["GIFT_CARD"], ["MEMBRESIA"]])("el cobro de barbería %s sí llega a Mercado Pago (cuenta de la barbería)", async (tipo) => {
-    pagoActual.valor = pago(tipo, undefined);
-    await expect(crearPreferenciaDePago(DATOS)).resolves.toBeDefined();
-    expect(crearPreferencia).toHaveBeenCalled();
+describe("funciones fuera de alcance · cobro de plataforma", () => {
+  it("el cobro de plataforma (solo Bold) falla con un mensaje claro y no abre otra pasarela", async () => {
+    await expect(iniciarCobroPlataforma(DATOS)).rejects.toBeInstanceOf(CobroNoDisponible);
   });
 });

@@ -215,7 +215,7 @@ export async function confirmarSinAnticipo(reservaId: string): Promise<{ ok: tru
 /**
  * Pago DIRECTO al negocio (migración 194). El comprobante ya se subió desde el navegador a Storage (bucket privado,
  * ruta <negocio>/<reserva>/…). Aquí solo se registra: la base valida dueño de la reserva, monto, ruta y hash único, y
- * deja la cita pendiente de verificación del negocio (migración 223). Nada de esto pasa por Wompi/Mercado Pago.
+ * deja la cita pendiente de verificación del negocio (migración 223). Nada de esto pasa por Wompi.
  */
 export async function registrarPagoDirecto(datos: {
   reservaId: string;

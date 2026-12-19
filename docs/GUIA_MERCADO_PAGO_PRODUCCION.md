@@ -1,3 +1,5 @@
+> **OBSOLETO (2026-12-18):** Mercado Pago fue retirado de StylerNow. Esta guía se conserva solo como historial. El cobro en línea es Wompi con llaves de cada barbería (`docs/planes/WOMPI_BYOK_2026_12_18.md`).
+
 # Guía: Mercado Pago en producción
 
 > **No activar sin autorización expresa del dueño.** Solo después de completar las pruebas de sandbox (`docs/INFORME_SANDBOX_MERCADO_PAGO.md`). Nada de lo que describe esta guía está activado hoy.

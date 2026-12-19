@@ -128,7 +128,7 @@ export const MENSAJES_ADICIONALES: Record<string, string> = {
   LOTE_NO_RENOVABLE: "Este grupo ya no se puede renovar. Contrata uno nuevo.",
   LOTE_MANUAL_NO_RENOVABLE: "Este cupo lo activó el equipo de StylerNow y no se renueva aquí. Contrata uno nuevo.",
   AUN_NO_TOCA_RENOVAR: "Todavía no toca renovar. Podrás hacerlo dentro de los días previos al vencimiento.",
-  PAGO_EN_PROCESO: "Hay un pago en proceso. Espera a que Mercado Pago lo confirme.",
+  PAGO_EN_PROCESO: "Hay un pago en proceso. Espera a que la pasarela lo confirme.",
   LOTE_NO_CANCELABLE: "Este grupo ya no se puede cancelar.",
 };
 

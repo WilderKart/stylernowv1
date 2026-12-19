@@ -24,7 +24,7 @@ import {
 
 type Res = { ok: true } | { ok: false; error: string };
 
-const PASARELAS = ["MERCADOPAGO", "STRIPE", "PAYONEER", "MANUAL"];
+const PASARELAS = ["BOLD", "WOMPI", "STRIPE", "PAYONEER", "MANUAL"];
 
 const aTexto = (n: number | null) => (n === null ? "" : String(n));
 const aNumero = (s: string): number | null => (s.trim() === "" ? null : Number(s.replace(",", ".")));

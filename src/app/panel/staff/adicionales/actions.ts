@@ -1,8 +1,8 @@
 "use server";
 
 import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
-import { sincronizarPago } from "@/lib/pagos/sincronizar";
+import { iniciarCobroPlataforma } from "@/lib/pagos/cobro-plataforma";
+import { sincronizarCobroCliente } from "@/lib/pagos/cobro-cliente";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { traducirErrorAdicional, type Cotizacion, type PanelAdicionales } from "@/lib/adicionales/tipos";
@@ -15,7 +15,7 @@ import { z } from "zod";
  * Cada acción exige sesión aquí y la base vuelve a exigir que sea el propietario (`is_barberia_de`): un administrador delegado o
  * cualquier otro rol recibe NO_AUTORIZADO. El navegador solo envía cantidad y el total que vio; el precio y el estado salen
  * siempre de la base, y NUNCA se activa nada por lo que diga esta capa: el cupo se activa cuando el webhook o la conciliación
- * confirman el pago con Mercado Pago (aplicar_evento_pago → _adicional_aplicar_pago).
+ * confirman el pago con Bold (aplicar_evento_pago → _adicional_aplicar_pago).
  */
 
 type Resultado<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
@@ -79,7 +79,7 @@ async function cerrarCobroFallido(loteId: string, usuarioId: string, motivo: str
 
 async function crearCheckout(pagoId: string, loteId: string, usuarioId: string, email: string | null | undefined, titulo: string) {
   try {
-    const preferencia = await crearPreferenciaDePago({
+    const preferencia = await iniciarCobroPlataforma({
       pagoId,
       titulo,
       emailPagador: email,
@@ -145,7 +145,7 @@ export async function cancelarRenovacionAdicional(loteId: string, motivo?: strin
 }
 
 /**
- * Al volver de Mercado Pago (o desde el botón «Actualizar»): se reconsulta el estado REAL de cada pago pendiente de los lotes del
+ * Al volver de Bold (o desde el botón «Actualizar»): se reconsulta el estado REAL de cada pago pendiente de los lotes del
  * propietario (los ids salen de adicional_mis_lotes, ya autorizado) y se devuelve el panel actualizado. El retorno del navegador
  * por sí solo no activa nada.
  */
@@ -158,7 +158,7 @@ export async function actualizarEstadoAdicionales(negocioId: string): Promise<Re
     const pendientes = ((primero.data as PanelAdicionales).lotes ?? []).map((l) => l.pago_pendiente_id).filter((x): x is string => !!x);
     for (const pagoId of pendientes) {
       try {
-        await sincronizarPago(pagoId);
+        await sincronizarCobroCliente(pagoId);
       } catch (e) {
         console.error("[adicionales] no se pudo reconciliar el pago", pagoId, e instanceof Error ? e.message : e);
       }

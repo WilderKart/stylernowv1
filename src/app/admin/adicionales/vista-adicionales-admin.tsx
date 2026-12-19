@@ -245,7 +245,7 @@ function DetalleYAcciones({ l, onCerrar }: { l: FilaLote; onCerrar: () => void }
       {det ? (
         <div className="flex flex-col gap-3 text-[12.5px]">
           <div>
-            <h4 className="sn-meta">Pagos (referencias de Mercado Pago)</h4>
+            <h4 className="sn-meta">Pagos (referencias de la pasarela)</h4>
             <ul>
               {det.cobros.map((c) => (
                 <li key={c.id} className="font-mono">
@@ -434,7 +434,7 @@ function FilaReembolso({ r }: { r: Reembolso }) {
             ) : (
               <>
                 <div className="min-w-48">
-                  <Input label="ID del reembolso en Mercado Pago" value={ref} onChange={(e) => setRef(e.target.value)} />
+                  <Input label="Referencia del reembolso" value={ref} onChange={(e) => setRef(e.target.value)} />
                 </div>
                 <label className="flex items-center gap-2 text-[12.5px]">
                   <input type="checkbox" className="size-4" checked={cerrar} onChange={(e) => setCerrar(e.target.checked)} /> Cerrar el lote como reembolsado
@@ -459,7 +459,7 @@ function SeccionReembolsos({ d }: { d: Datos }) {
     <Card className="flex flex-col gap-3 p-5">
       <h2 className="section">Reembolsos (solo registro)</h2>
       <p className="sn-meta">
-        No hay reembolsos automáticos ni al cancelar. Aquí se registra la solicitud, la decisión con motivo y su estado. La devolución real se hace en el panel de Mercado Pago y se anota con
+        No hay reembolsos automáticos ni al cancelar. Aquí se registra la solicitud, la decisión con motivo y su estado. La devolución real se hace en la pasarela o por transferencia y se anota con
         su referencia: este sistema NO ejecuta reembolsos de adicionales.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">

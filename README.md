@@ -9,7 +9,7 @@ negocio, reserve su turno y pague la seña, y para que el negocio opere su agend
 - **Next.js 16** (App Router, Turbopack) · React 19 · TypeScript
 - **Tailwind v4** con tokens de diseño en `src/app/globals.css`
 - **Supabase** — Postgres, Auth (OTP por email), Storage y RLS
-- **Mercado Pago** (Checkout Pro) para el cobro de la seña
+- **Wompi** (llaves propias de cada barbería) para el cobro en línea de clientes; **Bold** para lo que las barberías pagan a StylerNow
 
 ## Puesta en marcha
 
@@ -29,9 +29,8 @@ nunca commitear credenciales.
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cliente de Supabase en navegador y servidor |
 | `SUPABASE_SECRET_KEY` | Operaciones de sistema que saltan RLS (pagos, auditoría) |
 | `DATABASE_URL` | Solo para correr migraciones |
-| `NEXT_PUBLIC_SITE_URL` | `back_urls` y `notification_url` de la pasarela |
-| `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY` / `MERCADOPAGO_ACCESS_TOKEN` | Checkout Pro |
-| `MERCADOPAGO_WEBHOOK_SECRET` | Firma HMAC del webhook (se obtiene al registrar la URL en el panel) |
+| `NEXT_PUBLIC_SITE_URL` | URLs de retorno de la pasarela |
+| `WOMPI_SANDBOX_NEGOCIOS` | Opcional: ids de negocio de prueba que pueden usar llaves `pub_test_` en producción |
 
 ### Base de datos
 
@@ -55,16 +54,14 @@ toda ruta) no puede crear el cliente de Supabase y el sitio entero cae con
 1. **Project Settings → Environment Variables** — agregar las mismas claves que
    `.env.example`, con los valores reales (Production, y Preview si lo usás):
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`
-   - `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`
    - `NEXT_PUBLIC_SITE_URL` — la URL real del deploy (`https://tu-proyecto.vercel.app`),
-     **no** `http://localhost:3000`: la usan `back_urls` y `notification_url` de Mercado Pago.
+     **no** `http://localhost:3000`: la usan las URLs de retorno de Wompi.
    - `DATABASE_URL` no hace falta en Vercel — las migraciones se corren desde tu máquina.
 2. **Supabase → Authentication → URL Configuration** — agregar la URL de Vercel a
    *Redirect URLs* (y como *Site URL* si es el dominio principal). Sin esto el enlace
    del código OTP por email vuelve a `localhost`.
-3. **Mercado Pago → Tus integraciones → Webhooks** — registrar
-   `https://tu-proyecto.vercel.app/api/webhooks/pasarela/mercadopago` y copiar el
-   secreto a `MERCADOPAGO_WEBHOOK_SECRET` en Vercel.
+3. **Wompi → Desarrolladores → Eventos** (cada barbería, en su cuenta) — registrar la URL que muestra
+   Panel → Cobros (`https://tu-proyecto.vercel.app/api/webhooks/wompi/<slug>`).
 4. Agregar variables a un deployment ya creado no lo redespliega solo: hacer
    **Redeploy** desde la pestaña Deployments (sin "Use existing Build Cache" si el
    cambio afecta variables `NEXT_PUBLIC_*`, porque esas se inyectan en build time).
@@ -80,7 +77,7 @@ src/
   components/             UI y layout compartidos
   lib/
     supabase/             Clientes de navegador, servidor y service_role
-    pagos/                Adaptador de Mercado Pago y reconciliación
+    pagos/                Adaptadores de Wompi (cobro a clientes) y Bold (cobro a barberías) y reconciliación
   types/database.ts       Tipos generados desde el esquema
 supabase/migrations/      Esquema, RLS y RPC
 StylerNow_Project_Bible_V3/  Especificación normativa del producto

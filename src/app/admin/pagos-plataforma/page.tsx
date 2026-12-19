@@ -73,7 +73,7 @@ export default async function AdminPagosPlataformaPage({ searchParams }: { searc
         seccion="Pagos"
         titulo="Cobros de planes por"
         resaltado="proveedor."
-        descripcion={`Bold y Mercado Pago, en Prueba y Producción. ${boldConfigurado() ? "Bold tiene su llave configurada." : "Bold no tiene llave configurada: no se ofrece como medio de pago."} Los cobros de prueba no cuentan como ingreso real.`}
+        descripcion={`Bold, en Prueba y Producción. ${boldConfigurado() ? "Bold tiene su llave configurada." : "Bold no tiene llave configurada: no se ofrece como medio de pago."} Los cobros de prueba no cuentan como ingreso real.`}
       />
       <Caja>
         <TituloCaja>Filtros</TituloCaja>
@@ -109,7 +109,7 @@ export default async function AdminPagosPlataformaPage({ searchParams }: { searc
                 <div className="min-w-0">
                   <p className="m-0 font-bold">{f.negocio ?? "—"} · {f.plan ?? "—"} {f.ciclo ? `(${f.ciclo.toLowerCase()})` : ""}</p>
                   <p className="m-0 font-mono text-[11px] text-text-muted">
-                    {f.proveedor === "BOLD" ? "Bold" : "Mercado Pago"} · {new Date(f.creado_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })}
+                    {f.proveedor === "BOLD" ? "Bold" : f.proveedor} · {new Date(f.creado_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })}
                     {f.medio ? ` · ${f.medio}` : ""}{f.id_transaccion ? ` · tx ${f.id_transaccion.slice(0, 18)}` : ""}{f.enlace ? ` · ${f.enlace}` : ""}
                   </p>
                 </div>

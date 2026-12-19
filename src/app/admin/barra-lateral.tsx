@@ -72,7 +72,6 @@ const GRUPOS: { titulo?: string; items: Item[] }[] = [
     items: [
       { href: "/admin/planes", etiqueta: "Planes y suscripciones", icono: Layers },
       { href: "/admin/pagos-plataforma", etiqueta: "Pagos de planes (Bold / MP)", icono: CreditCard },
-      { href: "/admin/mercadopago", etiqueta: "Mercado Pago (barberías)", icono: CreditCard },
       { href: "/admin/facturacion", etiqueta: "Facturación electrónica", icono: BookOpen },
       { href: "/admin/kiai", etiqueta: "KIAI: consumo y costos", icono: BookOpen },
       { href: "/admin/adicionales", etiqueta: "Barberos adicionales", icono: UserPlus },

@@ -9,7 +9,7 @@ import { iniciarPagoSedeExtra, type OfertaSedeExtra } from "./actions";
 
 /**
  * Sedes adicionales (de pago mensual). Se ofrece al llegar al límite de sedes del plan y, si ya tiene extras, para renovarlas.
- * El pago se abre en el modal de Mercado Pago; la sede extra se activa cuando el pago se aprueba.
+ * El pago se abre en el enlace de pago de Bold; la sede extra se activa cuando el pago se aprueba.
  */
 export function OfertaSedeExtra({
   negocioId,

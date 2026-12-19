@@ -1,7 +1,7 @@
 "use server";
 
 import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { iniciarCobroPlataforma } from "@/lib/pagos/cobro-plataforma";
 import { MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -276,7 +276,7 @@ export async function obtenerOfertaSedeExtra(negocioId: string): Promise<OfertaS
 }
 
 /**
- * Cobro de una sede adicional (AGREGAR) o de la renovación mensual de las que ya tiene (RENOVAR) por Mercado Pago, cuenta de
+ * Cobro de una sede adicional (AGREGAR) o de la renovación mensual de las que ya tiene (RENOVAR) por Bold, cuenta de
  * StylerNow. Precio, tope y negocio los decide la base; la sede extra solo se activa cuando el pago se aprueba.
  */
 export async function iniciarPagoSedeExtra(negocioId: string, modo: "AGREGAR" | "RENOVAR"): Promise<{ ok: true; url: string; preferenciaId: string; pagoId: string } | { ok: false; error: string }> {
@@ -301,7 +301,7 @@ export async function iniciarPagoSedeExtra(negocioId: string, modo: "AGREGAR" | 
     }
     if (!data) return { ok: false, error: "No se pudo iniciar el pago." };
     const sitio = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-    const preferencia = await crearPreferenciaDePago({
+    const preferencia = await iniciarCobroPlataforma({
       pagoId: data.id,
       titulo: modo === "AGREGAR" ? "Sede adicional (1 mes) · StylerNow" : "Renovación de sedes adicionales (1 mes) · StylerNow",
       emailPagador: user.email,

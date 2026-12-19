@@ -7,7 +7,7 @@
  */
 
 export interface ConfigSena {
-  /** false si el negocio no tiene su cuenta de Mercado Pago conectada (migración 119): anticipo 0. */
+  /** false si el negocio no tiene Wompi activo (migración 248): anticipo 0. */
   cobra_en_linea?: boolean;
   /** Migración 129: OBLIGATORIO (por defecto), OPCIONAL o NINGUNO. */
   anticipo_modo?: "OBLIGATORIO" | "OPCIONAL" | "NINGUNO" | string;

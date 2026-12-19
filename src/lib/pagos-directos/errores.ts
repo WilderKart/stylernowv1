@@ -35,7 +35,6 @@ export const MENSAJES_PAGOS_DIRECTOS: Record<string, string> = {
   MONTO_INFERIOR_AL_ANTICIPO: "El monto recibido es menor al anticipo mínimo: no se puede confirmar la reserva.",
   MONTO_SUPERIOR_AL_TOTAL: "El monto recibido supera el total del servicio.",
   REVISION_EN_CURSO: "Otra persona ya está revisando este pago.",
-  MERCADOPAGO_RETIRADO: "Mercado Pago ya no está disponible en StylerNow.",
   SUSCRIPCION_RESTRINGIDA: "Tu suscripción no permite esta acción en este momento.",
 };
 

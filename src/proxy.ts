@@ -21,15 +21,14 @@ function construirCsp(nonce: string) {
   const dev = process.env.NODE_ENV === "development";
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com https://sdk.mercadopago.com https://http2.mlstatic.com${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com${dev ? " 'unsafe-eval'" : ""}`,
     // Cloudflare Turnstile (anti-bots de registro, ingreso y recuperación) se dibuja en un iframe propio.
-    // Mercado Pago (Checkout Pro en modal): SDK, iframes del checkout, imágenes y llamadas del propio checkout.
-    "frame-src 'self' https://challenges.cloudflare.com https://mercadopago.com https://mercadopago.com.co https://*.mercadopago.com https://*.mercadopago.com.co https://mercadolibre.com https://*.mercadolibre.com https://*.mercadolibre.com.co",
+    "frame-src 'self' https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
     // res.cloudinary.com: fotos de Staff cuando el adaptador Cloudinary está configurado (decisión B).
-    "img-src 'self' blob: data: https://*.supabase.co https://res.cloudinary.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.mlstatic.com https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com",
+    "img-src 'self' blob: data: https://*.supabase.co https://res.cloudinary.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
     "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.mercadopago.com https://*.mercadolibre.com https://*.mlstatic.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
     "worker-src 'self' blob:",
     "child-src 'self' blob:",
     "manifest-src 'self'",
@@ -47,7 +46,7 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   // Id de petición para la auditoría (migración 123): lo genera SIEMPRE el servidor, nunca se acepta
   // el que mande el navegador. createClient() lo reenvía a PostgREST y la base lo guarda en evento_auditoria.
-  // El id que mande el cliente (p. ej. Mercado Pago, que lo firma) se conserva aparte; nunca se confía el valor
+  // El id que mande el cliente (p. ej. un webhook de pasarela) se conserva aparte; nunca se confía el valor
   // entrante: se borra siempre antes y solo lo escribe el servidor.
   requestHeaders.delete("x-request-id-origen");
   const idEntrante = request.headers.get("x-request-id");

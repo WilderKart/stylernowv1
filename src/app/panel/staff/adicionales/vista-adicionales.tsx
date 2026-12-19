@@ -38,11 +38,11 @@ const T0 = {
   disponibles: "Disponibles",
   agregar: "Agregar barberos adicionales",
   agregarAyuda:
-    "Cada barbero adicional cuesta lo mismo en todos los planes. Pagas por Mercado Pago, sin tarjeta guardada ni cobros automáticos: tú decides cuándo renovar.",
+    "Cada barbero adicional cuesta lo mismo en todos los planes. Pagas por Bold, sin tarjeta guardada ni cobros automáticos: tú decides cuándo renovar.",
   cantidad: "¿Cuántos barberos quieres agregar?",
   verDetalle: "Ver detalle",
   confirmar: "Confirmo el detalle y las condiciones",
-  pagar: "Pagar con Mercado Pago",
+  pagar: "Pagar con Bold",
   volver: "Cambiar cantidad",
   tusGrupos: "Tus contrataciones",
   ninguno: "Todavía no has contratado barberos adicionales.",
@@ -50,7 +50,7 @@ const T0 = {
   cancelarRenov: "Cancelar renovación",
   verPagos: "Pagos de este grupo",
   actualizar: "Actualizar estado",
-  esperando: "Confirmando el pago con Mercado Pago…",
+  esperando: "Confirmando el pago con Bold…",
   condicionesTitulo: "Condiciones",
 };
 
@@ -82,7 +82,7 @@ function Dato({ etiqueta, valor, resaltar }: { etiqueta: string; valor: React.Re
 function Condiciones({ c }: { c: Pick<Cotizacion, "periodo_dias" | "gracia_dias"> }) {
   return (
     <ul className="list-disc space-y-1 pl-5 text-[12.5px] leading-relaxed text-text-muted">
-      <li>El periodo es de {c.periodo_dias} días, contados desde que Mercado Pago confirma tu pago. No se renueva solo.</li>
+      <li>El periodo es de {c.periodo_dias} días, contados desde que Bold confirma tu pago. No se renueva solo.</li>
       <li>Te avisamos antes del vencimiento. Si vence, tienes {c.gracia_dias} días de gracia para renovar.</li>
       <li>
         Si no renuevas al terminar la gracia, suspendemos solo el cupo adicional. No eliminamos profesionales, citas, historial, evidencias ni datos. Un
@@ -198,7 +198,7 @@ export function VistaAdicionales({ negocioId, inicial }: { negocioId: string; in
     return r;
   }, [negocioId]);
 
-  // Retorno de Mercado Pago: el navegador NO confirma nada; se reconsulta el estado real unas veces.
+  // Retorno de la pasarela: el navegador NO confirma nada; se reconsulta el estado real unas veces.
   useEffect(() => {
     if (!esperando) return;
     let activo = true;
@@ -409,7 +409,7 @@ export function VistaAdicionales({ negocioId, inicial }: { negocioId: string; in
                 {T.volver}
               </Button>
             </div>
-            <p className="sn-meta">Tu cupo se activa cuando Mercado Pago confirma el pago, no al volver a esta página.</p>
+            <p className="sn-meta">Tu cupo se activa cuando Bold confirma el pago, no al volver a esta página.</p>
           </Card>
         )}
       </section>

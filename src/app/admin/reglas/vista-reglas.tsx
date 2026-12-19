@@ -285,7 +285,7 @@ function SeccionReembolsos({ r }: { r: DatosReglas["reembolsosRevision"] }) {
     <Card className="flex flex-col gap-3 p-5">
       <h2 className="section">Reembolsos fallidos o en revisión</h2>
       <p className="sn-meta">
-        Un reembolso solo figura como hecho cuando Mercado Pago lo confirma. Aquí quedan los que la pasarela rechazó
+        Un reembolso solo figura como hecho cuando la barbería lo registra. Aquí quedan los que la pasarela rechazó
         (saldo insuficiente, conexión revocada, etc.) para resolverlos.
       </p>
       {r.length === 0 ? (

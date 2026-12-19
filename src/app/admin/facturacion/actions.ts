@@ -20,7 +20,7 @@ const MENSAJES: Record<string, string> = {
   ESTADO_NO_REINTENTABLE: "Ese documento no admite reintento en su estado actual.",
   DIGITO_VERIFICACION_INVALIDO: "El dígito de verificación no corresponde al NIT.",
   REEMBOLSO_EXCEDE_EL_COBRO: "El reintegro supera lo cobrado.",
-  SOLO_PARA_COBROS_POR_TRANSFERENCIA: "Los reintegros de Mercado Pago llegan solos. Aquí solo transferencias, o un contracargo ya resuelto como «gestionar nota crédito».",
+  SOLO_PARA_COBROS_POR_TRANSFERENCIA: "Los reintegros por pasarela se gestionan en la pasarela. Aquí solo transferencias, o un contracargo ya resuelto como «gestionar nota crédito».",
   concepto_aprobado_completo: "Para aprobar faltan datos: tratamiento, momento, quién aprueba, evidencia y vigencia (y tarifa si es gravado).",
   ENVIO_EN_CURSO: "El envío ya está en curso.",
   SIN_CANAL_DE_REENVIO: "No hay canal de reenvío: BILLING_CORREO no es «resend».",

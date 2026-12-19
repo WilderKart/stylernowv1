@@ -85,7 +85,7 @@ export function PantallaPago({ resumen, volverA }: { resumen: ResumenPago; volve
   const [intento, setIntento] = useState(false);
   const zonaAceptar = useRef<HTMLDivElement>(null);
   const [pagaTodoDirecto, setPagaTodoDirecto] = useState(false);
-  /** Pago en línea: el servidor crea el cobro en la cuenta de la barbería y devuelve la URL de Mercado Pago. */
+  /** Pago en línea: el servidor crea el cobro en la cuenta de la barbería y devuelve la URL del checkout de Wompi. */
   async function pagarEnLinea() {
     if (!acepta) return faltaAceptar();
     setIniciando(true);

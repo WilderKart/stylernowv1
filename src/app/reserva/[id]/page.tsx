@@ -15,7 +15,7 @@ import { Marquee, Status } from "@/components/brutal";
 import { Button } from "@/components/ui/button";
 import { duracion, fechaHoraLarga } from "@/lib/formato";
 import { obtenerDetalleCita } from "@/lib/cliente/citas";
-import { sincronizarPago } from "@/lib/pagos/sincronizar";
+import { sincronizarCobroCliente } from "@/lib/pagos/cobro-cliente";
 import { AVISO_PAGO_DIRECTO_SIN_REEMBOLSO } from "@/lib/pagos-directos/aviso";
 import { calcularSaldo, vistaEstadoVisual } from "@/lib/pagos-directos/estado-visual";
 import { createClient } from "@/lib/supabase/server";
@@ -127,7 +127,7 @@ export default async function ReservaPage(props: PageProps<"/reserva/[id]">) {
 
     if (pagos?.[0]?.estado === "PENDIENTE") {
       try {
-        await sincronizarPago(pagos[0].id);
+        await sincronizarCobroCliente(pagos[0].id);
       } catch (e) {
         console.error("[reserva] no se pudo reconciliar el pago", e);
       }

@@ -129,7 +129,7 @@ describe.skipIf(!habilitado)("H-008 · Server Actions de /admin con sesión real
       c("@/app/admin/lealtad/actions", "listarEventosFraude", "lectura"),
       c("@/app/admin/lealtad/actions", "marcarFraudeRevisado", "escritura", ids.fraude),
       c("@/app/admin/planes/actions", "obtenerDatosPlanes", "lectura"),
-      c("@/app/admin/planes/actions", "guardarAjustesPais", "escritura", { codigo: "CO", activo: true, pasarela: "MERCADOPAGO", cobroRecurrente: false, fundadorDescuentoPct: 31, fundadorCupos: 100, fundadorMeses: 12, impuestoPct: null, precioMasImpuesto: false }, M),
+      c("@/app/admin/planes/actions", "guardarAjustesPais", "escritura", { codigo: "CO", activo: true, pasarela: "BOLD", cobroRecurrente: false, fundadorDescuentoPct: 31, fundadorCupos: 100, fundadorMeses: 12, impuestoPct: null, precioMasImpuesto: false }, M),
       c("@/app/admin/planes/actions", "guardarPrecioPlan", "escritura", { plan: "STUDIO", pais: "CO", precioMensual: 777, esDesde: false, precioStaffExtra: null, precioSedeExtra: null, activo: true }, M),
       c("@/app/admin/planes/actions", "guardarPrecioAddon", "escritura", "CO", 777, M),
       c("@/app/admin/planes/actions", "guardarCaracteristica", "escritura", { plan: "STUDIO", clave: "clave_prueba", habilitado: true, valor: null }, M),

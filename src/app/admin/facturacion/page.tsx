@@ -109,7 +109,7 @@ export default async function AdminFacturacionPage({ searchParams }: { searchPar
               <p className="break-all text-text-muted">Pago {s(r.pago_id)} · transacción {s(r.id_transaccion) || "—"} · {JSON.stringify(r.detalle)}</p>
               <div className="mt-2 max-w-md">
                 <FormularioFiscal accion="revision" id={s(r.id)} boton="Registrar decisión" confirmar="La decisión queda registrada de forma permanente. ¿Continuar?">
-                  <select name="decision" className={CAMPO}><option value="REINTEGRAR">Decidido: reintegrar (hazlo en Mercado Pago)</option><option value="APLICAR_MANUALMENTE">Decidido: aplicar a mano</option><option value="NOTA_CREDITO">Decidido: gestionar nota crédito</option><option value="SIN_ACCION">Sin acción</option></select>
+                  <select name="decision" className={CAMPO}><option value="REINTEGRAR">Decidido: reintegrar (hazlo en la pasarela)</option><option value="APLICAR_MANUALMENTE">Decidido: aplicar a mano</option><option value="NOTA_CREDITO">Decidido: gestionar nota crédito</option><option value="SIN_ACCION">Sin acción</option></select>
                 </FormularioFiscal>
               </div>
             </li>

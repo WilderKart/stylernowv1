@@ -1,5 +1,8 @@
 # Facturación electrónica por barbería con KIAI — arquitectura, auditoría y pendientes (2026-12-18)
 
+> **Nota 2026-12-18:** Mercado Pago fue retirado de StylerNow (migración 250). El cobro cliente → barbería es solo Wompi (llaves de cada barbería) o pago directo; barbería → TAWILSTACK es solo Bold. Las referencias a Mercado Pago en este documento son históricas.
+
+
 Rama `feat/planes-pos-facturacion`. Todo es **local**: no hay despliegue, no se tocó producción, no se emitió ningún documento real, no hay credenciales de KIAI ni cobros reales de Bold.
 
 ## 1. Auditoría inicial (antes de construir)

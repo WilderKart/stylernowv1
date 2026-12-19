@@ -3,7 +3,7 @@
 import { funcionHabilitada, MENSAJE_NO_DISPONIBLE } from "@/lib/alcance/fuera-de-alcance";
 import { resolverContexto } from "@/lib/auth/resolver-contexto";
 import { exigirOperativo, MENSAJE_RESTRINGIDA } from "@/lib/suscripcion/estado-operativo";
-import { crearPreferenciaDePago } from "@/lib/pagos/cobro";
+import { iniciarCobroPlataforma } from "@/lib/pagos/cobro-plataforma";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -104,7 +104,7 @@ export async function obtenerSaldoPublicitario(negocioId: string): Promise<Resul
 }
 
 /**
- * Recarga del saldo publicitario por Mercado Pago (cuenta de StylerNow, cobro directo). La base fija el monto y crea (o reutiliza)
+ * Recarga del saldo publicitario por Bold (cuenta de StylerNow, cobro directo). La base fija el monto y crea (o reutiliza)
  * el cobro pendiente; el saldo solo se acredita cuando el pago se aprueba (webhook o conciliación), nunca desde el navegador.
  */
 export async function iniciarRecargaAds(negocioId: string, paqueteId: string): Promise<Resultado<{ url: string; preferenciaId: string; pagoId: string }>> {
@@ -124,7 +124,7 @@ export async function iniciarRecargaAds(negocioId: string, paqueteId: string): P
     }
     if (error || !data) return { ok: false, error: traducirError(error?.message ?? "No se pudo iniciar la recarga.") };
     const sitio = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-    const preferencia = await crearPreferenciaDePago({
+    const preferencia = await iniciarCobroPlataforma({
       pagoId: data.id,
       titulo: "Recarga de saldo publicitario · StylerNow",
       emailPagador: user?.email,
