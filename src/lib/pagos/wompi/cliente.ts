@@ -15,9 +15,15 @@ const BASE: Record<EntornoWompi, string> = { SANDBOX: "https://sandbox.wompi.co/
 const baseDe = (e: EntornoWompi) => (process.env.VERCEL_ENV !== "production" && process.env.WOMPI_BASE_URL_PRUEBAS) || BASE[e];
 export const CHECKOUT_WOMPI = "https://checkout.wompi.co/p/";
 
-/** Un despliegue de producción solo acepta llaves de producción: una llave de pruebas nunca confirma reservas reales. */
-export function entornoPermitido(entorno: EntornoWompi, env: Record<string, string | undefined> = process.env): boolean {
-  return env.VERCEL_ENV !== "production" || entorno === "PRODUCCION";
+/**
+ * Un despliegue de producción solo acepta llaves de producción: una llave de pruebas nunca confirma reservas reales.
+ * Excepción controlada para ensayar con el sandbox de Wompi en producción: los negocios listados en `WOMPI_SANDBOX_NEGOCIOS`
+ * (ids separados por coma, solo los del propietario de la plataforma). Vaciar la variable la cierra de inmediato.
+ */
+export function entornoPermitido(entorno: EntornoWompi, negocioId?: string | null, env: Record<string, string | undefined> = process.env): boolean {
+  if (env.VERCEL_ENV !== "production" || entorno === "PRODUCCION") return true;
+  const lista = (env.WOMPI_SANDBOX_NEGOCIOS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return !!negocioId && lista.includes(negocioId.toLowerCase());
 }
 
 export interface TransaccionWompi {
@@ -74,10 +80,10 @@ export interface ResultadoPrueba { ok: boolean; mensaje: string }
  *    transacción inexistente NO sirve para esto (verificado en el sandbox real: responde 404 aunque la llave sea falsa).
  * Los secretos de integridad y de eventos NO se pueden validar a distancia: el de eventos queda comprobado con el primer webhook firmado.
  */
-export async function probarCredenciales(llavePublica: string, llavePrivada: string): Promise<ResultadoPrueba> {
+export async function probarCredenciales(llavePublica: string, llavePrivada: string, negocioId?: string | null): Promise<ResultadoPrueba> {
   const entorno = entornoDeLlavePublica(llavePublica);
   if (!entorno) return { ok: false, mensaje: "La llave pública debe empezar por pub_test_ o pub_prod_." };
-  if (!entornoPermitido(entorno)) return { ok: false, mensaje: "Esta es una llave de pruebas y aquí solo se aceptan llaves de producción." };
+  if (!entornoPermitido(entorno, negocioId)) return { ok: false, mensaje: "Esta es una llave de pruebas y aquí solo se aceptan llaves de producción." };
   if (!llavePrivada.startsWith(entorno === "SANDBOX" ? "prv_test_" : "prv_prod_")) return { ok: false, mensaje: "La llave privada no corresponde al mismo ambiente que la pública." };
   try {
     const comercio = await pedir(entorno, `/merchants/${encodeURIComponent(llavePublica)}`);

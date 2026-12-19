@@ -1,4 +1,4 @@
--- 247 · Wompi con credenciales propias de cada barbería (BYOK), comisión 0 %.
+-- 248 · Wompi con credenciales propias de cada barbería (BYOK), comisión 0 %.
 --
 -- Qué hace:
 --   1. `wompi_credencial`: una fila por negocio con la llave pública y los TRES secretos (privada, integridad, eventos) CIFRADOS por la
@@ -10,7 +10,7 @@
 --   4. `negocio_cobra_con_wompi`, `negocio_proveedor_en_linea` y `negocio_cobra_en_linea` (ahora también Wompi).
 --   5. Guardas en `pago`: Wompi solo para cobros de BARBERÍA (nunca dinero de TAWILSTACK, que va por Bold) y solo si la barbería tiene su
 --      cuenta activa y verificada. `crear_pago_sena` elige Wompi cuando la barbería lo tiene activo (Mercado Pago sigue funcionando).
--- Reversión: 247_wompi_credenciales_por_barberia_REVERSION.sql.txt
+-- Reversión: 248_wompi_credenciales_por_barberia_REVERSION.sql.txt
 
 -- ═══ 1. Credenciales ═══
 create table if not exists public.wompi_credencial (

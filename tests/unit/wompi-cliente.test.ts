@@ -14,10 +14,15 @@ describe("Wompi · ambientes y llaves", () => {
     expect(entornoDeLlavePublica("pub_test_")).toBeNull();
   });
   it("el despliegue de producción solo acepta llaves de producción", () => {
-    expect(entornoPermitido("SANDBOX", { VERCEL_ENV: "production" })).toBe(false);
-    expect(entornoPermitido("PRODUCCION", { VERCEL_ENV: "production" })).toBe(true);
-    expect(entornoPermitido("SANDBOX", { VERCEL_ENV: "preview" })).toBe(true);
-    expect(entornoPermitido("SANDBOX", {})).toBe(true);
+    expect(entornoPermitido("SANDBOX", "n1", { VERCEL_ENV: "production" })).toBe(false);
+    expect(entornoPermitido("PRODUCCION", "n1", { VERCEL_ENV: "production" })).toBe(true);
+    expect(entornoPermitido("SANDBOX", "n1", { VERCEL_ENV: "preview" })).toBe(true);
+    expect(entornoPermitido("SANDBOX", "n1", {})).toBe(true);
+    // Excepción de ensayo: solo los negocios listados.
+    expect(entornoPermitido("SANDBOX", "N1", { VERCEL_ENV: "production", WOMPI_SANDBOX_NEGOCIOS: "n1, n2" })).toBe(true);
+    expect(entornoPermitido("SANDBOX", "n3", { VERCEL_ENV: "production", WOMPI_SANDBOX_NEGOCIOS: "n1, n2" })).toBe(false);
+    expect(entornoPermitido("SANDBOX", null, { VERCEL_ENV: "production", WOMPI_SANDBOX_NEGOCIOS: "n1" })).toBe(false);
+    expect(entornoPermitido("SANDBOX", "n1", { VERCEL_ENV: "production", WOMPI_SANDBOX_NEGOCIOS: "" })).toBe(false);
   });
 });
 

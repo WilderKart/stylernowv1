@@ -1,9 +1,9 @@
 #!/bin/sh
-# Aplica 248 y su prueba en UNA transacción con ROLLBACK sobre la base local (no deja nada). Requiere 229-247 ya aplicadas.
+# Aplica 248 y su prueba en UNA transacción con ROLLBACK sobre la base local (no deja nada). Requiere 229-246 ya aplicadas.
 cd "$(dirname "$0")/../.." || exit 1
 {
   echo "begin;"
-  cat supabase/migrations/248_wompi_unico_canal_cobros_cliente.sql
+  cat supabase/migrations/248_wompi_credenciales_por_barberia.sql
   cat tests/sql/wompi_248.sql
   echo "rollback;"
 } | docker exec -i "${DB_CONTAINER:-supabase_db_sn-bold}" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q

@@ -1,13 +1,13 @@
--- StylerNow — Migración 248: Wompi es el ÚNICO canal en línea de los cobros del cliente final a la barbería.
+-- StylerNow — Migración 249: Wompi es el ÚNICO canal en línea de los cobros del cliente final a la barbería.
 --
 -- Reglas (aclaración de arquitectura 2026-12-18):
 --   · Barbería → TAWILSTACK (suscripciones, adicionales, facturación electrónica…): solo Bold. No se toca.
---   · Cliente → barbería: Wompi (llaves de cada barbería, migración 247) o pago directo con comprobante (194/229). No se toca el pago directo.
+--   · Cliente → barbería: Wompi (llaves de cada barbería, migración 248) o pago directo con comprobante (194/229). No se toca el pago directo.
 --   · Mercado Pago deja de crear cobros nuevos. Los `pago` antiguos de Mercado Pago siguen pudiendo confirmarse (webhook/reconciliación)
 --     hasta que Wompi quede validado y se retire el código; por eso aquí NO se bloquea el INSERT en el trigger (solo los puntos de creación).
 --
 -- Cubre: anticipo (crear_pago_sena), gift card (crear_gift_card) y membresía del cliente (suscribirse_membresia).
--- Saldo y propina en línea comparten el mismo mecanismo (beneficiario NEGOCIO, trigger de 247); hoy no existe una pantalla de pago en línea de saldo.
+-- Saldo y propina en línea comparten el mismo mecanismo (beneficiario NEGOCIO, trigger de 248); hoy no existe una pantalla de pago en línea de saldo.
 
 -- ═══ 1. Un negocio sin Wompi activo ya no ofrece pago en línea con pasarela ═══
 create or replace function public.negocio_proveedor_en_linea(p_negocio_id uuid)

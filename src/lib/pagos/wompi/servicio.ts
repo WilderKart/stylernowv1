@@ -29,7 +29,7 @@ export async function crearCheckoutWompi(d: { pagoId: string; urlRetorno: string
   if (pago.estado !== "PENDIENTE") throw new CobroWompiNoDisponible("PAGO_YA_PROCESADO");
   const cred = await leerCredenciales(pago.negocio_id, { soloActivas: true });
   if (!cred) throw new CobroWompiNoDisponible("El negocio no tiene Wompi activo. No se puede cobrar en línea.");
-  if (!entornoPermitido(cred.entorno)) throw new CobroWompiNoDisponible("ENTORNO_WOMPI_NO_PERMITIDO");
+  if (!entornoPermitido(cred.entorno, pago.negocio_id)) throw new CobroWompiNoDisponible("ENTORNO_WOMPI_NO_PERMITIDO");
 
   const { data: ref, error } = await db.rpc("wompi_registrar_intento", { p_pago_id: pago.id });
   if (error || typeof ref !== "string") throw new CobroWompiNoDisponible("No pudimos iniciar el cobro. Intenta de nuevo.");

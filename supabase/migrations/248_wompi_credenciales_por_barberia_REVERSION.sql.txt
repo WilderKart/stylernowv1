@@ -1,4 +1,4 @@
--- Reversión de 247. Primero desactivar cobros Wompi pendientes: no debe haber `pago` con pasarela 'WOMPI' en estado PENDIENTE.
+-- Reversión de 248. Primero desactivar cobros Wompi pendientes: no debe haber `pago` con pasarela 'WOMPI' en estado PENDIENTE.
 -- (Los pagos WOMPI ya aprobados se conservan: la reversión no toca el historial.)
 create or replace function public.crear_pago_sena(p_reserva_id uuid)
 returns public.pago language plpgsql security definer set search_path = public as $$

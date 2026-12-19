@@ -55,7 +55,7 @@ export async function guardarCredencialesWompi(f: { llavePublica: string; llaveP
     const pub = f.llavePublica.trim(), prv = f.llavePrivada.trim(), integ = f.secretoIntegridad.trim(), ev = f.secretoEventos.trim();
     const entorno = entornoDeLlavePublica(pub);
     if (!entorno) return { ok: false, error: "La llave pública debe empezar por pub_test_ o pub_prod_." };
-    if (!entornoPermitido(entorno)) return { ok: false, error: "Aquí solo se aceptan llaves de producción (pub_prod_…)." };
+    if (!entornoPermitido(entorno, negocioId)) return { ok: false, error: "Aquí solo se aceptan llaves de producción (pub_prod_…)." };
     const t = entorno === "SANDBOX" ? "test" : "prod";
     if (!prv.startsWith(`prv_${t}_`)) return { ok: false, error: `La llave privada debe empezar por prv_${t}_ (mismo ambiente que la pública).` };
     if (!integ.startsWith(`${t}_integrity_`)) return { ok: false, error: `El secreto de integridad debe empezar por ${t}_integrity_.` };
@@ -74,7 +74,7 @@ export async function probarConexionWompi(): Promise<Resultado<{ mensaje: string
     const { negocioId } = await sesionDueno();
     const cred = await leerCredenciales(negocioId);
     if (!cred) return { ok: false, error: "Primero guarda tus llaves de Wompi." };
-    const r = await probarCredenciales(cred.llavePublica, cred.llavePrivada);
+    const r = await probarCredenciales(cred.llavePublica, cred.llavePrivada, negocioId);
     await (createAdminClient() as unknown as Rpc).rpc("wompi_marcar_verificada", { p_negocio_id: negocioId, p_ok: r.ok, p_error: r.ok ? null : r.mensaje });
     revalidatePath("/panel/cobros");
     return r.ok ? { ok: true, mensaje: r.mensaje } : { ok: false, error: r.mensaje };

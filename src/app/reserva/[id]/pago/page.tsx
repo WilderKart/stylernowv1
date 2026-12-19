@@ -86,7 +86,7 @@ export default async function PagoPage(props: PageProps<"/reserva/[id]/pago">) {
   if (reportado && reportado.length > 0) redirect(`/reserva/${id}`);
 
   const [estadoPago, clavePush] = await Promise.all([consultarEstadoPagoDirecto(id), vapidPublica()]);
-  // Pago en línea (Wompi con las llaves de la barbería, migraciones 247/248): se ofrece junto al pago directo; el servidor lo vuelve a verificar al cobrar.
+  // Pago en línea (Wompi con las llaves de la barbería, migraciones 248/249): se ofrece junto al pago directo; el servidor lo vuelve a verificar al cobrar.
   // (RPC nueva aún sin tipos generados.)
   const { data: proveedorEnLinea } = await (supabase as unknown as { rpc: (n: string, a: object) => Promise<{ data: unknown }> }).rpc("negocio_proveedor_en_linea", { p_negocio_id: reserva.negocio_id });
   let { data: mediosJson } = await supabase.rpc("medios_pago_para_reserva", { p_reserva_id: id });

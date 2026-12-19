@@ -1,32 +1,15 @@
--- Pruebas de 248: Wompi único canal en línea del cliente→barbería (anticipo, gift card, membresía). Transacción con ROLLBACK (correr_248.sh). Base LOCAL.
+-- Pruebas de 248: Wompi con credenciales propias de la barbería. Se corre en una transacción con ROLLBACK (correr_248.sh). Base LOCAL únicamente.
 grant select, insert, update, delete on all tables in schema public to service_role;
-insert into auth.users (id, email, aud, role) values
-  ('00000000-0000-0000-0000-0000000048a1', 'dueno248@t.l', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-0000000048a2', 'dueno2-248@t.l', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-0000000048a3', 'cliente248@t.l', 'authenticated', 'authenticated');
-insert into public.perfil (id, nombre) values ('00000000-0000-0000-0000-0000000048a1','D'),('00000000-0000-0000-0000-0000000048a2','D2'),('00000000-0000-0000-0000-0000000048a3','C') on conflict (id) do nothing;
-insert into public.negocio (id, owner_user_id, nombre, slug, ciudad, pais_codigo, sena_pct) values
-  ('00000000-0000-0000-0000-0000000048b1', '00000000-0000-0000-0000-0000000048a1', 'Con Wompi', 'con-wompi-248', 'Cali', 'CO', 20),
-  ('00000000-0000-0000-0000-0000000048b2', '00000000-0000-0000-0000-0000000048a2', 'Sin Wompi', 'sin-wompi-248', 'Cali', 'CO', 20);
-update public.negocio set estado = 'ACTIVO' where id in ('00000000-0000-0000-0000-0000000048b1','00000000-0000-0000-0000-0000000048b2');
-update public.suscripcion set estado = 'ACTIVA' where negocio_id in ('00000000-0000-0000-0000-0000000048b1','00000000-0000-0000-0000-0000000048b2');
-insert into public.sede (id, negocio_id, nombre, direccion, ciudad) values
-  ('00000000-0000-0000-0000-0000000048c1', '00000000-0000-0000-0000-0000000048b1', 'S', 'D', 'Cali'),
-  ('00000000-0000-0000-0000-0000000048c2', '00000000-0000-0000-0000-0000000048b2', 'S', 'D', 'Cali');
-insert into public.reserva (id, cliente_id, negocio_id, sede_id, hora_inicio, hora_fin, estado, monto_total, monto_sena, expira_at) values
-  ('00000000-0000-0000-0000-0000000048d1', '00000000-0000-0000-0000-0000000048a3', '00000000-0000-0000-0000-0000000048b1', '00000000-0000-0000-0000-0000000048c1', now() + interval '3 days', now() + interval '3 days 1 hour', 'PENDIENTE_PAGO', 40000, 10000, now() + interval '10 minutes'),
-  ('00000000-0000-0000-0000-0000000048d2', '00000000-0000-0000-0000-0000000048a3', '00000000-0000-0000-0000-0000000048b2', '00000000-0000-0000-0000-0000000048c2', now() + interval '4 days', now() + interval '4 days 1 hour', 'PENDIENTE_PAGO', 40000, 10000, now() + interval '10 minutes');
-insert into public.aceptacion_politica_reserva (reserva_id, cliente_id, negocio_id, politica, texto_aceptado, version_politica, zona_horaria, monto_sena, hora_inicio_reserva)
-select r.id, r.cliente_id, r.negocio_id, '{}'::jsonb, 'ok', 1, 'America/Bogota', r.monto_sena, r.hora_inicio from public.reserva r where r.id in ('00000000-0000-0000-0000-0000000048d1','00000000-0000-0000-0000-0000000048d2');
-insert into public.membresia_plan (id, negocio_id, nombre, precio, duracion_meses) values
-  ('00000000-0000-0000-0000-0000000048e1', '00000000-0000-0000-0000-0000000048b1', 'Plan Con', 80000, 1),
-  ('00000000-0000-0000-0000-0000000048e2', '00000000-0000-0000-0000-0000000048b2', 'Plan Sin', 80000, 1);
 
--- Solo el negocio 1 tiene Wompi activo; el 2 tiene únicamente Mercado Pago "conectado" para probar que ya no cuenta.
-insert into public.wompi_credencial (negocio_id, public_key, private_key_enc, integrity_secret_enc, events_secret_enc, entorno, activa, verificada_at)
-values ('00000000-0000-0000-0000-0000000048b1', 'pub_test_abc123XYZ', 'v1.a.b.c', 'v1.a.b.c', 'v1.a.b.c', 'SANDBOX', true, now());
-insert into public.conexion_pago_negocio (negocio_id, proveedor, estado, access_token_cifrado, cuenta_externa_id, token_expira_at)
-values ('00000000-0000-0000-0000-0000000048b2', 'MERCADOPAGO', 'CONECTADA', 'v1.a.b.c', '123456', now() + interval '90 days');
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-0000-0000-0000000047a1', 'dueno248@t.l', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000047a2', 'otro248@t.l', 'authenticated', 'authenticated');
+insert into public.perfil (id, nombre) values
+  ('00000000-0000-0000-0000-0000000047a1', 'D'), ('00000000-0000-0000-0000-0000000047a2', 'O') on conflict (id) do nothing;
+insert into public.negocio (id, owner_user_id, nombre, slug, ciudad, pais_codigo, sena_pct) values
+  ('00000000-0000-0000-0000-0000000047b1', '00000000-0000-0000-0000-0000000047a1', 'Con Wompi', 'con-wompi-248', 'Cali', 'CO', 20),
+  ('00000000-0000-0000-0000-0000000047b2', '00000000-0000-0000-0000-0000000047a2', 'Sin Wompi', 'sin-wompi-248', 'Cali', 'CO', 20);
+update public.suscripcion set estado = 'ACTIVA' where negocio_id in ('00000000-0000-0000-0000-0000000047b1','00000000-0000-0000-0000-0000000047b2');
 
 create or replace function pg_temp._como(p_uid uuid, p_rol text default 'authenticated') returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', p_rol)::text, true) $$;
@@ -36,58 +19,81 @@ begin
   raise exception 'FALLA 248: debía fallar con % y no falló (%)', p_msg, p_sql;
 end $$;
 
--- 1. Proveedor en línea: solo Wompi; Mercado Pago conectado ya no habilita nada.
-do $$ begin
-  if public.negocio_proveedor_en_linea('00000000-0000-0000-0000-0000000048b1') <> 'WOMPI' then raise exception 'FALLA 248: proveedor esperado WOMPI'; end if;
-  if public.negocio_proveedor_en_linea('00000000-0000-0000-0000-0000000048b2') is not null then raise exception 'FALLA 248: Mercado Pago aún cuenta como pasarela en línea'; end if;
-  raise notice 'OK 248-1: proveedor en línea';
-end $$;
-
--- 2. Con Wompi: anticipo, gift card y membresía nacen como WOMPI, a cuenta del negocio y sin comisión.
-select pg_temp._como('00000000-0000-0000-0000-0000000048a3');
-do $$ declare p public.pago; begin
-  p := public.crear_pago_sena('00000000-0000-0000-0000-0000000048d1');
-  if p.pasarela <> 'WOMPI' or p.cuenta_cobro <> 'NEGOCIO' or p.marketplace_fee <> 0 or p.monto <> 10000 then raise exception 'FALLA 248: anticipo mal creado: %', row_to_json(p); end if;
-  p := public.crear_gift_card('00000000-0000-0000-0000-0000000048b1', 50000, '1234');
-  if p.pasarela <> 'WOMPI' or p.tipo <> 'GIFT_CARD' or p.cuenta_cobro <> 'NEGOCIO' or p.marketplace_fee <> 0 then raise exception 'FALLA 248: gift card mal creada: %', row_to_json(p); end if;
-  p := public.suscribirse_membresia('00000000-0000-0000-0000-0000000048e1');
-  if p.pasarela <> 'WOMPI' or p.tipo <> 'MEMBRESIA' or p.monto <> 80000 or p.marketplace_fee <> 0 then raise exception 'FALLA 248: membresía mal creada: %', row_to_json(p); end if;
-  raise notice 'OK 248-2: cobros con Wompi';
-end $$;
-
--- 3. Sin Wompi: nada se crea (ni el pago ni la gift card huérfana) y el error es claro; no hay vuelta a Mercado Pago.
-select pg_temp._rechaza($$select public.crear_pago_sena('00000000-0000-0000-0000-0000000048d2')$$, 'NEGOCIO_SIN_PAGO_EN_LINEA');
-select pg_temp._rechaza($$select public.crear_gift_card('00000000-0000-0000-0000-0000000048b2', 50000, '1234')$$, 'NEGOCIO_SIN_PAGO_EN_LINEA');
-select pg_temp._rechaza($$select public.suscribirse_membresia('00000000-0000-0000-0000-0000000048e2')$$, 'NEGOCIO_SIN_PAGO_EN_LINEA');
-select pg_temp._como(null, 'postgres');
-do $$ begin
-  if exists (select 1 from public.pago where negocio_id = '00000000-0000-0000-0000-0000000048b2') then raise exception 'FALLA 248: quedó un pago de un negocio sin Wompi'; end if;
-  if exists (select 1 from public.gift_card where negocio_id = '00000000-0000-0000-0000-0000000048b2') then raise exception 'FALLA 248: quedó una gift card sin cobro posible'; end if;
-  if exists (select 1 from public.pago where pasarela in ('MERCADOPAGO','MERCADO_PAGO') and negocio_id in ('00000000-0000-0000-0000-0000000048b1','00000000-0000-0000-0000-0000000048b2')) then raise exception 'FALLA 248: se creó un cobro por Mercado Pago'; end if;
-  raise notice 'OK 248-3: sin Wompi no hay cobro en línea';
-end $$;
-
--- 4. Permisos intactos (los tres roles): las funciones siguen para authenticated y no para anon/public.
+-- 1. Permisos de las funciones (los tres roles, siempre).
 do $$ declare f text; begin
-  foreach f in array array['crear_gift_card(uuid,numeric,text,text,text,integer,text,text)','suscribirse_membresia(uuid)'] loop
-    if has_function_privilege('anon', 'public.' || f, 'execute') then raise exception 'FALLA 248: % accesible a anon', f; end if;
-    if not has_function_privilege('authenticated', 'public.' || f, 'execute') then raise exception 'FALLA 248: % no accesible a authenticated', f; end if;
+  foreach f in array array['wompi_marcar_verificada(uuid,boolean,text)','wompi_marcar_eventos_verificados(uuid)','wompi_registrar_intento(uuid)','wompi_intento_actualizar(text,text,text)'] loop
+    if has_function_privilege('anon', 'public.' || f, 'execute') or has_function_privilege('authenticated', 'public.' || f, 'execute') or has_function_privilege('public', 'public.' || f, 'execute') then
+      raise exception 'FALLA 248: % accesible a un rol de la API', f; end if;
   end loop;
-  raise notice 'OK 248-4: permisos';
+  if has_function_privilege('anon', 'public.wompi_credenciales_guardar(uuid,text,text,text,text)', 'execute') then raise exception 'FALLA 248: guardar visible a anon'; end if;
+  if not has_function_privilege('authenticated', 'public.wompi_credenciales_guardar(uuid,text,text,text,text)', 'execute') then raise exception 'FALLA 248: el dueño (authenticated) no puede guardar'; end if;
+  if has_table_privilege('authenticated', 'public.wompi_credencial', 'select') or has_table_privilege('anon', 'public.wompi_credencial', 'select') then raise exception 'FALLA 248: la tabla de credenciales es legible por la API'; end if;
+  raise notice 'OK 248-1: permisos';
 end $$;
 
--- 5. Confirmación: un evento aprobado de Wompi activa la gift card y la membresía (mismo `aplicar_evento_pago`, idempotente).
+-- 2. Autorización y validación al guardar.
+select pg_temp._como('00000000-0000-0000-0000-0000000047a2');
+select pg_temp._rechaza($$select public.wompi_credenciales_guardar('00000000-0000-0000-0000-0000000047b1','pub_test_abc123','v1.a.b.c','v1.a.b.c','v1.a.b.c')$$, 'NO_AUTORIZADO');
+select pg_temp._como('00000000-0000-0000-0000-0000000047a1');
+select pg_temp._rechaza($$select public.wompi_credenciales_guardar('00000000-0000-0000-0000-0000000047b1','pk_malo','v1.a.b.c','v1.a.b.c','v1.a.b.c')$$, 'LLAVE_PUBLICA_INVALIDA');
+select pg_temp._rechaza($$select public.wompi_credenciales_guardar('00000000-0000-0000-0000-0000000047b1','pub_test_abc123','secreto-en-claro','v1.a.b.c','v1.a.b.c')$$, 'SECRETOS_SIN_CIFRAR');
+select pg_temp._rechaza($$select public.wompi_credenciales_estado('00000000-0000-0000-0000-0000000047b2')$$, 'NO_AUTORIZADO');
+do $$ begin raise notice 'OK 248-2: autorización y validación'; end $$;
+
+-- 3. Guardar → estado sin secretos → no se activa sin probar la conexión → activar → cobra con Wompi.
+do $$ declare j jsonb; begin
+  perform public.wompi_credenciales_guardar('00000000-0000-0000-0000-0000000047b1','pub_test_abc123XYZ','v1.p.p.p','v1.i.i.i','v1.e.e.e');
+  j := public.wompi_credenciales_estado('00000000-0000-0000-0000-0000000047b1');
+  if j->>'estado' <> 'GUARDADA' then raise exception 'FALLA 248: estado esperado GUARDADA, fue %', j->>'estado'; end if;
+  if j::text like '%v1.%' or j::text like '%abc123XYZ%' then raise exception 'FALLA 248: el estado filtró un secreto o la llave completa: %', j; end if;
+  begin perform public.wompi_credenciales_activar('00000000-0000-0000-0000-0000000047b1', true); raise exception 'FALLA 248: activó sin verificar';
+  exception when others then if sqlerrm not like '%CONEXION_NO_VERIFICADA%' then raise; end if; end;
+  raise notice 'OK 248-3: estado sin secretos y activación bloqueada sin verificación';
+end $$;
 select pg_temp._como(null, 'service_role');
-do $$ declare pg_ public.pago; pm public.pago; r jsonb; r2 jsonb; begin
-  select * into pg_ from public.pago where tipo = 'GIFT_CARD' and negocio_id = '00000000-0000-0000-0000-0000000048b1' order by created_at desc limit 1;
-  select * into pm from public.pago where tipo = 'MEMBRESIA' and negocio_id = '00000000-0000-0000-0000-0000000048b1' order by created_at desc limit 1;
-  r := public.aplicar_evento_pago(pg_.id, 'tx-gc-1', 'APROBADO', '{"status":"APPROVED","live_mode":false}'::jsonb);
-  r2 := public.aplicar_evento_pago(pg_.id, 'tx-gc-1', 'APROBADO', '{"status":"APPROVED","live_mode":false}'::jsonb);
-  if (r->>'procesado')::boolean is not true then raise exception 'FALLA 248: gift card no procesada: %', r; end if;
-  if (r2->>'procesado')::boolean is true then raise exception 'FALLA 248: el reenvío del evento se aplicó dos veces'; end if;
-  if (select estado::text from public.gift_card where id = (pg_.metadata->>'gift_card_id')::uuid) = 'BLOQUEADA' then raise exception 'FALLA 248: la gift card sigue bloqueada tras el pago'; end if;
-  r := public.aplicar_evento_pago(pm.id, 'tx-m-1', 'APROBADO', '{"status":"APPROVED","live_mode":false}'::jsonb);
-  if (r->>'procesado')::boolean is not true then raise exception 'FALLA 248: membresía no procesada: %', r; end if;
-  if not exists (select 1 from public.cliente_membresia where plan_id = '00000000-0000-0000-0000-0000000048e1' and cliente_id = '00000000-0000-0000-0000-0000000048a3') then raise exception 'FALLA 248: no se creó la membresía del cliente'; end if;
-  raise notice 'OK 248-5: confirmación de gift card y membresía';
+select public.wompi_marcar_verificada('00000000-0000-0000-0000-0000000047b1', true);
+select pg_temp._como('00000000-0000-0000-0000-0000000047a1');
+do $$ begin
+  perform public.wompi_credenciales_activar('00000000-0000-0000-0000-0000000047b1', true);
+  if not public.negocio_cobra_con_wompi('00000000-0000-0000-0000-0000000047b1') then raise exception 'FALLA 248: activa y no cobra'; end if;
+  if public.negocio_proveedor_en_linea('00000000-0000-0000-0000-0000000047b1') <> 'WOMPI' then raise exception 'FALLA 248: proveedor esperado WOMPI'; end if;
+  if public.negocio_cobra_con_wompi('00000000-0000-0000-0000-0000000047b2') then raise exception 'FALLA 248: negocio sin credenciales cobra'; end if;
+  if not public.negocio_cobra_en_linea('00000000-0000-0000-0000-0000000047b1') then raise exception 'FALLA 248: cobra_en_linea no incluye Wompi'; end if;
+  raise notice 'OK 248-4: activa y cobra con Wompi';
+end $$;
+
+-- 4. Cambiar una credencial desactiva el cobro hasta volver a probar.
+do $$ begin
+  perform public.wompi_credenciales_guardar('00000000-0000-0000-0000-0000000047b1','pub_test_abc123XYZ','v1.p2.p.p','v1.i.i.i','v1.e.e.e');
+  if public.negocio_cobra_con_wompi('00000000-0000-0000-0000-0000000047b1') then raise exception 'FALLA 248: sigue activa tras cambiar credenciales'; end if;
+  raise notice 'OK 248-5: cambio de credenciales exige re-verificar';
+end $$;
+select pg_temp._como(null, 'service_role');
+select public.wompi_marcar_verificada('00000000-0000-0000-0000-0000000047b1', true);
+select pg_temp._como('00000000-0000-0000-0000-0000000047a1');
+select public.wompi_credenciales_activar('00000000-0000-0000-0000-0000000047b1', true);
+select pg_temp._como(null, 'postgres');
+
+-- 5. Guardas del pago: solo barbería, solo con cuenta activa, sin comisión.
+do $$ declare p public.pago; begin
+  insert into public.pago (negocio_id, tipo, monto, estado, pasarela) values ('00000000-0000-0000-0000-0000000047b1', 'GIFT_CARD', 30000, 'PENDIENTE', 'WOMPI') returning * into p;
+  if p.cuenta_cobro <> 'NEGOCIO' or p.conexion_pago_id is not null or p.marketplace_fee <> 0 then raise exception 'FALLA 248: cobro Wompi mal asignado'; end if;
+  begin insert into public.pago (negocio_id, tipo, monto, estado, pasarela) values ('00000000-0000-0000-0000-0000000047b2', 'GIFT_CARD', 30000, 'PENDIENTE', 'WOMPI');
+    raise exception 'FALLA 248: cobró sin cuenta'; exception when others then if sqlerrm not like '%NEGOCIO_SIN_CUENTA_PAGO%' then raise; end if; end;
+  begin insert into public.pago (negocio_id, tipo, monto, estado, pasarela) values ('00000000-0000-0000-0000-0000000047b1', 'SUSCRIPCION', 50000, 'PENDIENTE', 'WOMPI');
+    raise exception 'FALLA 248: dinero de TAWILSTACK por Wompi'; exception when others then if sqlerrm not like '%WOMPI_SOLO_COBROS_DE_BARBERIA%' then raise; end if; end;
+  raise notice 'OK 248-6: guardas del pago';
+end $$;
+
+-- 6. Intentos: referencias deterministas, únicas e incrementales; solo el servidor.
+do $$ declare p public.pago; r1 text; r2 text; begin
+  insert into public.pago (negocio_id, tipo, monto, estado, pasarela) values ('00000000-0000-0000-0000-0000000047b1', 'GIFT_CARD', 45000, 'PENDIENTE', 'WOMPI') returning * into p;
+  begin perform public.wompi_registrar_intento(p.id); raise exception 'FALLA 248: un no-servidor registró un intento';
+  exception when others then if sqlerrm not like '%NO_AUTORIZADO%' then raise; end if; end;
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  r1 := public.wompi_registrar_intento(p.id); r2 := public.wompi_registrar_intento(p.id);
+  if r1 = r2 or r1 <> 'SN-' || replace(p.id::text, '-', '') || '-1' or r2 not like '%-2' then raise exception 'FALLA 248: referencias % / %', r1, r2; end if;
+  perform public.wompi_intento_actualizar(r1, 'tx-1', 'DECLINED');
+  if (select transaccion_id from public.wompi_intento where referencia = r1) <> 'tx-1' then raise exception 'FALLA 248: no guardó la transacción'; end if;
+  raise notice 'OK 248-7: intentos y referencias';
 end $$;
